@@ -1,0 +1,44 @@
+import type { SupportedLocale } from "./localePaths";
+
+type Release = {
+  date: string;
+  locales: readonly SupportedLocale[];
+  paths: readonly string[];
+};
+
+// A release covers only the named editions as they existed on its publication
+// day. A future route or language must not inherit an older edition's date.
+// Append a dated entry for substantial visible changes. Omit unknown dates.
+const releases: readonly Release[] = [
+  {
+    // Split/merge ranges and OCR workflows (#16), then the task guide, mixed
+    // example, single-page actions and contextual workflows on the same day.
+    date: "2026-12-12",
+    locales: ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"],
+    paths: [
+      "/", "/all-tools", "/split-pdf", "/merge-pdf", "/compress-pdf",
+      "/extract-pdf-pages", "/pdf-to-text", "/ocr-pdf", "/scanned-pdf-to-text",
+      "/reorder-pdf-pages", "/annotate-pdf", "/word-to-pdf", "/pdf-to-word",
+      "/fill-pdf", "/flatten-pdf-form", "/jpg-to-pdf", "/png-to-pdf",
+    ],
+  },
+  {
+    // First complete processing and storage guidance in these editions.
+    date: "2026-12-12",
+    locales: ["pt-BR", "id", "tr", "pl", "hi"],
+    paths: ["/security", "/how-it-works"],
+  },
+];
+
+export function contentLastModified(path: string, locale: SupportedLocale) {
+  let latest: string | undefined;
+  for (const entry of releases) {
+    if (entry.paths.includes(path) && entry.locales.includes(locale) && (!latest || latest < entry.date)) {
+      latest = entry.date;
+    }
+  }
+  return latest;
+}
+
+// The index refers to the child XML file itself. Update when its contents change.
+export const pagesSitemapModified = "2026-12-12";

@@ -18,9 +18,9 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ],
     "extract-pdf-pages": [
       "Extract PDF Pages Online Free",
-      "Save selected pages as one new PDF for free. Enter individual pages or ranges, keep your chosen order and download without a watermark.",
+      "Extract a single page or save selected pages as one new PDF. Choose the first or last page, enter a range or pick thumbnails. Free, with no watermark.",
       "How do I extract one page or a range from a PDF?",
-      "Enter 3 for page 3, 2-5 for a range, or 5,1-3 for a custom order. Extract creates one PDF with those pages; Split PDF creates separate files. Your original stays unchanged."
+      "Choose First page or Last page, enter a page number such as 3, or enter 2-5 for a range. Use 5,1-3 for a custom order. Extract creates one PDF with those pages. Split PDF creates separate files. Your original stays unchanged."
     ],
     "scanned-pdf-to-text": [
       "Convert Scanned PDF to Text Free",
@@ -360,7 +360,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ],
     "pdf-to-text": [
       "Converter PDF em texto editável grátis",
-      "Extraia texto de PDF para copiar ou baixar em TXT. Mantenha os números das páginas e use OCR nas páginas digitalizadas sem texto selecionável.",
+      "Converta PDF em texto editável para copiar ou baixar em TXT. Use OCR para transcrever páginas digitalizadas e mantenha os números das páginas originais.",
       "Como converter PDF em texto editável sem perder a referência da página?",
       "Escolha o PDF e marque a opção para incluir os números das páginas originais. Digite 5,1-2 para extrair primeiro a página 5, depois a 1 e a 2. Crie o arquivo, confira o texto e copie ou baixe o TXT. Para editar no Word, escolha a conversão para DOCX."
     ],

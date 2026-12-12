@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { defaultLocale, getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/localePaths";
+import { defaultLocale, getLocalizedPath, languageOptionsFor, type SupportedLocale } from "@/lib/localePaths";
 
 export function LanguageSelector({
   currentLocale = defaultLocale,
@@ -14,7 +14,7 @@ export function LanguageSelector({
 
   return (
     <nav aria-label={label} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted">
-      {localeOptions.map(option => (
+      {languageOptionsFor(pathname).map(option => (
         <a
           key={option.code}
           href={getLocalizedPath(option.code, pathname)}

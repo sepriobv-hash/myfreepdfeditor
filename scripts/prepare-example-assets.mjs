@@ -1,7 +1,9 @@
-// Reproduce the synthetic image used by the measured compression examples.
+// Build deterministic, synthetic practice documents without any user files.
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import fontkit from '@pdf-lib/fontkit';
+import JSZip from 'jszip';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const directory = fileURLToPath(new URL('../public/examples/', import.meta.url));
 const pdf = await PDFDocument.create();
@@ -93,3 +95,85 @@ for (const [index, color] of accents.entries()) {
   page.drawText("PDF  /  " + number, { x: 34, y: 45, size: 12, font: caption, color: ink });
 }
 await writeFile(directory + "pages-sample.pdf", await pages.save());
+
+// A digital page followed by an image-only page. Use the bundled font's
+// outlines so the rendered scan is independent of the build machine's fonts.
+const mixed = await PDFDocument.create();
+mixed.setTitle("MyFreePDFEditor / TXT + OCR");
+mixed.setAuthor("MyFreePDFEditor");
+mixed.setCreationDate(new Date("2026-01-01T00:00:00Z"));
+mixed.setModificationDate(new Date("2026-01-01T00:00:00Z"));
+const digitalFont = await mixed.embedFont(StandardFonts.Helvetica);
+mixed.addPage([420, 294]).drawText("PDF 104", { x: 54, y: 145, size: 36, font: digitalFont, color: ink });
+const source = new URL("../node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff", import.meta.url);
+const font = fontkit.create(await readFile(source));
+const run = font.layout("PDF 205");
+let pen = 0;
+const paths = run.glyphs.map((glyph, i) => {
+  const pos = run.positions[i];
+  const transform = `translate(${pen + pos.xOffset} ${pos.yOffset})`;
+  pen += pos.xAdvance;
+  return `<path d="${glyph.path.toSVG()}" transform="${transform}"/>`;
+});
+const scale = 36 * 3 / font.unitsPerEm;
+const scan = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="882">
+  <rect width="100%" height="100%" fill="white"/>
+  <g transform="translate(162 447) scale(${scale} -${scale})">${paths.join("")}</g>
+</svg>`);
+const scanImage = await mixed.embedPng(await sharp(scan).png().toBuffer());
+mixed.addPage([420, 294]).drawImage(scanImage, { x: 0, y: 0, width: 420, height: 294 });
+await writeFile(directory + "mixed-sample.pdf", await mixed.save());
+
+// A completed, editable AcroForm lets visitors compare editable and fixed output.
+const formPdf = await PDFDocument.create();
+formPdf.setCreationDate(new Date("2026-01-01T00:00:00Z"));
+formPdf.setModificationDate(new Date("2026-01-01T00:00:00Z"));
+const form = formPdf.getForm();
+const formPage = formPdf.addPage([420, 400]);
+const formFont = await formPdf.embedFont(StandardFonts.Helvetica);
+formPage.drawText("MyFreePDFEditor", { x: 36, y: 354, size: 12, font: formFont, color: red });
+formPage.drawText("PDF / 104", { x: 36, y: 303, size: 28, font: formFont, color: ink });
+const reference = form.createTextField("ID");
+formPage.drawText("ID", { x: 36, y: 237, size: 12, font: formFont, color: grey });
+reference.setText("ABC-104");
+reference.addToPage(formPage, { x: 36, y: 190, width: 280, height: 34, borderColor: grey });
+const confirm = form.createCheckBox("OK");
+confirm.addToPage(formPage, { x: 36, y: 140, width: 21, height: 21, borderColor: grey });
+confirm.check();
+formPage.drawText("OK", { x: 70, y: 146, size: 14, font: formFont, color: ink });
+form.updateFieldAppearances(formFont);
+await writeFile(directory + "form-sample.pdf", await formPdf.save());
+
+// Two distinct chart images make reordering easy to verify without personal photos.
+for (const [i, color] of ["#a32e20", "#236054"].entries()) {
+  const bars = Array.from({ length: 5 }, (_, n) => {
+    const height = 60 + (i ? 4 - n : n) * 55;
+    return `<rect x="${80 + n * 107}" y="${360 - height}" width="80" height="${height}" fill="${color}"/>`;
+  });
+  const image = sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="680" height="440">
+    <rect width="100%" height="100%" fill="#faf7f0"/>${bars.join("")}
+  </svg>`));
+  await writeFile(directory + `chart-${i + 1}.png`, await image.clone().png().toBuffer());
+  await writeFile(directory + `chart-${i + 1}.jpg`, await image.clone().jpeg({ quality: 91 }).toBuffer());
+}
+
+// A minimal WordprocessingML document with no external links, macros or tracking.
+const zip = new JSZip();
+const part = (path, xml) => zip.file(path, xml, { date: new Date("2026-01-01T00:00:00Z"), createFolders: false });
+part("[Content_Types].xml", `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`);
+part("_rels/.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+part("word/document.xml", `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:rPr><w:b/><w:sz w:val="44"/></w:rPr><w:t>MyFreePDFEditor</w:t></w:r></w:p>
+    <w:p><w:r><w:t>DOCX / 104</w:t></w:r></w:p>
+    <w:p><w:r><w:t>ABC-104</w:t></w:r></w:p>
+    <w:p><w:r><w:t>12 + 15 = 27</w:t></w:r></w:p>
+  </w:body>
+</w:document>`);
+await writeFile(directory + "document-sample.docx", await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));

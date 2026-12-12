@@ -1,7 +1,9 @@
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
 import { PrivacyControls } from "@/components/privacy/PrivacyControls";
-import type { SupportedLocale } from "@/lib/i18n";
+import { getToolBySlug } from "@/lib/pdfTools";
+import { localizeTool } from "@/lib/localizedTools";
+import { getLocalizedPath, type SupportedLocale } from "@/lib/i18n";
 import { informationPages } from "@/lib/informationContent";
 import { translators } from "@/lib/translations";
 
@@ -10,6 +12,8 @@ export { informationPages } from "@/lib/informationContent";
 export function InformationPage({ page, locale }: { page: string; locale: SupportedLocale }) {
   const t = translators[locale];
   const content = informationPages[page];
+  const tasks = page === "security" ? ["redact-pdf", "ocr-pdf"]
+    : page === "how-it-works" ? ["edit-pdf", "merge-pdf", "pdf-to-text"] : [];
 
   return (
     <main className="min-h-screen bg-paper text-ink">
@@ -27,6 +31,21 @@ export function InformationPage({ page, locale }: { page: string; locale: Suppor
             </section>
           ))}
         </div>
+        {tasks.length > 0 && (
+          <section className="mt-9 border-t border-line pt-6">
+            <h2 className="site-title text-2xl sm:text-3xl">{t("Related tools")}</h2>
+            <ul className="mt-2 flex flex-wrap gap-x-6 text-brand-700">
+              {tasks.map(slug => (
+                <li key={slug}>
+                  <a className="inline-flex min-h-11 items-center rounded-sm font-medium underline underline-offset-4"
+                     href={getLocalizedPath(locale, "/" + slug)}>
+                    {localizeTool(getToolBySlug(slug)!, locale).shortTitle}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {page === "privacy" && (
           <section className="mt-9 rounded-lg border border-line bg-white p-5 sm:p-6">
             <h2 className="text-lg font-semibold">{t("Data on this device")}</h2>

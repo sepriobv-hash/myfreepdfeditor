@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { contentLastModified, pagesSitemapModified } from '../../src/lib/contentChanges';
 import { publicRoutes, supportedLocales } from '../../src/lib/routeRegistry';
 import { getAbsoluteLocalizedUrl, getLanguageAlternates } from '../../src/lib/i18n';
 import { clientMessages } from '../../src/lib/translations/clientMessages';
@@ -49,7 +50,27 @@ test('sitemap exactly matches published routes with no private URLs or invented 
  const expected = publicRoutes.filter(r=>r.indexable).flatMap(r=>r.locales.map(l=>getAbsoluteLocalizedUrl(l,r.path)));
  expect(urls.sort()).toEqual(expected.sort());
  expect(new Set(urls).size).toBe(urls.length);
- expect(xml).not.toContain('<lastmod>');
+ const dated = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(m => [m[1], m[2]]));
+ expect(dated.size).toBeGreaterThan(0);
+ expect(dated.size).toBeLessThan(urls.length);
+ expect(dated.size).toBe(xml.match(/<lastmod>/g)?.length);
+ for (const route of publicRoutes.filter(entry => entry.indexable)) {
+  for (const locale of route.locales) {
+   const url = getAbsoluteLocalizedUrl(locale, route.path);
+   const date = dated.get(url);
+   expect(date, url).toBe(contentLastModified(route.path, locale));
+   if (date) {
+    expect(new Date(date).toISOString().slice(0, 10), url).toBe(date);
+    expect(date <= pagesSitemapModified, url).toBe(true);
+    expect(date <= new Date().toISOString().slice(0, 10), url).toBe(true);
+   }
+  }
+ }
+ expect(contentLastModified('/new-content', 'en')).toBeUndefined();
+ expect(dated.get(getAbsoluteLocalizedUrl('pt-BR', '/security'))).toBe('2026-12-12');
+ expect(dated.has(getAbsoluteLocalizedUrl('en', '/terms'))).toBe(false);
+ const index = await (await request.get('/sitemap.xml')).text();
+ expect(index).toContain(`/sitemaps/pages.xml</loc><lastmod>${pagesSitemapModified}</lastmod>`);
  expect(xml).not.toMatch(/uploadId|\/editor|\/pricing/);
  const robots = await request.get('/robots.txt');
  expect(await robots.text()).toContain('https://www.myfreepdfeditor.com/sitemap.xml');

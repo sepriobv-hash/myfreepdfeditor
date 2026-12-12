@@ -1,4 +1,5 @@
 "use client";
+import { displayFileSize } from "@/lib/fileSize";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -11,9 +12,11 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
+import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { useToast } from "@/components/ui/Toaster";
+import { practiceCopy } from "@/lib/practiceCopy";
 import { getLocalizedPath } from "@/lib/localePaths";
 import { storePendingUpload } from "@/lib/editor/uploadHandoff";
 import { cn, downloadBlob } from "@/lib/utils";
@@ -105,8 +108,16 @@ export function ToolkitPanel({
   const abort = useRef<AbortController | null>(null),
     generation = useRef(0),
     mounted = useRef(true);
-  const fileInput = useRef<HTMLInputElement>(null);
   const textPreview = useRef<HTMLTextAreaElement>(null);
+  const ocrSelect = useRef<HTMLSelectElement>(null);
+  const [practice, setPractice] = useState(false);
+  const [focusOcr, setFocusOcr] = useState(false);
+  useEffect(() => {
+    if (focusOcr) {
+      ocrSelect.current?.focus();
+      setFocusOcr(false);
+    }
+  }, [focusOcr]);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -139,6 +150,7 @@ export function ToolkitPanel({
     setSelection("");
     setSplit(defaultSplit);
     setReadScans(false);
+    setPractice(source === "sample");
     setLabelPages(false);
     setRect(undefined);
     setMasks({});
@@ -214,6 +226,7 @@ export function ToolkitPanel({
     () => setError(t("The temporary file is no longer available. Choose it again.")),
     !images && !wordInput,
   );
+  const picker = useFilePicker(choose);
   const { dragging, dropProps } = useFileDrop(incoming => void choose(incoming), busy || reading);
 
   function addRect(r: Rect) {
@@ -391,8 +404,8 @@ export function ToolkitPanel({
           )}
           <button
             className={`mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50`}
-            disabled={reading}
-            onClick={() => fileInput.current?.click()}
+            disabled={reading || !picker.ready}
+            onClick={() => picker.ref.current?.click()}
           >
             {reading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -405,17 +418,14 @@ export function ToolkitPanel({
         </div>
       )}
       <input
-        ref={fileInput}
+        ref={picker.ref}
         type="file"
         accept={accept}
         multiple={images}
         aria-label={t("Choose files")}
         className="sr-only"
         disabled={busy || reading}
-        onChange={(e) => {
-          void choose(Array.from(e.target.files ?? []));
-          e.target.value = "";
-        }}
+        onChange={picker.onChange}
       />
       {files.length > 0 && (
         <fieldset disabled={busy || reading} className="min-w-0 space-y-5">
@@ -517,6 +527,7 @@ export function ToolkitPanel({
             <PageSelection
               bytes={bytes} count={count} selection={selection} error={error}
               split={workflow === "split" ? split : undefined}
+              practice={practice}
               onChange={value => { setSelection(value); invalidate(); }}
               onSplit={value => { setSplit(value); invalidate(); }}
             />
@@ -621,6 +632,7 @@ export function ToolkitPanel({
               {t("Document language")}
               <select
                 className={`${input} mt-2`}
+                ref={ocrSelect}
                 value={ocrLanguage}
                 onChange={(e) => {
                   setOcrLanguage(e.target.value as OcrLanguage);
@@ -965,15 +977,20 @@ export function ToolkitPanel({
             {t("Ready to download")}
           </h3>
           <p className="break-all text-sm text-emerald-950">
-            {result.name} ·{" "}
-            {(result.blob.size / 1024).toLocaleString(locale, {
-              maximumFractionDigits: 1,
-            })}{" "}
-            KB
+            {result.name} · {displayFileSize(result.blob.size, locale)}
           </p>
           {result.ocrPages && <p className="break-words text-sm">OCR · {t("Pages")} {result.ocrPages}</p>}
           {result.emptyPages && <p className="break-words text-sm">{t("Pages without text")} · {result.emptyPages}</p>}
-          {result.message && (
+          {plainText && result.emptyPages && !readScans && count <= 20 ? (
+            <button type="button" className={`${button} w-full`}
+              onClick={() => {
+                invalidate();
+                setReadScans(true);
+                setFocusOcr(true);
+              }}>
+              {practiceCopy[locale].configureOcr}
+            </button>
+          ) : result.message && (
             <p className="text-sm leading-6 text-emerald-950">
               {t(result.message)}
             </p>

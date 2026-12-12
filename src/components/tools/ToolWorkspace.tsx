@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { SampleFiles } from "./SampleFiles";
 import { UploadDropzone } from "@/components/editor/UploadDropzone";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import { useToast } from "@/components/ui/Toaster";
@@ -10,22 +11,16 @@ import { getLocalizedPath } from "@/lib/localePaths";
 import type { PdfTool } from "@/lib/pdfTools";
 import { fileSizeBucket, trackUsageEvent } from "@/lib/usage/client";
 
-function WorkspaceLoading() {
-  const t = useTranslation();
-  return <p className="grid min-h-52 place-items-center px-5 text-sm text-muted" role="status">{t("Loading PDF tool…")}</p>;
-}
-
+// Render the file picker in the initial document. PDF engines and OCR assets
+// remain behind user actions in each panel.
 const MergePdfPanel = dynamic(
   () => import("./MergePdfPanel").then(module => module.MergePdfPanel),
-  { ssr: false, loading: WorkspaceLoading },
 );
 const CompressPdfPanel = dynamic(
   () => import("./CompressPdfPanel").then(module => module.CompressPdfPanel),
-  { ssr: false, loading: WorkspaceLoading },
 );
 const ToolkitPanel = dynamic(
   () => import("./workflows/ToolkitPanel").then(module => module.ToolkitPanel),
-  { ssr: false, loading: WorkspaceLoading },
 );
 
 export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "slug" | "workflow" | "uploadTitle">) {
@@ -39,7 +34,7 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
     trackUsageEvent("landing_view", { page: slug });
   }, [slug]);
 
-  async function openEditor(file: File) {
+  async function openEditor(file: File, source = slug) {
     if (busy.current) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       notify(t("Please choose a valid PDF file."), "error");
@@ -49,14 +44,14 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
     setIsOpening(true);
     try {
       const fileSize = fileSizeBucket(file.size);
-      trackUsageEvent("upload_started", { source: slug, fileSizeBucket: fileSize });
+      trackUsageEvent("upload_started", { source, fileSizeBucket: fileSize });
       const uploadId = await storePendingUpload(file);
-      trackUsageEvent("upload_success", { source: slug, fileSizeBucket: fileSize });
+      trackUsageEvent("upload_success", { source, fileSizeBucket: fileSize });
       window.location.assign(getLocalizedPath(locale, `/editor?uploadId=${encodeURIComponent(uploadId)}&tool=${slug}`));
     } catch {
       busy.current = false;
       setIsOpening(false);
-      trackUsageEvent("upload_failed", { source: slug });
+      trackUsageEvent("upload_failed", { source });
       notify(t("Could not prepare this PDF."), "error");
     }
   }
@@ -67,16 +62,16 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
         : workflow === "compress" ? <CompressPdfPanel />
         : workflow && workflow !== "editor" ? <ToolkitPanel workflow={workflow} slug={slug} />
         : (
-          <UploadDropzone
-            onFile={openEditor}
-            isLoading={isOpening}
-            onChoose={() => trackUsageEvent("upload_clicked", { source: slug })}
-            wide
-            copy={{
-              title: uploadTitle,
-              button: "Choose PDF",
-            }}
-          />
+          <>
+            <UploadDropzone
+              onFile={openEditor}
+              isLoading={isOpening}
+              onChoose={() => trackUsageEvent("upload_clicked", { source: slug })}
+              wide
+              copy={{ title: uploadTitle, button: "Choose PDF" }}
+            />
+            {!isOpening && <SampleFiles slug={slug} onReady={files => void openEditor(files[0], "sample")} />}
+          </>
         )}
     </div>
   );

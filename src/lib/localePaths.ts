@@ -31,3 +31,18 @@ export function getLocalizedPath(locale: SupportedLocale, path = "/") {
   const base = segments.length ? `/${segments.join("/")}` : "";
   return (locale === defaultLocale ? base || "/" : `/${locale}${base}`) + suffix;
 }
+
+// Menu targets must exist in the requested language. Keep this data client-safe
+// so switching languages never needs the full tool catalog or dictionaries.
+export const editorialLocales: readonly SupportedLocale[] = ["en", "nl", "de", "fr", "es", "it"];
+export const limitedInformationPaths = ["/about", "/privacy", "/terms", "/pricing"] as const;
+
+export function availableLocales(path: string): readonly SupportedLocale[] {
+  const page = getLocalizedPath(defaultLocale, path).split(/[?#]/, 1)[0];
+  return limitedInformationPaths.some(item => item === page) ? editorialLocales : supportedLocales;
+}
+
+export function languageOptionsFor(path: string) {
+  const available = availableLocales(path);
+  return localeOptions.filter(option => available.includes(option.code));
+}

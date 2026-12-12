@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 import { ChevronDown, FileOutput, LayoutGrid } from "lucide-react";
-import { useTranslation } from "@/components/i18n/LocaleProvider";
+import { practiceCopy } from "@/lib/practiceCopy";
+import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import {
   formatPages, parsePages, planSplit, selectionError, type SplitMode, type SplitOptions,
 } from "@/lib/pdf/toolkit/selection";
@@ -18,11 +19,13 @@ type Props = {
   error: string;
   onChange: (selection: string) => void;
   split?: SplitOptions;
+  practice: boolean;
   onSplit: (options: SplitOptions) => void;
 };
 
-export function PageSelection({ bytes, count, selection, error, onChange, split, onSplit }: Props) {
+export function PageSelection({ bytes, count, selection, error, onChange, split, practice, onSplit }: Props) {
   const t = useTranslation();
+  const copy = practiceCopy[useLocale()];
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   const ranges = split?.mode === "ranges";
@@ -79,8 +82,19 @@ export function PageSelection({ bytes, count, selection, error, onChange, split,
         <>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className={chip} onClick={() => onChange("")}>{t("All pages")}</button>
+            {!split && count > 1 && (
+              <>
+                <button type="button" className={chip} onClick={() => onChange("1")}>{copy.first}</button>
+                <button type="button" className={chip} onClick={() => onChange(String(count))}>{copy.last}</button>
+              </>
+            )}
             <button type="button" className={chip} onClick={() => preset(0)}>{t("Odd pages")}</button>
             <button type="button" className={chip} disabled={count < 2} onClick={() => preset(1)}>{t("Even pages")}</button>
+            {!split && practice && count === 5 && (
+              <button type="button" className={chip} onClick={() => onChange("5,1-2")}>
+                {t("Example")} · 5,1-2
+              </button>
+            )}
           </div>
           <div>
             <button className="flex min-h-10 w-full items-center gap-2 text-left text-sm font-semibold text-brand-700"

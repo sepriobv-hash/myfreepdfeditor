@@ -14,6 +14,8 @@ test("the initial response includes each tool's file input outside hidden stream
       const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
       expect(main, path).toMatch(/<input\b[^>]*type="file"/);
       expect(main, path).toContain("<noscript>");
+      expect(main.match(/<button\b[^>]*\bdata-example="/g), path).toHaveLength(1);
+      expect(main, path).toContain('data-example="' + tool.slug + '"');
       expect(main, path).not.toContain('data-dgst="BAILOUT_TO_CLIENT_SIDE_RENDERING"');
     }
   }

@@ -67,7 +67,7 @@ test("a delayed practice file never replaces a document the visitor just selecte
 });
 
 test("practice PDFs are downloadable and excluded from search independently of their tool pages", async ({ request }) => {
-  for (const [file, count] of [["editing", 2], ["pages", 5], ["compression", 1], ["mixed", 2]] as const) {
+  for (const [file, count] of [["editing", 2], ["pages", 5], ["compression", 1], ["mixed", 2], ["form", 1]] as const) {
     const response = await request.get("/examples/" + file + "-sample.pdf");
     expect(response.status()).toBe(200);
     expect(response.headers()["x-robots-tag"]).toBe("noindex");
@@ -157,4 +157,44 @@ test("extract shortcuts use the actual last page and match the five-page example
   await page.getByRole("button", { name: "Last page", exact: true }).click();
   await expect(order).toHaveValue("7");
   expect(await exported()).toEqual([expect.stringContaining("page 7")]);
+});
+
+test("reorder opens a numbered sample in the editor and exports the new sequence", async ({ page }) => {
+  await page.goto("/reorder-pdf-pages");
+  await page.getByRole("button", { name: "Try a sample PDF", exact: true }).click();
+  await expect(page).toHaveURL(/\/editor$/, { timeout: 20_000 });
+  await expect(page.locator("#editor-pages")).toBeVisible();
+  await page.getByTitle("Move page up", { exact: true }).nth(2).click();
+  await page.getByTitle("Move page up", { exact: true }).nth(1).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  const bytes = await readFile((await (await download).path())!);
+  const pages = execFileSync("pdftotext", ["-", "-"], { input: bytes }).toString().trim().split("\f");
+  expect(pages).toHaveLength(5);
+  for (const [i, num] of ["03", "01", "02", "04", "05"].entries()) expect(pages[i]).toMatch(new RegExp("PDF\\s*/\\s*" + num));
+});
+
+test("convert Word and image examples and compare editable and fixed form output", async ({ page }) => {
+  test.setTimeout(120_000);
+  async function example(slug: string, button = "Create file") {
+    await page.goto("/" + slug);
+    await page.locator("button[data-example]").click();
+    if (slug === "fill-pdf") await page.getByRole("textbox", { name: "ID", exact: true }).fill("ABC-725");
+    await page.getByRole("button", { name: button, exact: true }).click();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download file", exact: true }).click();
+    const bytes = await readFile((await (await download).path())!);
+    return {
+      pdf: await PDFDocument.load(bytes),
+      text: execFileSync("pdftotext", ["-", "-"], { input: bytes }).toString(),
+    };
+  }
+  expect((await example("word-to-pdf")).text).toContain("ABC-104");
+  for (const slug of ["jpg-to-pdf", "png-to-pdf"]) expect((await example(slug)).pdf.getPageCount(), slug).toBe(2);
+  const filled = await example("fill-pdf");
+  expect(filled.pdf.getForm().getTextField("ID").getText()).toBe("ABC-725");
+  expect(filled.pdf.getForm().getCheckBox("OK").isChecked()).toBe(true);
+  const fixed = await example("flatten-pdf-form", "Flatten PDF form fields");
+  expect(fixed.pdf.getForm().getFields()).toHaveLength(0);
+  expect(fixed.text).toContain("ABC-104");
 });

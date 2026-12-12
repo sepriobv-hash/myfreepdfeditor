@@ -64,3 +64,17 @@ export const practiceCopy: Record<SupportedLocale, Options> = {
     first: "पहला पेज", last: "आखिरी पेज",
   },
 };
+
+export const filePractice: Record<SupportedLocale, [images: string, word: string, error: string]> = {
+  en: ["Try two sample images", "Try a sample Word file", "The sample could not be opened."],
+  nl: ["Probeer twee voorbeeldafbeeldingen", "Probeer een Word-voorbeeld", "Het voorbeeld kon niet worden geopend."],
+  de: ["Zwei Beispielbilder ausprobieren", "Word-Beispieldatei ausprobieren", "Das Beispiel konnte nicht geöffnet werden."],
+  fr: ["Essayer avec deux images d’exemple", "Essayer avec un fichier Word d’exemple", "Impossible d’ouvrir l’exemple."],
+  es: ["Probar con dos imágenes de ejemplo", "Probar con un archivo de Word de ejemplo", "No se pudo abrir el ejemplo."],
+  it: ["Prova con due immagini di esempio", "Prova con un file Word di esempio", "Impossibile aprire l’esempio."],
+  "pt-BR": ["Testar com duas imagens de exemplo", "Testar com um arquivo do Word de exemplo", "Não foi possível abrir o exemplo."],
+  id: ["Coba dua gambar contoh", "Coba berkas Word contoh", "Contoh tidak dapat dibuka."],
+  tr: ["İki örnek görselle deneyin", "Örnek Word dosyasıyla deneyin", "Örnek açılamadı."],
+  pl: ["Wypróbuj dwa przykładowe obrazy", "Wypróbuj przykładowy plik Word", "Nie udało się otworzyć przykładu."],
+  hi: ["दो नमूना इमेज आज़माएँ", "नमूना Word फ़ाइल आज़माएँ", "नमूना नहीं खुल सका।"],
+};

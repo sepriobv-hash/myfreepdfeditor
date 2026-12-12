@@ -18,11 +18,26 @@ export function getSampleLabels(locale: SupportedLocale) {
   return sampleLabels[locale];
 }
 
-export type SampleName = "editing" | "pages" | "compression" | "mixed";
+const formats = {
+  "chart-1.jpg": "image/jpeg",
+  "chart-2.jpg": "image/jpeg",
+  "chart-1.png": "image/png",
+  "chart-2.png": "image/png",
+  "document-sample.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+} as const;
 
-export async function fetchSamplePdf(sample: SampleName = "editing", signal?: AbortSignal) {
-  const name = `${sample}-sample.pdf`;
+type PdfExample = "editing" | "pages" | "compression" | "mixed" | "form";
+export type SampleName = PdfExample | keyof typeof formats;
+
+export async function fetchSample(sample: SampleName, signal?: AbortSignal) {
+  const externalFormat = Object.hasOwn(formats, sample);
+  const name = externalFormat ? sample : `${sample}-sample.pdf`;
+  const type = externalFormat ? formats[sample as keyof typeof formats] : "application/pdf";
   const response = await fetch(`/examples/${name}`, { signal });
-  if (!response.ok) throw new Error("Sample PDF unavailable");
-  return new File([await response.blob()], name, { type: "application/pdf" });
+  if (!response.ok) throw new Error("Sample file unavailable");
+  return new File([await response.blob()], name, { type });
+}
+
+export function fetchSamplePdf() {
+  return fetchSample("editing");
 }

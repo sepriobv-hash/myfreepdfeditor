@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { SampleFiles } from "./SampleFiles";
 import { UploadDropzone } from "@/components/editor/UploadDropzone";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import { useToast } from "@/components/ui/Toaster";
@@ -33,7 +34,7 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
     trackUsageEvent("landing_view", { page: slug });
   }, [slug]);
 
-  async function openEditor(file: File) {
+  async function openEditor(file: File, source = slug) {
     if (busy.current) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       notify(t("Please choose a valid PDF file."), "error");
@@ -43,14 +44,14 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
     setIsOpening(true);
     try {
       const fileSize = fileSizeBucket(file.size);
-      trackUsageEvent("upload_started", { source: slug, fileSizeBucket: fileSize });
+      trackUsageEvent("upload_started", { source, fileSizeBucket: fileSize });
       const uploadId = await storePendingUpload(file);
-      trackUsageEvent("upload_success", { source: slug, fileSizeBucket: fileSize });
+      trackUsageEvent("upload_success", { source, fileSizeBucket: fileSize });
       window.location.assign(getLocalizedPath(locale, `/editor?uploadId=${encodeURIComponent(uploadId)}&tool=${slug}`));
     } catch {
       busy.current = false;
       setIsOpening(false);
-      trackUsageEvent("upload_failed", { source: slug });
+      trackUsageEvent("upload_failed", { source });
       notify(t("Could not prepare this PDF."), "error");
     }
   }
@@ -61,16 +62,16 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
         : workflow === "compress" ? <CompressPdfPanel />
         : workflow && workflow !== "editor" ? <ToolkitPanel workflow={workflow} slug={slug} />
         : (
-          <UploadDropzone
-            onFile={openEditor}
-            isLoading={isOpening}
-            onChoose={() => trackUsageEvent("upload_clicked", { source: slug })}
-            wide
-            copy={{
-              title: uploadTitle,
-              button: "Choose PDF",
-            }}
-          />
+          <>
+            <UploadDropzone
+              onFile={openEditor}
+              isLoading={isOpening}
+              onChoose={() => trackUsageEvent("upload_clicked", { source: slug })}
+              wide
+              copy={{ title: uploadTitle, button: "Choose PDF" }}
+            />
+            {!isOpening && <SampleFiles slug={slug} onReady={files => void openEditor(files[0], "sample")} />}
+          </>
         )}
     </div>
   );

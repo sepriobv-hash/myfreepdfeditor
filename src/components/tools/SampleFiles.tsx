@@ -6,10 +6,28 @@ import { useEffect, useRef, useState } from "react";
 import { FileText, Loader2, ScanText } from "lucide-react";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import { useToast } from "@/components/ui/Toaster";
-import { practiceCopy } from "@/lib/practiceCopy";
-import { fetchSamplePdf, getSampleLabels, type SampleName } from "@/lib/samplePdf";
+import { filePractice, practiceCopy } from "@/lib/practiceCopy";
+import { fetchSample, getSampleLabels, type SampleName } from "@/lib/samplePdf";
 
 const examples: Record<string, SampleName[]> = {
+  "edit-pdf": ["editing"],
+  "edit-pdf-text": ["editing"],
+  "add-text-to-pdf": ["editing"],
+  "add-image-to-pdf": ["editing"],
+  "add-shapes-to-pdf": ["editing"],
+  "sign-pdf": ["editing"],
+  "annotate-pdf": ["editing"],
+  "highlight-pdf": ["editing"],
+  "draw-on-pdf": ["editing"],
+  "reorder-pdf-pages": ["pages"],
+  "delete-pdf-pages": ["pages"],
+  "duplicate-pdf-pages": ["pages"],
+  "fill-pdf": ["form"],
+  "flatten-pdf-form": ["form"],
+  "redact-pdf": ["editing"],
+  "jpg-to-pdf": ["chart-1.jpg", "chart-2.jpg"],
+  "png-to-pdf": ["chart-1.png", "chart-2.png"],
+  "word-to-pdf": ["document-sample.docx"],
   "merge-pdf": ["editing", "pages"],
   "split-pdf": ["pages"],
   "extract-pdf-pages": ["pages"],
@@ -27,6 +45,8 @@ const examples: Record<string, SampleName[]> = {
 export function SampleFiles({ slug, onReady }: { slug: string; onReady: (files: File[]) => void }) {
   const locale = useLocale();
   const [label, error] = getSampleLabels(locale);
+  const [images, word, fileError] = filePractice[locale];
+  const formatLabel = slug === "word-to-pdf" ? word : slug === "jpg-to-pdf" || slug === "png-to-pdf" ? images : undefined;
   const t = useTranslation();
   const ready = useBrowserReady();
   const { notify } = useToast();
@@ -42,10 +62,10 @@ export function SampleFiles({ slug, onReady }: { slug: string; onReady: (files: 
     controller.current = task;
     setLoading(names[0]);
     try {
-      const files = await Promise.all(names.map(name => fetchSamplePdf(name, task.signal)));
+      const files = await Promise.all(names.map(name => fetchSample(name, task.signal)));
       if (!task.signal.aborted) onReady(files);
     } catch {
-      if (!task.signal.aborted) notify(error, "error");
+      if (!task.signal.aborted) notify(formatLabel ? fileError : error, "error");
     } finally {
       if (!task.signal.aborted) setLoading(null);
       controller.current = null;
@@ -62,7 +82,7 @@ export function SampleFiles({ slug, onReady }: { slug: string; onReady: (files: 
         {loading === names[0]
           ? <Loader2 aria-hidden="true" size={16} className="shrink-0 animate-spin" />
           : <Icon aria-hidden="true" size={16} className="shrink-0" />}
-        {scan ? practiceCopy[locale].scan : names.length > 1 ? t("Try two sample PDFs") : label}
+        {formatLabel ?? (scan ? practiceCopy[locale].scan : names.length > 1 ? t("Try two sample PDFs") : label)}
       </button>
     );
   }

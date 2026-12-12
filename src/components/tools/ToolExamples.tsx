@@ -35,8 +35,8 @@ export function DocumentExample({ slug, locale }: { slug: string; locale: Suppor
     );
   }
   if (!["extract-pdf-pages", "reorder-pdf-pages", "delete-pdf-pages"].includes(slug)) return null;
-  const before = slug === "extract-pdf-pages" ? [1, 2, 3, 4, 5] : [1, 2, 3];
-  const after = slug === "extract-pdf-pages" ? [5, 1, 2] : slug === "reorder-pdf-pages" ? [3, 1, 2] : [1, 3];
+  const before = [1, 2, 3, 4, 5];
+  const after = slug === "extract-pdf-pages" ? [5, 1, 2] : slug === "reorder-pdf-pages" ? [3, 1, 2, 4, 5] : [1, 3, 4, 5];
   return (
     <figure className="site-wrap mt-8 max-w-3xl rounded-lg border border-line bg-white p-5 sm:p-6">
       <figcaption className="font-semibold">{t("Sample page order")}</figcaption>

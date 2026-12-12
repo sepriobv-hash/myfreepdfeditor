@@ -9,6 +9,7 @@ import { translators } from "@/lib/translations";
 import { CompressionExamples, DocumentExample } from "./ToolExamples";
 import { TextExample } from "./ExtractionExamples";
 import { SplitExamples } from "./SplitExamples";
+import { WorkflowNote } from "./WorkflowNote";
 import { ToolWorkspace } from "./ToolWorkspace";
 
 const scriptNotice: Record<SupportedLocale, string> = {
@@ -116,6 +117,8 @@ export function ToolLandingPage({
           </div>
         </section>
       )}
+
+      <WorkflowNote slug={tool.slug} locale={locale} />
 
       {relatedLinks.length > 0 && (
         <section className="site-wrap py-8 sm:py-11">

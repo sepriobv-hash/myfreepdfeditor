@@ -68,3 +68,28 @@ for (const [label, y] of [["Reviewed by", 540], ["Signature", 412], ["Date", 316
   approval.drawLine({ start: { x: 55, y }, end: { x: 400, y }, thickness: 1, color: line });
 }
 await writeFile(directory + "editing-sample.pdf", await sample.save());
+
+// A five-page practice file. Pages have distinct numbers, shapes and selectable
+// labels so page order can be verified visually and by an independent PDF reader.
+const pages = await PDFDocument.create();
+pages.setTitle("MyFreePDFEditor / 01–05");
+pages.setAuthor("MyFreePDFEditor");
+pages.setCreationDate(new Date("2026-01-01T00:00:00Z"));
+pages.setModificationDate(new Date("2026-01-01T00:00:00Z"));
+const display = await pages.embedFont(StandardFonts.TimesRoman);
+const caption = await pages.embedFont(StandardFonts.HelveticaBold);
+const accents = [red, rgb(.14,.37,.35), rgb(.25,.33,.51), rgb(.57,.33,.12), rgb(.38,.25,.44)];
+for (const [index, color] of accents.entries()) {
+  const page = pages.addPage([420, 594]);
+  const number = String(index + 1).padStart(2, "0");
+  page.drawRectangle({ width: 420, height: 594, color: rgb(.985,.975,.95) });
+  page.drawText("MyFreePDFEditor", { x: 34, y: 545, size: 12, font: caption, color: ink });
+  page.drawText(number + " / 05", { x: 342, y: 545, size: 11, font: caption, color });
+  page.drawText(number, { x: 27, y: 346, size: 192, font: display, color });
+  for (let i = 0; i < 5; i++) {
+    page.drawRectangle({ x: 34 + i * 72, y: 96, width: 64, height: 195 - i * 29,
+      color: i <= index ? color : line });
+  }
+  page.drawText("PDF  /  " + number, { x: 34, y: 45, size: 12, font: caption, color: ink });
+}
+await writeFile(directory + "pages-sample.pdf", await pages.save());

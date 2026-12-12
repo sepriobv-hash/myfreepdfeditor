@@ -6,7 +6,7 @@ import { UploadDropzone } from "@/components/editor/UploadDropzone";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import { useToast } from "@/components/ui/Toaster";
 import { storePendingUpload } from "@/lib/editor/uploadHandoff";
-import { getLocalizedPath } from "@/lib/i18n";
+import { getLocalizedPath } from "@/lib/localePaths";
 import type { PdfTool } from "@/lib/pdfTools";
 import { fileSizeBucket, trackUsageEvent } from "@/lib/usage/client";
 

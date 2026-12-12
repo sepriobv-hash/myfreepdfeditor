@@ -56,8 +56,8 @@ export async function recognizePdf(
     checkCancelled(job.signal);
     const { PDFDocument } = await import("pdf-lib");
     const out = textOnly ? null : await PDFDocument.create();
-    let text = "",
-      pageIndex = 0;
+    const pageTexts: string[] = [];
+    let pageIndex = 0;
     const { createWorker } = await import("tesseract.js");
     const initialize = createWorker(ocrLanguages[language], 1, {
       workerPath: "/tool-assets/ocr/worker.min.js",
@@ -114,21 +114,24 @@ export async function recognizePdf(
           );
           out.addPage(page);
         }
-        text += result.data.text + "\n\n";
+        pageTexts.push(result.data.text);
       } finally {
         releaseCanvas(canvas);
       }
     }
     checkCancelled(job.signal);
     job.progress(100);
+    const text = pageTexts.join("\n\n") + "\n\n";
     if (!out) return {
       blob: new Blob([text], { type: "text/plain;charset=utf-8" }),
       name: `${fileBase(name)}.txt`,
+      pageTexts,
       text,
       message: "Check the recognized text before reusing it.",
     };
     return {
       ...pdfOutput(await out.save(), `${fileBase(name)}-searchable.pdf`),
+      pageTexts,
       text,
       message:
         "OCR can misread text. Review names, numbers and the downloaded PDF.",

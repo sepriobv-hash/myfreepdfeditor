@@ -1,251 +1,191 @@
 "use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Download, FilePlus2, Files, Loader2 } from "lucide-react";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
-import { getLocalizedPath } from "@/lib/i18n";
+import { getLocalizedPath } from "@/lib/localePaths";
 import { storePendingUpload } from "@/lib/editor/uploadHandoff";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
-
-import { useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  Download,
-  FilePlus2,
-  Files,
-  Loader2,
-  Trash2,
-} from "lucide-react";
 import { useToast } from "@/components/ui/Toaster";
-import { downloadBlob } from "@/lib/utils";
-import { fileCountBucket, fileSizeBucket, trackUsageEvent } from "@/lib/usage/client";
+import { cn, downloadBlob } from "@/lib/utils";
+import { fileCountBucket, fileSizeBucket, pageCountBucket, trackUsageEvent } from "@/lib/usage/client";
+import { inspectInput, mergePdfs, selectionStatus, type MergeInput } from "@/lib/pdf/toolkit/merge";
+import { SampleFiles } from "./SampleFiles";
+import { MergeQueue } from "./MergeQueue";
 
 const MAX_FILES = 30;
 const MAX_TOTAL_BYTES = 250 * 1024 * 1024;
+const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50";
+const secondary = "mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-line bg-white px-4 py-3 text-sm font-semibold text-ink hover:bg-paper disabled:opacity-50";
 
 export function MergePdfPanel() {
   const t = useTranslation();
   const locale = useLocale();
   const [continuing, setContinuing] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [files, setFiles] = useState<File[]>([]);
+  const nextId = useRef(0);
+  const abort = useRef<AbortController | null>(null);
+  const [files, setFiles] = useState<MergeInput[]>([]);
   const [isMerging, setIsMerging] = useState(false);
+  const [completed, setCompleted] = useState(0);
   const [result, setResult] = useState<{ blob: Blob; name: string } | null>(null);
   const { notify } = useToast();
+  const disabled = isMerging || continuing;
+  const { dragging, dropProps } = useFileDrop(addFiles, disabled);
   usePendingToolUpload(file => addFiles([file]), () => notify(t("The temporary file is no longer available. Choose it again."), "error"));
+  useEffect(() => () => abort.current?.abort(), []);
 
-  const { dragging, dropProps } = useFileDrop(addFiles, isMerging);
+  // Inspect one PDF at a time. A removed row must never receive a late response.
+  const pending = files.find(item => !item.count && !item.error);
+  useEffect(() => {
+    if (!pending) return;
+    let active = true;
+    void inspectInput(pending.file).then(info => {
+      if (!active) return;
+      setFiles(current => current.map(item => item.id === pending.id ? { ...item, ...info } : item));
+      trackUsageEvent(info.count ? "upload_success" : "upload_failed", {
+        source: "merge-pdf", fileSizeBucket: fileSizeBucket(pending.file.size),
+      });
+    });
+    return () => { active = false; };
+  }, [pending]);
 
-  function addFiles(selectedFiles: File[]) {
-    const pdfFiles = selectedFiles.filter(isPdfFile);
-    if (pdfFiles.length !== selectedFiles.length) {
+  function update(next: MergeInput[]) {
+    setFiles(next);
+    setResult(null);
+  }
+
+  function addFiles(selectedFiles: File[], source = "merge-pdf") {
+    if (disabled || !selectedFiles.length) return;
+    if (selectedFiles.some(file => file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
       notify(t("Only PDF files can be merged."), "error");
+      return;
     }
-    if (pdfFiles.length === 0) return;
-
-    const filesByKey = new Map(files.map(file => [fileKey(file), file]));
-    for (const file of pdfFiles) {
-      const key = fileKey(file);
-      if (!filesByKey.has(key)) filesByKey.set(key, file);
+    if (files.length + selectedFiles.length > MAX_FILES) {
+      notify(t("You can merge up to 30 PDFs at once."), "error");
+      return;
     }
-    const nextFiles = Array.from(filesByKey.values()).slice(0, MAX_FILES);
-    const totalBytes = nextFiles.reduce((total, file) => total + file.size, 0);
-
+    const next = [...files, ...selectedFiles.map(file => ({ id: ++nextId.current, file, selection: "" }))];
+    const totalBytes = next.reduce((total, item) => total + item.file.size, 0);
     if (totalBytes > MAX_TOTAL_BYTES) {
       notify(t("Choose PDFs with a combined size below 250 MB."), "error");
       return;
     }
-
-    if (filesByKey.size > MAX_FILES) {
-      notify(t("You can merge up to 30 PDFs at once."), "error");
-    }
-
-    setFiles(nextFiles);
-    setResult(null);
+    update(next);
     trackUsageEvent("upload_started", {
-      source: "merge-pdf",
-      fileCountBucket: fileCountBucket(nextFiles.length),
-      fileSizeBucket: fileSizeBucket(totalBytes),
-    });
-    trackUsageEvent("upload_success", {
-      source: "merge-pdf",
-      fileCountBucket: fileCountBucket(nextFiles.length),
+      source,
+      fileCountBucket: fileCountBucket(next.length),
       fileSizeBucket: fileSizeBucket(totalBytes),
     });
   }
 
-  function moveFile(index: number, direction: -1 | 1) {
-    const destination = index + direction;
-    if (destination < 0 || destination >= files.length) return;
-    setFiles((current) => {
-      const reordered = [...current];
-      [reordered[index], reordered[destination]] = [reordered[destination], reordered[index]];
-      return reordered;
-    });
-    setResult(null);
-  }
-
-  function removeFile(index: number) {
-    setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index));
-    setResult(null);
-  }
-
+  const counts = files.map(file => selectionStatus(file).count);
+  const ready = files.length >= 2 && counts.every(n => n > 0) && !disabled;
   async function mergeFiles() {
-    if (files.length < 2) {
-      notify(t("Choose at least two PDF files to merge."), "error");
-      return;
-    }
-
+    if (!ready || abort.current) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setIsMerging(true);
+    setCompleted(0);
+    setResult(null);
+    const metadata = {
+      source: "merge-pdf",
+      fileCountBucket: fileCountBucket(files.length),
+      pageCountBucket: pageCountBucket(counts.reduce((sum, n) => sum + n, 0)),
+    };
     try {
-      setIsMerging(true);
-      setResult(null);
-      trackUsageEvent("export_started", {
-        source: "merge-pdf",
-        fileCountBucket: fileCountBucket(files.length),
-      });
-      const { PDFDocument } = await import("pdf-lib");
-      const output = await PDFDocument.create();
-
-      for (const file of files) {
-        const source = await PDFDocument.load(await file.arrayBuffer());
-        const copiedPages = await output.copyPages(source, source.getPageIndices());
-        copiedPages.forEach((page) => output.addPage(page));
-      }
-
-      const bytes = await output.save({ useObjectStreams: true });
-      const blob = new Blob([toArrayBuffer(bytes)], { type: "application/pdf" });
+      trackUsageEvent("export_started", metadata);
+      const blob = await mergePdfs(files, controller.signal, setCompleted);
+      controller.signal.throwIfAborted();
       const name = "merged-pdf.pdf";
-      const nextResult = { blob, name };
-      setResult(nextResult);
+      setResult({ blob, name });
       downloadBlob(blob, name);
-      trackUsageEvent("export_success", {
-        source: "merge-pdf",
-        fileCountBucket: fileCountBucket(files.length),
-        outputSizeBucket: fileSizeBucket(blob.size),
-      });
+      trackUsageEvent("export_success", { ...metadata, outputSizeBucket: fileSizeBucket(blob.size) });
       notify(t("Your merged PDF is ready."), "success");
     } catch (error) {
-      trackUsageEvent("export_failed", { source: "merge-pdf" });
-      notify(
-        error instanceof Error && /encrypt|password/i.test(error.message)
+      if (controller.signal.aborted) {
+        notify(t("Processing cancelled. Your original file is unchanged."), "info");
+      } else {
+        trackUsageEvent("export_failed", { source: "merge-pdf" });
+        notify(error instanceof Error && /encrypt|password/i.test(error.message)
           ? t("One of these PDFs is password protected and cannot be merged.")
-          : t("These PDF files could not be merged."),
-        "error",
-      );
+          : t("These PDF files could not be merged."), "error");
+      }
     } finally {
+      abort.current = null;
       setIsMerging(false);
+    }
+  }
+
+  async function compressResult() {
+    if (!result || continuing) return;
+    setContinuing(true);
+    try {
+      const file = new File([result.blob], result.name, { type: "application/pdf" });
+      const id = await storePendingUpload(file);
+      window.location.assign(getLocalizedPath(locale, `/compress-pdf?uploadId=${encodeURIComponent(id)}`));
+    } catch {
+      notify(t("Could not prepare this PDF."), "error");
+      setContinuing(false);
     }
   }
 
   return (
     <div className="p-1.5 sm:p-3">
       <div
-        className={`flex min-h-52 flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors sm:px-6 sm:py-8 ${
-          dragging ? "border-brand-500 bg-brand-50" : "border-[#b8ab9d] bg-paper"
-        }`}
+        className={cn(
+          "flex items-center justify-center rounded-lg border border-dashed text-center transition-colors",
+          files.length ? "px-3 py-2" : "min-h-52 flex-col px-4 py-6 sm:px-6 sm:py-8",
+          dragging ? "border-brand-500 bg-brand-50" : "border-[#b8ab9d] bg-paper",
+        )}
         {...dropProps}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-brand-50 text-brand-700">
-          <Files className="h-6 w-6" />
-        </div>
-        <h2 className="mt-4 text-xl font-semibold text-ink">{t("Choose PDF files to merge")}</h2>
-        <p className="mt-2 max-w-md text-sm leading-6 text-slate-600"> PDF · 2–{MAX_FILES} {t("files")} </p>
-        <button
-          type="button"
-          className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700"
-          disabled={isMerging}
+        {!files.length && (
+          <>
+            <div className="flex size-12 items-center justify-center rounded-md bg-brand-50 text-brand-700">
+              <Files aria-hidden="true" size={24} />
+            </div>
+            <h2 className="mt-4 text-xl font-semibold text-ink">{t("Choose PDF files to merge")}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">2–{MAX_FILES} {t("files")} · 250 MB</p>
+          </>
+        )}
+        <button type="button" className={files.length ? "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-700" : primary + " mt-5"}
+          disabled={disabled}
           onClick={() => {
             trackUsageEvent("upload_clicked", { source: "merge-pdf" });
             inputRef.current?.click();
-          }}
-        >
-          <FilePlus2 className="h-4 w-4" /> {t("Choose PDFs")} </button>
-        <input
-          ref={inputRef}
-          className="hidden"
-          type="file"
-          accept="application/pdf,.pdf"
-          multiple
-          disabled={isMerging}
-          onChange={(event) => {
+          }}>
+          <FilePlus2 aria-hidden="true" size={16} /> {t(files.length ? "Add PDFs" : "Choose PDFs")}
+        </button>
+        {!files.length && <SampleFiles slug="merge-pdf" onReady={samples => addFiles(samples, "sample")} />}
+        <input ref={inputRef} className="hidden" type="file" accept="application/pdf,.pdf" multiple disabled={disabled}
+          onChange={event => {
             addFiles(Array.from(event.target.files ?? []));
             event.currentTarget.value = "";
-          }}
-        />
+          }} />
       </div>
-
       {files.length > 0 && (
         <div className="mt-4">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-ink">{t("PDF order")}</span>
-            <span className="text-slate-500">
-              {files.length} {t(files.length === 1 ? "file" : "files")} · {formatBytes(files.reduce((sum, file) => sum + file.size, 0))}
-            </span>
-          </div>
-          <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-            {files.map((file, index) => (
-              <div key={fileKey(file)} className="flex min-w-0 items-center gap-3 rounded-md border border-line bg-slate-50 p-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-xs font-semibold text-brand-700 shadow-sm">
-                  {index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium text-ink">{file.name}</div>
-                  <div className="text-xs text-slate-500">{formatBytes(file.size)}</div>
-                </div>
-                <button type="button" title={t("Move up")} aria-label={t("Move up") + ": " + file.name} className="p-2 text-slate-500 hover:text-ink disabled:opacity-30" disabled={isMerging || index === 0} onClick={() => moveFile(index, -1)}>
-                  <ArrowUp className="h-4 w-4" />
-                </button>
-                <button type="button" title={t("Move down")} aria-label={t("Move down") + ": " + file.name} className="p-2 text-slate-500 hover:text-ink disabled:opacity-30" disabled={isMerging || index === files.length - 1} onClick={() => moveFile(index, 1)}>
-                  <ArrowDown className="h-4 w-4" />
-                </button>
-                <button type="button" title={t("Remove")} aria-label={t("Remove") + ": " + file.name} className="p-2 text-slate-500 hover:text-rose-600" disabled={isMerging} onClick={() => removeFile(index)}>
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={files.length < 2 || isMerging}
-            className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={mergeFiles}
-          >
-            {isMerging ? <Loader2 className="h-4 w-4 animate-spin" /> : <Files className="h-4 w-4" />}
-            {isMerging ? t("Merging PDFs...") : t("Merge PDFs")}
+          <MergeQueue files={files} disabled={disabled} update={update} />
+          <button type="button" disabled={!ready} className={primary + " mt-3 w-full"} onClick={mergeFiles}>
+            {isMerging
+              ? <><Loader2 aria-hidden="true" className="size-4 animate-spin" />{t("Merging PDFs...")} {completed}/{files.length}</>
+              : <><Files aria-hidden="true" size={16} />{t("Merge PDFs")}</>}
           </button>
+          {isMerging && <button className={secondary} type="button" onClick={() => abort.current?.abort()}>{t("Cancel")}</button>}
         </div>
       )}
-
       {result && (
-        <><button type="button" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-line bg-white px-4 py-3 text-sm font-semibold text-ink hover:bg-slate-50" onClick={() => downloadBlob(result.blob, result.name)}>
-          <Download className="h-4 w-4" /> {t("Download merged PDF again")} </button>
-        <button type="button" disabled={continuing} className="mt-3 min-h-11 w-full rounded-md border border-line bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50" onClick={async () => {
-          setContinuing(true);
-          try {
-            const id = await storePendingUpload(new File([result.blob], result.name, { type: "application/pdf" }));
-            window.location.assign(getLocalizedPath(locale, `/compress-pdf?uploadId=${encodeURIComponent(id)}`));
-          } catch {
-            notify(t("Could not prepare this PDF."), "error");
-            setContinuing(false);
-          }
-        }}>{t("Continue")} → {t("Compress PDF")}</button></>
+        <>
+          <button type="button" className={secondary} onClick={() => downloadBlob(result.blob, result.name)}>
+            <Download aria-hidden="true" size={16} /> {t("Download merged PDF again")}
+          </button>
+          <button type="button" disabled={continuing} className={secondary} onClick={compressResult}>
+            {t("Continue")} → {t("Compress PDF")}
+          </button>
+        </>
       )}
     </div>
   );
-}
-
-function isPdfFile(file: File) {
-  return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-}
-
-function fileKey(file: File) {
-  return `${file.name}-${file.size}-${file.lastModified}`;
-}
-
-function formatBytes(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function toArrayBuffer(bytes: Uint8Array) {
-  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }

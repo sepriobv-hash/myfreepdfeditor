@@ -201,15 +201,15 @@ export function EditorLayout() {
 
   useKeyboardShortcuts(handleExport);
 
-  async function handleUpload(file: File) {
+  async function handleUpload(file: File, source: "sample" | "editor" = "editor") {
     try {
       trackUsageEvent("upload_started", {
-        source: "editor",
+        source,
         fileSizeBucket: fileSizeBucket(file.size),
       });
       if (!(await loadPdf(file))) return;
       trackUsageEvent("upload_success", {
-        source: "editor",
+        source,
         fileSizeBucket: fileSizeBucket(file.size),
       });
     } catch {
@@ -221,7 +221,7 @@ export function EditorLayout() {
     if (isSampleLoading || isLoading || uploadId) return;
     setIsSampleLoading(true);
     try {
-      await handleUpload(await fetchSamplePdf());
+      await handleUpload(await fetchSamplePdf(), "sample");
     } catch {
       notify(sampleError, "error");
     } finally {

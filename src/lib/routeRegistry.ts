@@ -1,26 +1,13 @@
 import { activePdfTools } from "./pdfTools";
+import { supportedLocales, type SupportedLocale } from "./localePaths";
 
-export const supportedLocales = ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"] as const;
-export type SupportedLocale = (typeof supportedLocales)[number];
-export const defaultLocale: SupportedLocale = "en";
+export { defaultLocale, supportedLocales, localeOptions, type SupportedLocale } from "./localePaths";
+
 // Publication is explicit: newly added languages must pass the locale suite before joining.
 export const completedLocales: readonly SupportedLocale[] = ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"];
 // Informational pages remain crawlable but are noindex in new markets until their long-form
 // legal and security copy is fully translated. Do not publish English copies as localized SEO.
 export const editorialLocales: readonly SupportedLocale[] = ["en", "nl", "de", "fr", "es", "it"];
-export const localeOptions = [
- { code: "en", hreflang: "en", label: "English", nativeLabel: "English" },
- { code: "nl", hreflang: "nl", label: "Dutch", nativeLabel: "Nederlands" },
- { code: "de", hreflang: "de", label: "German", nativeLabel: "Deutsch" },
- { code: "fr", hreflang: "fr", label: "French", nativeLabel: "Français" },
- { code: "es", hreflang: "es", label: "Spanish", nativeLabel: "Español" },
- { code: "it", hreflang: "it", label: "Italian", nativeLabel: "Italiano" },
- { code: "pt-BR", hreflang: "pt-BR", label: "Brazilian Portuguese", nativeLabel: "Português (Brasil)" },
- { code: "id", hreflang: "id", label: "Indonesian", nativeLabel: "Bahasa Indonesia" },
- { code: "tr", hreflang: "tr", label: "Turkish", nativeLabel: "Türkçe" },
- { code: "pl", hreflang: "pl", label: "Polish", nativeLabel: "Polski" },
- { code: "hi", hreflang: "hi", label: "Hindi", nativeLabel: "हिन्दी" },
-] as const;
 export type PublicRoute = {
  path: string;
  kind: "home" | "directory" | "tool" | "information" | "editor";

@@ -1,4 +1,4 @@
-import { dictionaries } from "@/lib/translations";
+import { clientMessages } from "@/lib/translations/clientMessages";
 import { notFound } from "next/navigation";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import type { ReactNode } from "react";
@@ -26,7 +26,7 @@ export default async function LocaleRootLayout({
   return (
     <html lang={documentLanguage}>
       <body>
-        <LocaleProvider locale={documentLanguage} messages={dictionaries[documentLanguage]}>
+        <LocaleProvider locale={documentLanguage} messages={clientMessages(documentLanguage)}>
         <GoogleAnalytics />
         <ToastProvider>{children}</ToastProvider>
         <Analytics />

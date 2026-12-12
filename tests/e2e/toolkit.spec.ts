@@ -743,3 +743,56 @@ test("shape and duplicate-page routes open the editor for the selected task", as
   const pages = textOf(buffer).trim().split("\f");
   expect(pages[0].trim()).toBe(pages[1].trim());
 });
+
+test("optional OCR reads only missing pages and labels the original numbers in Portuguese", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const doc = await PDFDocument.load(await scannedInvoice("FATURA 104", "Total 250"));
+  doc.addPage().drawText("Café digital 924");
+  doc.addPage().drawText("Omitir esta página");
+  const requests: string[] = [];
+  page.on("request", req => {
+    if (req.url().includes("/tool-assets/ocr/")) requests.push(req.url());
+  });
+  await page.goto("/pt-BR/pdf-to-text");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "fatura.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()),
+  });
+  await page.getByLabel("Páginas a processar").fill("2,1");
+  const createFile = page.getByRole("button", { name: "Criar arquivo", exact: true });
+  await createFile.click();
+  const extracted = page.getByRole("textbox", { name: "Texto extraído" });
+  await expect(extracted).toHaveValue("Café digital 924\n");
+  await expect(page.getByText("Páginas sem texto · 1")).toBeVisible();
+  expect(requests).toEqual([]);
+
+  await page.getByLabel("Incluir os números das páginas originais no texto").check();
+  await page.getByLabel("Usar OCR nas páginas sem texto selecionável").check();
+  await expect(extracted).toHaveCount(0);
+  await expect(page.getByLabel("Idioma do documento")).toHaveValue("pt-BR");
+  await createFile.click();
+  await expect(extracted).toHaveValue(/^\[Página 2\]\nCafé digital 924\n\n\[Página 1\]\n[\s\S]*104/, { timeout: 45_000 });
+  await expect(page.getByText("OCR · Páginas 1", { exact: true })).toBeVisible();
+  const exported = (await download(page, "Baixar arquivo")).toString("utf8");
+  expect(exported).toBe(await extracted.inputValue());
+  expect(exported).not.toContain("Omitir");
+  expect(requests.some(url => url.includes("/por.traineddata.gz"))).toBe(true);
+  expect(requests.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("optional OCR does not start a worker when every selected page has digital text", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", req => {
+    if (req.url().includes("/tool-assets/ocr/")) requests.push(req.url());
+  });
+  await upload(page, "/pdf-to-text", await createDigitalPdf(3));
+  await page.getByLabel("Use OCR on pages without selectable text").check();
+  await create(page);
+  await expect(page.getByRole("textbox", {name: "Extracted text"})).toHaveValue(/invoice page 3/);
+  expect(requests).toEqual([]);
+  await upload(page, "/pdf-to-text", await createDigitalPdf(21));
+  await expect(page.getByLabel("Use OCR on pages without selectable text")).toHaveCount(0);
+  await page.getByRole("button", {name: "For OCR, extract up to 20 pages first."}).click();
+  await expect(page).toHaveURL(/\/extract-pdf-pages$/);
+  await expect(page.getByText("sample.pdf", {exact: true})).toBeVisible();
+});

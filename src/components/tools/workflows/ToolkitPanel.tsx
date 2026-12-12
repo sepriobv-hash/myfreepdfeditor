@@ -14,7 +14,7 @@ import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { useToast } from "@/components/ui/Toaster";
-import { getLocalizedPath } from "@/lib/i18n";
+import { getLocalizedPath } from "@/lib/localePaths";
 import { storePendingUpload } from "@/lib/editor/uploadHandoff";
 import { cn, downloadBlob } from "@/lib/utils";
 import type { PdfTool } from "@/lib/pdfTools";
@@ -31,6 +31,9 @@ import {
 } from "@/lib/pdf/toolkit/core";
 import type { FormField } from "@/lib/pdf/toolkit/forms";
 import type { OcrLanguage } from "@/lib/pdf/toolkit/ocr";
+import { defaultSplit, type SplitOptions } from "@/lib/pdf/toolkit/selection";
+import { SampleFiles } from "../SampleFiles";
+import { PageSelection } from "./PageSelection";
 import { PdfPreview } from "./PdfPreview";
 
 type ToolkitWorkflow = Exclude<PdfTool["workflow"], "editor" | "merge" | "compress" | undefined>;
@@ -88,6 +91,9 @@ export function ToolkitPanel({
     [result, setResult] = useState<Output | null>(null),
     [previewResult, setPreviewResult] = useState<ArrayBuffer | null>(null),
     [nextTool, setNextTool] = useState("/editor");
+  const [readScans, setReadScans] = useState(false);
+  const [labelPages, setLabelPages] = useState(false);
+  const [split, setSplit] = useState<SplitOptions>(defaultSplit);
   const [outputPage, setOutputPage] = useState(1),
     [outputCount, setOutputCount] = useState(0),
     [continuing, setContinuing] = useState(false);
@@ -118,7 +124,7 @@ export function ToolkitPanel({
     setError("");
     setOfferScan(false);
   }
-  async function choose(incoming: File[]) {
+  async function choose(incoming: File[], source = slug) {
     const id = ++generation.current;
     invalidate();
     setReading(true);
@@ -127,6 +133,9 @@ export function ToolkitPanel({
     setCount(0);
     setPage(1);
     setSelection("");
+    setSplit(defaultSplit);
+    setReadScans(false);
+    setLabelPages(false);
     setRect(undefined);
     setMasks({});
     setConfirmed(false);
@@ -134,7 +143,7 @@ export function ToolkitPanel({
     try {
       if (!incoming.length) return;
       trackUsageEvent("upload_started", {
-        source: slug,
+        source,
         fileSizeBucket: fileSizeBucket(incoming[0].size),
       });
       if (
@@ -171,6 +180,7 @@ export function ToolkitPanel({
         if (id !== generation.current || !mounted.current) return;
         setBytes(b);
         setCount(n);
+        if (n === 1) setSplit({ ...defaultSplit, size: "1" });
         if (workflow === "forms") {
           const { inspectForm } = await import("@/lib/pdf/toolkit/forms");
           const f = await inspectForm(b);
@@ -181,12 +191,12 @@ export function ToolkitPanel({
       if (id !== generation.current || !mounted.current) return;
       setFiles(incoming);
       trackUsageEvent("upload_success", {
-        source: slug,
+        source,
         fileSizeBucket: fileSizeBucket(incoming[0].size),
       });
     } catch (e) {
       if (id === generation.current && mounted.current) {
-        trackUsageEvent("upload_failed", { source: slug });
+        trackUsageEvent("upload_failed", { source });
         setError(t(errorKey(e)));
         setFiles([]);
         setBytes(null);
@@ -250,6 +260,7 @@ export function ToolkitPanel({
             angle,
             rect,
             job,
+            split,
           );
         } else if (workflow === "pdf-to-images") {
           const { pdfToImages } = await import("@/lib/pdf/toolkit/pages");
@@ -266,7 +277,10 @@ export function ToolkitPanel({
           output = await redactPdf(bytes, files[0].name, masks, job);
         } else if (workflow === "pdf-to-text") {
           const { pdfToText } = await import("@/lib/pdf/toolkit/text");
-          output = await pdfToText(bytes, files[0].name, selection, job);
+          output = await pdfToText(bytes, files[0].name, selection, job, {
+            ocrLanguage: readScans ? ocrLanguage : undefined,
+            pageLabel: labelPages ? t("Page") : undefined,
+          });
         } else if (workflow === "ocr") {
           const { recognizePdf } = await import("@/lib/pdf/toolkit/ocr");
           output = await recognizePdf(
@@ -383,6 +397,7 @@ export function ToolkitPanel({
             )}
             {t(reading ? "Reading document…" : images || wordInput ? "Choose files" : "Choose PDF")}
           </button>
+          {!reading && <SampleFiles slug={slug} onReady={samples => void choose(samples, "sample")} />}
         </div>
       )}
       <input
@@ -494,7 +509,14 @@ export function ToolkitPanel({
               </label>
             </>
           )}
-          {!images &&
+          {bytes && (workflow === "split" || workflow === "extract") ? (
+            <PageSelection
+              bytes={bytes} count={count} selection={selection} error={error}
+              split={workflow === "split" ? split : undefined}
+              onChange={value => { setSelection(value); invalidate(); }}
+              onSplit={value => { setSplit(value); invalidate(); }}
+            />
+          ) : !images &&
             !wordInput &&
             workflow !== "redact" &&
             workflow !== "forms" &&
@@ -569,7 +591,28 @@ export function ToolkitPanel({
               </label>
             </div>
           )}
-          {workflow === "ocr" && (
+          {plainText && (
+            <div className="space-y-3 rounded-md bg-paper p-3 text-sm">
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="size-5 shrink-0" checked={labelPages}
+                  onChange={event => { setLabelPages(event.target.checked); invalidate(); }} />
+                {t("Include original page numbers in the text")}
+              </label>
+              {count <= 20 ? (
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" className="size-5 shrink-0" checked={readScans}
+                    onChange={event => { setReadScans(event.target.checked); invalidate(); }} />
+                  {t("Use OCR on pages without selectable text")}
+                </label>
+              ) : (
+                <button type="button" className="text-left font-medium text-brand-700 underline" disabled={continuing}
+                  onClick={() => void continueTo("/extract-pdf-pages", files[0])}>
+                  {t("For OCR, extract up to 20 pages first.")}
+                </button>
+              )}
+            </div>
+          )}
+          {(workflow === "ocr" || (plainText && readScans)) && (
             <label className="block text-sm font-semibold">
               {t("Document language")}
               <select
@@ -924,6 +967,8 @@ export function ToolkitPanel({
             })}{" "}
             KB
           </p>
+          {result.ocrPages && <p className="break-words text-sm">OCR · {t("Pages")} {result.ocrPages}</p>}
+          {result.emptyPages && <p className="break-words text-sm">{t("Pages without text")} · {result.emptyPages}</p>}
           {result.message && (
             <p className="text-sm leading-6 text-emerald-950">
               {t(result.message)}

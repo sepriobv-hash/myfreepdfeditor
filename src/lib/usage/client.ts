@@ -11,6 +11,14 @@ export function trackUsageEvent(
 ) {
   if (typeof window === "undefined") return;
 
+  try {
+    sendUsageEvent(name, metadata);
+  } catch {
+    // Storage and tracking can be disabled. Never interrupt document work.
+  }
+}
+
+function sendUsageEvent(name: UsageEventName, metadata: Record<string, string | number | boolean | null>) {
   const event = {
     name,
     timestamp: new Date().toISOString(),
@@ -80,11 +88,14 @@ export function durationBucket(milliseconds: number) {
 }
 
 export function consumeUploadDurationBucket() {
-  const startedAt = Number(window.sessionStorage.getItem(UPLOAD_STARTED_KEY));
-  window.sessionStorage.removeItem(UPLOAD_STARTED_KEY);
-  return Number.isFinite(startedAt) && startedAt > 0
-    ? durationBucket(Date.now() - startedAt)
-    : "unknown";
+  try {
+    const startedAt = Number(window.sessionStorage.getItem(UPLOAD_STARTED_KEY));
+    window.sessionStorage.removeItem(UPLOAD_STARTED_KEY);
+    if (Number.isFinite(startedAt) && startedAt > 0) return durationBucket(Date.now() - startedAt);
+  } catch {
+    // No duration is available when storage is disabled.
+  }
+  return "unknown";
 }
 
 export function getExportErrorCode(error: unknown): ExportErrorCode {
@@ -98,8 +109,12 @@ export function getExportErrorCode(error: unknown): ExportErrorCode {
 }
 
 export function clearUsageSession() {
-  window.sessionStorage.removeItem(SESSION_KEY);
-  window.sessionStorage.removeItem(UPLOAD_STARTED_KEY);
+  try {
+    window.sessionStorage.removeItem(SESSION_KEY);
+    window.sessionStorage.removeItem(UPLOAD_STARTED_KEY);
+  } catch {
+    // Some browsers refuse access to the entire storage object.
+  }
 }
 
 function getSessionId() {

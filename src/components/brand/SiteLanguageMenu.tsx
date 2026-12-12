@@ -2,7 +2,7 @@
 
 import { ChevronDown, Globe2 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/i18n";
+import { getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/localePaths";
 
 export function SiteLanguageMenu({
   locale,

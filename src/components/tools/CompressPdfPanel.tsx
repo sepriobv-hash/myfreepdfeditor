@@ -1,4 +1,5 @@
 "use client";
+import { SampleFiles } from "./SampleFiles";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { useTranslation } from "@/components/i18n/LocaleProvider";
@@ -46,7 +47,7 @@ export function CompressPdfPanel() {
   const cancelled = useRef(false);
   useEffect(() => () => { cancelled.current = true; }, []);
 
-  function chooseFile(nextFile?: File) {
+  function chooseFile(nextFile?: File, source = "compress-pdf") {
     if (!nextFile) return;
     if (nextFile.type !== "application/pdf" && !nextFile.name.toLowerCase().endsWith(".pdf")) {
       notify(t("Please choose a valid PDF file."), "error");
@@ -59,11 +60,11 @@ export function CompressPdfPanel() {
     setFile(nextFile);
     setResult(null);
     trackUsageEvent("upload_started", {
-      source: "compress-pdf",
+      source,
       fileSizeBucket: fileSizeBucket(nextFile.size),
     });
     trackUsageEvent("upload_success", {
-      source: "compress-pdf",
+      source,
       fileSizeBucket: fileSizeBucket(nextFile.size),
     });
   }
@@ -162,6 +163,7 @@ export function CompressPdfPanel() {
             inputRef.current?.click();
           }}>
             <FileText className="h-4 w-4" /> {t("Choose PDF")} </button>
+          <SampleFiles slug="compress-pdf" onReady={samples => chooseFile(samples[0], "sample")} />
           <input ref={inputRef} className="hidden" type="file" accept="application/pdf,.pdf" onChange={(event) => {
             chooseFile(event.target.files?.[0]);
             event.currentTarget.value = "";

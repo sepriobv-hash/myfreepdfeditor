@@ -1,3 +1,4 @@
+import { selectionError } from "./selection";
 import { getPdfJs } from "@/lib/pdf/renderPdf";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 
@@ -8,12 +9,16 @@ export type Output = {
   name: string;
   message?: string;
   text?: string;
+  emptyPages?: string;
+  ocrPages?: string;
 };
 export const MAX_BYTES = 100 * 1024 * 1024;
 export function checkCancelled(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
 }
 export function errorKey(error: unknown) {
+  if (error instanceof Error && ["INVALID_PAGES", "INVALID_SIZE", "MISSING_RANGES"].includes(error.message))
+    return selectionError(error);
   if (error instanceof Error && error.message === "PNG_REQUIRED")
     return "Please choose PNG images for this tool.";
   if (error instanceof Error && /encrypt|password/i.test(error.message))
@@ -21,10 +26,10 @@ export function errorKey(error: unknown) {
   if (
     error instanceof Error &&
     [
-      "INVALID_PAGES",
       "LIMIT",
       "NO_TEXT",
       "NO_SELECTABLE_TEXT",
+      "NO_OCR_TEXT",
       "UNSUPPORTED_FONT",
       "INVALID_DOCX",
       "UNSUPPORTED_FORM",
@@ -32,11 +37,10 @@ export function errorKey(error: unknown) {
   )
     return (
       {
-        INVALID_PAGES:
-          "Enter valid page numbers, for example 1-3, 5. Pages cannot be repeated.",
         LIMIT: "This file exceeds the browser processing limits.",
         NO_TEXT:
           "No selectable text was found. Run OCR first, or choose the page-image Word format.",
+        NO_OCR_TEXT: "No text was recognized. Check the language and scan quality.",
         NO_SELECTABLE_TEXT: "These pages have no selectable text. Use scan-to-text for page images.",
         UNSUPPORTED_FONT:
           "This document contains characters the export font cannot render. Use the page-image Word format where available.",
@@ -70,23 +74,7 @@ export async function openPdf(
   }
   return doc;
 }
-export function parsePages(input: string, count: number): number[] {
-  if (!input.trim()) return Array.from({ length: count }, (_, i) => i);
-  const result: number[] = [];
-  for (const part of input.split(",")) {
-    const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!match) throw new Error("INVALID_PAGES");
-    const first = Number(match[1]),
-      last = Number(match[2] ?? match[1]);
-    if (first < 1 || last > count || last < first)
-      throw new Error("INVALID_PAGES");
-    for (let i = first; i <= last; i++) {
-      if (result.includes(i - 1)) throw new Error("INVALID_PAGES");
-      result.push(i - 1);
-    }
-  }
-  return result;
-}
+export { parsePages } from "./selection";
 export function fileBase(name: string) {
   return (
     name

@@ -1,7 +1,7 @@
 "use client";
 import type { ComponentProps } from "react";
 import { useLocale } from "./LocaleProvider";
-import { getLocalizedPath } from "@/lib/i18n";
+import { getLocalizedPath } from "@/lib/localePaths";
 
 // Public pages cross several root layouts. Native document navigation keeps
 // browser history and the URL-selected locale consistent across those boundaries.

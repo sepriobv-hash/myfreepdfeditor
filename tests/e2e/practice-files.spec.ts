@@ -1,8 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
-import { captureUsage } from "./usage-capture";
+import { test, captureUsage } from "./usage-capture";
 import { createDigitalPdf } from "./fixtures";
 
 test("the five-page example is fetched on demand and reproduces the 2 / 2 / 1 split", async ({ page }) => {

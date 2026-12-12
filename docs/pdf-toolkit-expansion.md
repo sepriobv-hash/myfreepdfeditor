@@ -6,7 +6,7 @@ This release expands MyFreePDFEditor from 12 to 23 tools. The focus is finishing
 
 | Tool | Output and important behavior |
 | --- | --- |
-| Split PDF | One PDF per selected page; ZIP for multiple files |
+| Split PDF | One PDF per page, fixed group or custom range. Multiple files download as a ZIP |
 | Extract PDF pages | A single PDF in the exact entered page order |
 | JPG/PNG to PDF | Reorder images; fit-image or A4 pages; white transparency background |
 | PDF to JPG/PNG | Selected pages and resolution; ZIP for multiple images |

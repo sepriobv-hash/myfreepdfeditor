@@ -1,7 +1,7 @@
-import { test, expect, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
-import { captureUsage } from "./usage-capture";
+import { test, captureUsage } from "./usage-capture";
 import { createDigitalPdf } from "./fixtures";
 
 async function file(name: string, count: number) {

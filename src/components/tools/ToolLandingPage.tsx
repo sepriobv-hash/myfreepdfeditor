@@ -40,7 +40,7 @@ export function ToolLandingPage({
         </a>
         <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-start lg:gap-14">
           <div className="min-w-0">
-            <h1 className="site-title text-[clamp(2.35rem,5vw,4.25rem)]">{tool.h1}</h1>
+            <h1 className="site-title text-[clamp(2.35rem,5vw,4rem)]">{tool.h1}</h1>
             <p className="mt-3 max-w-[49ch] text-base leading-relaxed text-muted sm:mt-4 sm:text-lg">
               {tool.intro}
             </p>

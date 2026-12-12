@@ -481,7 +481,9 @@ export function applySearchCopy(tool: PdfTool, locale: SupportedLocale): PdfTool
  const entry = copy[locale][tool.slug];
  if (!entry) return tool;
  const [title, intro, question, answer] = entry;
- return { ...tool, title, h1: title, intro, description: intro,
+ // Keep the familiar localized merge heading and use the longer title for search.
+ const h1 = tool.workflow === "merge" && locale !== "en" ? tool.h1 : title;
+ return { ...tool, title, h1, intro, description: intro,
   faqs: [{ question, answer }, ...tool.faqs],
  };
 }

@@ -89,7 +89,7 @@ export function MergeQueue({ files, disabled, update }: {
                   <GripVertical aria-hidden="true" size={16} className="hidden shrink-0 text-muted sm:block" />
                   <span className="grid size-6 shrink-0 place-items-center rounded bg-white text-xs font-semibold text-brand-700">{index + 1}</span>
                   <div className="min-w-0">
-                    <div className="line-clamp-2 break-all text-sm font-semibold" title={file.name}>{file.name}</div>
+                    <div className="line-clamp-2 [overflow-wrap:anywhere] text-sm font-semibold" title={file.name}>{file.name}</div>
                     <div className="text-xs text-muted">
                       {formatBytes(file.size)}
                       {count && <> · {count} {t(count === 1 ? "Page" : "Pages")}</>}

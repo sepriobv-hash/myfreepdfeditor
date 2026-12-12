@@ -1,0 +1,51 @@
+# PDF workflows and discovery
+
+The changes address three different jobs. Split produces separate documents. Extract keeps the selected pages together. Merge can combine selected pages from different documents. The five-page sample makes the differences reproducible without a personal file.
+
+## Review with the built-in examples
+
+| Page | Action | Expected result |
+| --- | --- | --- |
+| /split-pdf | Try the sample and choose a fixed group size of 2 | A ZIP with three PDFs containing 1–2, 3–4 and 5 |
+| /split-pdf | Enter `1-2,3-5` in custom ranges | Two PDFs in a ZIP. Changing to `2-3` produces one PDF directly |
+| /extract-pdf-pages | Click thumbnails 5, 1, 2 | One PDF with those pages in that order |
+| /merge-pdf | Try both examples. Keep page 1 from the checklist and 2–4 from the numbered file | A four-page PDF. Empty page fields yield seven pages |
+| /pt-BR/pdf-to-text | Select the example, type `5,1-2` and turn on original page labels | A TXT file with page labels in the selected order. No OCR model request |
+| /all-tools | Search for `join pdf`, then clear the filter | Merge is discoverable by intent. Clearing restores the full directory |
+
+## What to check with real documents
+
+- OCR in PDF to Text only processes selected pages that have no extractable text. A footer or invisible text layer can cause a page to be treated as digital. Use Scanned PDF to Text to recognize the full image. The OCR limit applies to the source file, including pages outside the selection.
+- OCR accuracy varies with fonts, scan quality and layout. Confirm names and numbers against the source. Hindi loads both English and Hindi models for mixed scripts. Models, workers and practice files are fetched on demand from the same origin.
+- Page copying can change document-level features such as forms and bookmarks. Keep the source files and review the result. For filled forms, consider flattening a copy before merging.
+- An empty selection means all pages, except in custom-range mode. Reversed, repeated and overlapping page numbers are rejected. The same selection functions drive the preview, examples and PDF generation.
+
+## Verification
+
+Run the existing production test suite with Node 22, Chromium and Poppler installed.
+
+```sh
+npm ci
+npm audit --audit-level=high
+npm run typecheck
+npm run lint
+npm run build
+PLAYWRIGHT_PRODUCTION=1 npx playwright test --project=chromium --retries=0
+```
+
+With a local production server running, check every sitemap URL without relying on client rendering. The audit fetches local paths and expects production canonicals.
+
+```sh
+python3 scripts/verify-public-seo.py --origin http://127.0.0.1:3000 --output /tmp/pdf-seo-audit.json
+```
+
+The check covers missing and duplicate URLs, canonical targets, reciprocal language links, duplicate titles or descriptions within a language, share images, directory ordering, structured data and links from other tool pages. The Playwright suite also checks the public text references against the English tool catalog.
+
+## Measuring after release
+
+1. Record the deployment date. Compare the next 28 complete Search Console days with the prior 28 complete days. Keep provisional data separate. Compare each language and page independently, especially Brazilian Portuguese PDF to Text and the English page tools. Check indexing and position alongside impressions and clicks.
+2. In the existing admin dashboard, compare first-page sessions, successful exports, errors and sample starts. Every observed tab session gets at most one export credit. The first recorded homepage or tool is credited even when a visitor finishes in another tool. Sessions whose first file is a sample are reported separately.
+3. The dashboard reads up to 2,000 recent events within the retention window. Server memory can reset. Missing events, blocked storage and partial sessions affect the rates. They describe file creation, not successful saves or a count of individual people. They do not identify traffic from search.
+4. For AI discovery, periodically repeat a fixed set of real tasks such as splitting every two pages and recovering text from a mixed scan. Record the date, interface language, cited URL and whether the answer matches the actual output and limits. Treat AI citations, search clicks and file creation as separate observations.
+
+No new tracking provider, database table, account, sitemap submission or deployment step is required.

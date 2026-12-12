@@ -1,7 +1,16 @@
-import type { Page } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
+
+// These UI scenarios generate many short sessions. Observe the actual requests
+// without consuming the shared server quota used by the endpoint integration tests.
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.route("**/api/usage", route => route.fulfill({ json: { ok: true } }));
+    await use(page);
+  },
+});
 
 // Browser network inspectors can omit the body of sendBeacon(Blob). Read the
-// exact Blob as well as dispatching it to the real, local usage endpoint.
+// exact Blob before dispatching it to the intercepted endpoint.
 export async function captureUsage(page: Page) {
   await page.addInitScript(() => {
     const original = navigator.sendBeacon.bind(navigator);

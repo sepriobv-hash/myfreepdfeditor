@@ -1,0 +1,114 @@
+import { test } from "./usage-capture";
+import { expect } from "@playwright/test";
+import { activePdfTools, getToolBySlug } from "../../src/lib/pdfTools";
+import { getAbsoluteLocalizedUrl, getLocalizedPath, supportedLocales } from "../../src/lib/i18n";
+import { localizeTool } from "../../src/lib/localizedTools";
+import { siteUrl } from "../../src/lib/site";
+
+function schemas(html: string) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+    .map(match => JSON.parse(match[1]));
+}
+
+test("all tools have localized HTML links from another tool and consistent metadata", async ({ request }) => {
+  test.setTimeout(180_000);
+  for (const locale of supportedLocales) {
+    const path = (slug: string) => getLocalizedPath(locale, "/" + slug);
+    const home = await (await request.get(path(""))).text();
+    const directory = await (await request.get(path("all-tools"))).text();
+    const items = schemas(directory).find(s => s["@type"] === "ItemList");
+    const links = [...directory.matchAll(/<a [^>]*data-tool-slug="([^"]+)"[^>]*>/g)].map(m => m[1]);
+    expect(links).toHaveLength(activePdfTools.length);
+    expect(items.itemListElement).toEqual(links.map((slug, index) => ({
+      "@type": "ListItem", position: index + 1,
+      name: localizeTool(getToolBySlug(slug)!, locale).shortTitle,
+      url: siteUrl + path(slug),
+    })));
+    for (const slug of ["split-pdf", "ocr-pdf", "redact-pdf", "extract-pdf-pages", "pdf-to-text"]) {
+      expect(home).toContain('href="' + path(slug) + '"');
+    }
+
+    const remaining = new Set(links.map(path));
+    for (const original of activePdfTools) {
+      const slug = original.slug;
+      const tool = localizeTool(original, locale);
+      const response = await request.get(path(slug));
+      expect(response.status(), path(slug)).toBe(200);
+      const html = await response.text();
+      const ld = schemas(html);
+      const app = ld.find(s => s["@type"] === "SoftwareApplication");
+      const faq = ld.find(s => s["@type"] === "FAQPage");
+      expect(app, path(slug)).toMatchObject({
+        url: getAbsoluteLocalizedUrl(locale, "/" + slug), name: tool.h1,
+        description: tool.description, inLanguage: locale,
+      });
+      expect(faq.mainEntity[0].acceptedAnswer.text).toBe(tool.faqs[0].answer);
+      expect(html).toContain('property="og:image" content="' + siteUrl + '/brand/og-free-pdf-editor.jpg"');
+      expect(html).toContain('name="twitter:image" content="' + siteUrl + '/brand/og-free-pdf-editor.jpg"');
+      for (const match of html.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>/g)) {
+        if (match[1] !== path(slug) && !/hreflang=/i.test(match[0])) remaining.delete(match[1]);
+      }
+    }
+    expect([...remaining], locale).toEqual([]);
+  }
+});
+
+test("discovery files match the public catalog, example results and limits", async ({ request }) => {
+  const full = await (await request.get("/llms-full.txt")).text();
+  const concise = await (await request.get("/llms.txt")).text();
+  for (const original of activePdfTools) {
+    const tool = localizeTool(original, "en");
+    const link = "[" + tool.title + "](" + siteUrl + "/" + tool.slug + ")";
+    expect(concise.split(link)).toHaveLength(2);
+    expect(full.split(link)).toHaveLength(2);
+    expect(full).toContain(tool.limitation!);
+    expect(concise).toContain(tool.intro);
+  }
+  expect(full).toContain("1,2-3,4-5");
+  expect(full).toContain("20 pages with OCR");
+  expect(full + concise).not.toMatch(/\/admin|\/api\/|uploadId|Notes For AI Assistants/);
+  const old = await request.get("/llm.txt", { maxRedirects: 0 });
+  expect(old.status()).toBe(308);
+  expect(old.headers().location).toMatch(/\/llms\.txt$/);
+});
+
+test("the tool directory finds everyday phrasing and accents in the visitor's language", async ({ page }) => {
+  for (const [locale, term, slug] of [
+    ["en", "join pdf", "merge-pdf"], ["en", "smaller pdf", "compress-pdf"],
+    ["en", "jpeg", "jpg-to-pdf"], ["nl", "losse pagina's", "split-pdf"],
+    ["de", "zusammenfugen", "merge-pdf"], ["pt-BR", "transcrever pdf", "pdf-to-text"],
+    ["pt-BR", "unir pdf", "merge-pdf"], ["tr", "kucult", "compress-pdf"],
+  ] as const) {
+    await page.goto(getLocalizedPath(locale, "/all-tools"));
+    await page.getByRole("searchbox").fill(term);
+    const card = page.locator('a[data-tool-slug="' + slug + '"]');
+    await expect(card).toHaveAttribute("href", getLocalizedPath(locale, "/" + slug));
+    await expect(page.locator("a[data-tool-slug]").first()).toBeVisible();
+    expect(await page.locator("a[data-tool-slug]").count()).toBeLessThan(6);
+  }
+});
+
+test("the Brazilian text example can be reproduced without running OCR", async ({ page }) => {
+  await page.goto("/pt-BR/pdf-to-text");
+  await expect(page.locator("h1")).toHaveText("Converter PDF em texto editável grátis");
+  await page.getByRole("button", { name: "Testar com um PDF de exemplo" }).click();
+  await page.getByLabel("Páginas a processar").fill("5,1-2");
+  await page.getByLabel("Incluir os números das páginas originais no texto").check();
+  await page.getByRole("button", { name: "Criar arquivo", exact: true }).click();
+  const output = page.locator("textarea");
+  await expect(output).toHaveValue(/\[Página 5\][\s\S]*\[Página 1\][\s\S]*\[Página 2\]/);
+  expect(await output.inputValue()).not.toContain("[Página 3]");
+});
+
+test("long headings and localized examples fit a narrow phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const route of ["/nl/compress-pdf", "/de/compress-pdf", "/de/merge-pdf", "/split-pdf", "/pt-BR/pdf-to-text"]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("h1")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);
+    await page.locator("button[data-example]").click();
+    await expect(page.locator(route.endsWith("compress-pdf") ? "#compression-level" : "fieldset").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);
+  }
+});

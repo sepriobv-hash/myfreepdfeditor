@@ -34,6 +34,7 @@ export const rootMetadata: Metadata = {
       { url: "/brand/favicon.ico", sizes: "16x16 32x32" },
       { url: "/brand/favicon-16.png", type: "image/png", sizes: "16x16" },
       { url: "/brand/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/brand/icon-192.png", type: "image/png", sizes: "192x192" },
     ],
     apple: "/brand/apple-touch-icon.png",
   },

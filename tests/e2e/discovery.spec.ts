@@ -24,9 +24,9 @@ test("all tools have localized HTML links from another tool and consistent metad
       name: localizeTool(getToolBySlug(slug)!, locale).shortTitle,
       url: siteUrl + path(slug),
     })));
-    for (const slug of ["split-pdf", "ocr-pdf", "redact-pdf", "extract-pdf-pages", "pdf-to-text"]) {
-      expect(home).toContain('href="' + path(slug) + '"');
-    }
+    const homeLinks = [...home.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>/g)].map(match => match[1]);
+    expect(links.filter(slug => !homeLinks.includes(path(slug))), locale).toEqual([]);
+    expect(home).toContain('rel="icon" href="/brand/icon-192.png"');
 
     const remaining = new Set(links.map(path));
     for (const original of activePdfTools) {
@@ -137,4 +137,27 @@ test("language, homepage links and scrollable examples have usable keyboard targ
   await expect(examples).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => examples.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+});
+
+test("home task guidance works without scripts on a narrow phone in every language", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
+  try {
+    for (const locale of supportedLocales) {
+      await page.goto(getLocalizedPath(locale));
+      const guide = page.locator('section[aria-labelledby="task-guide"]');
+      const groups = guide.locator("summary");
+      await expect(groups).toHaveCount(5);
+      for (const summary of await groups.all()) {
+        await summary.focus();
+        await page.keyboard.press("Enter");
+      }
+      const paths = await guide.getByRole("link").evaluateAll(anchors => anchors.map(a => a.getAttribute("href")));
+      expect(new Set(paths).size, locale).toBe(21);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), locale).toBe(320);
+      await guide.locator('a[href$="/reorder-pdf-pages"]').click();
+      await expect(page).toHaveURL(getLocalizedPath(locale, "/reorder-pdf-pages"));
+    }
+  } finally {
+    await page.close();
+  }
 });

@@ -10,6 +10,12 @@ const titles = {
   it: "Editor PDF gratis online",
 } as const;
 
+const searchTitles: Partial<Record<SupportedLocale, string>> = {
+  en: "Free PDF Editor Online – No Sign-Up or Watermark",
+  de: "PDF online bearbeiten – kostenlos ohne Anmeldung",
+  it: "Modificare PDF online gratis, senza registrazione",
+};
+
 const descriptions: Record<SupportedLocale, string> = {
   en: "Edit text, sign documents, and rearrange pages. Download your PDF for free, without an account or watermark.",
   nl: "Pas tekst aan, zet een handtekening of wijzig de volgorde van pagina’s. Download je PDF gratis, zonder account of watermerk.",
@@ -25,8 +31,10 @@ const descriptions: Record<SupportedLocale, string> = {
 };
 
 export function getLandingCopy(locale: SupportedLocale) {
+  const title = locale in titles ? titles[locale as keyof typeof titles] : extraLocalePacks[locale as AddedLocale].hero[1];
   return {
-    title: locale in titles ? titles[locale as keyof typeof titles] : extraLocalePacks[locale as AddedLocale].hero[1],
+    title,
+    searchTitle: searchTitles[locale] ?? title,
     description: descriptions[locale],
   };
 }

@@ -4,6 +4,7 @@ import { ArrowRight, Split, ScanText, Shield, FileOutput, Files, Minimize2, File
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { FaqList } from "@/components/ui/FaqList";
 import { SiteHeader } from "@/components/brand/SiteHeader";
+import { TaskGuide } from "@/components/landing/TaskGuide";
 import { LandingUpload } from "@/components/landing/LandingUpload";
 import { getLandingFaqs } from "@/components/landing/faqData";
 import { getLandingCopy } from "@/components/landing/landingCopy";
@@ -87,6 +88,8 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
           </div>
         </div>
       </section>
+
+      <TaskGuide locale={locale} />
 
       <section id="faq" className="site-wrap grid gap-4 py-9 sm:py-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <h2 className="site-title text-3xl sm:text-4xl">{t("FAQ")}</h2>

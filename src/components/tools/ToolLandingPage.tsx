@@ -7,6 +7,7 @@ import type { PdfTool } from "@/lib/pdfTools";
 import { getToolGuide } from "@/lib/toolGuides";
 import { translators } from "@/lib/translations";
 import { CompressionExamples, DocumentExample } from "./ToolExamples";
+import { TextExample } from "./ExtractionExamples";
 import { SplitExamples } from "./SplitExamples";
 import { ToolWorkspace } from "./ToolWorkspace";
 
@@ -91,6 +92,7 @@ export function ToolLandingPage({
       </section>
 
       {tool.workflow === "split" && <SplitExamples locale={locale} />}
+      {tool.workflow === "pdf-to-text" && <TextExample locale={locale} />}
       <DocumentExample slug={tool.slug} locale={locale} />
       {tool.workflow === "compress" && <CompressionExamples locale={locale} />}
 

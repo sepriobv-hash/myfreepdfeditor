@@ -1,9 +1,10 @@
 "use client";
+import { displayFileSize } from "@/lib/fileSize";
 import { SampleFiles } from "./SampleFiles";
 import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
-import { useTranslation } from "@/components/i18n/LocaleProvider";
+import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Download, FileDown, FileText, Loader2, Trash2 } from "lucide-react";
@@ -34,6 +35,7 @@ type CompressionResult = {
 
 export function CompressPdfPanel() {
   const t = useTranslation();
+  const locale = useLocale();
   const picker = useFilePicker(files => chooseFile(files[0]));
   const [file, setFile] = useState<File | null>(null);
   const [level, setLevel] = useState<CompressionLevel>(2);
@@ -175,7 +177,7 @@ export function CompressPdfPanel() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold text-ink">{file.name}</div>
-              <div className="mt-1 text-xs text-slate-500">{formatBytes(file.size)}</div>
+              <div className="mt-1 text-xs text-slate-500">{displayFileSize(file.size, locale)}</div>
             </div>
             <button type="button" title={t("Remove PDF")} aria-label={t("Remove PDF")} className="p-2 text-slate-500 hover:text-rose-600" disabled={isCompressing} onClick={() => {
               setFile(null);
@@ -248,8 +250,8 @@ export function CompressPdfPanel() {
       {result && (
         <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 p-4">
           <div className="grid grid-cols-3 gap-3 text-center text-sm">
-            <ResultStat label={t("Before")} value={formatBytes(result.originalSize)} />
-            <ResultStat label={t("After")} value={formatBytes(result.outputSize)} />
+            <ResultStat label={t("Before")} value={displayFileSize(result.originalSize, locale)} />
+            <ResultStat label={t("After")} value={displayFileSize(result.outputSize, locale)} />
             <ResultStat label={t("Reduction")} value={`${reduction}%`} />
           </div>
           {result.targetBytes && <p role="status" className="mt-3 font-semibold">{t(result.outputSize <= result.targetBytes ? "Target reached" : "Target not reached — smallest available result")} ({result.targetBytes < 1000000 ? `${result.targetBytes / 1000} KB` : `${result.targetBytes / 1000000} MB`})</p>}
@@ -342,10 +344,6 @@ function canvasToJpeg(canvas: HTMLCanvasElement, quality: number) {
   });
 }
 
-function formatBytes(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function toArrayBuffer(bytes: Uint8Array) {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;

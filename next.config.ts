@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/examples/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         source: "/tool-assets/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },

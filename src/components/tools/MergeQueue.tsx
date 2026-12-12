@@ -1,14 +1,11 @@
 "use client";
 
+import { displayFileSize } from "@/lib/fileSize";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ArrowDownAZ, ArrowUpDown, GripVertical, Trash2 } from "lucide-react";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
 import { type MergeInput, selectionStatus } from "@/lib/pdf/toolkit/merge";
 
-export function formatBytes(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 const control = "inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted hover:bg-mist hover:text-ink disabled:opacity-30";
 const action = "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-sm font-medium hover:bg-paper";
@@ -40,7 +37,7 @@ export function MergeQueue({ files, disabled, update }: {
       <legend className="w-full text-sm font-semibold text-ink">
         {t("PDF order")}
         <span className="ml-2 font-normal text-muted">
-          {files.length} {t(files.length === 1 ? "file" : "files")} · {formatBytes(files.reduce((sum, row) => sum + row.file.size, 0))}
+          {files.length} {t(files.length === 1 ? "file" : "files")} · {displayFileSize(files.reduce((sum, row) => sum + row.file.size, 0), locale)}
         </span>
       </legend>
       {files.length > 1 && (
@@ -91,7 +88,7 @@ export function MergeQueue({ files, disabled, update }: {
                   <div className="min-w-0">
                     <div className="line-clamp-2 [overflow-wrap:anywhere] text-sm font-semibold" title={file.name}>{file.name}</div>
                     <div className="text-xs text-muted">
-                      {formatBytes(file.size)}
+                      {displayFileSize(file.size, locale)}
                       {count && <> · {count} {t(count === 1 ? "Page" : "Pages")}</>}
                     </div>
                   </div>

@@ -1,4 +1,6 @@
+import { displayFileSize } from "@/lib/fileSize";
 import type { SupportedLocale } from "@/lib/i18n";
+import { orderTip } from "./ExtractionExamples";
 import { translators } from "@/lib/translations";
 
 const corrections: Record<SupportedLocale, [string, string]> = {
@@ -38,6 +40,7 @@ export function DocumentExample({ slug, locale }: { slug: string; locale: Suppor
   return (
     <figure className="site-wrap mt-8 max-w-3xl rounded-lg border border-line bg-white p-5 sm:p-6">
       <figcaption className="font-semibold">{t("Sample page order")}</figcaption>
+      {slug === "extract-pdf-pages" && <p className="mt-2 max-w-[65ch] text-sm leading-6 text-muted">{orderTip(locale)}</p>}
       <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
         <div>
           <p className="mb-1 text-xs text-muted">{t("Before")}</p>
@@ -66,10 +69,6 @@ const measurements = [
   { file: "Generated image sample", settings: "High quality", before: 1205231, after: 169061 },
 ] as const;
 
-function readableBytes(bytes: number, locale: SupportedLocale) {
-  const unit = bytes >= 1_000_000 ? "MB" : "KB";
-  return `${(bytes / (unit === "MB" ? 1_000_000 : 1_000)).toLocaleString(locale, { maximumFractionDigits: 1 })} ${unit}`;
-}
 
 export function CompressionExamples({ locale }: { locale: SupportedLocale }) {
   const t = translators[locale];
@@ -89,7 +88,7 @@ export function CompressionExamples({ locale }: { locale: SupportedLocale }) {
               <tr key={`${file}-${settings}`} className="border-b border-line last:border-b-0">
                 <td className="p-3">{t(file)}</td>
                 <td className="p-3">{t(settings)}</td>
-                <td className="whitespace-nowrap p-3 tabular-nums">{readableBytes(before, locale)} → {readableBytes(after, locale)}</td>
+                <td className="whitespace-nowrap p-3 tabular-nums">{displayFileSize(before, locale)} → {displayFileSize(after, locale)}</td>
               </tr>
             ))}
           </tbody>

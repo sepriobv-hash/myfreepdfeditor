@@ -18,7 +18,7 @@ export function getSampleLabels(locale: SupportedLocale) {
   return sampleLabels[locale];
 }
 
-export type SampleName = "editing" | "pages" | "compression";
+export type SampleName = "editing" | "pages" | "compression" | "mixed";
 
 export async function fetchSamplePdf(sample: SampleName = "editing", signal?: AbortSignal) {
   const name = `${sample}-sample.pdf`;

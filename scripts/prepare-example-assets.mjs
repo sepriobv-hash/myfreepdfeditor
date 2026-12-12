@@ -1,7 +1,8 @@
-// Reproduce the synthetic image used by the measured compression examples.
+// Build deterministic, synthetic practice documents without any user files.
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import fontkit from '@pdf-lib/fontkit';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const directory = fileURLToPath(new URL('../public/examples/', import.meta.url));
 const pdf = await PDFDocument.create();
@@ -93,3 +94,31 @@ for (const [index, color] of accents.entries()) {
   page.drawText("PDF  /  " + number, { x: 34, y: 45, size: 12, font: caption, color: ink });
 }
 await writeFile(directory + "pages-sample.pdf", await pages.save());
+
+// A digital page followed by an image-only page. Use the bundled font's
+// outlines so the rendered scan is independent of the build machine's fonts.
+const mixed = await PDFDocument.create();
+mixed.setTitle("MyFreePDFEditor / TXT + OCR");
+mixed.setAuthor("MyFreePDFEditor");
+mixed.setCreationDate(new Date("2026-01-01T00:00:00Z"));
+mixed.setModificationDate(new Date("2026-01-01T00:00:00Z"));
+const digitalFont = await mixed.embedFont(StandardFonts.Helvetica);
+mixed.addPage([420, 294]).drawText("PDF 104", { x: 54, y: 145, size: 36, font: digitalFont, color: ink });
+const source = new URL("../node_modules/@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff", import.meta.url);
+const font = fontkit.create(await readFile(source));
+const run = font.layout("PDF 205");
+let pen = 0;
+const paths = run.glyphs.map((glyph, i) => {
+  const pos = run.positions[i];
+  const transform = `translate(${pen + pos.xOffset} ${pos.yOffset})`;
+  pen += pos.xAdvance;
+  return `<path d="${glyph.path.toSVG()}" transform="${transform}"/>`;
+});
+const scale = 36 * 3 / font.unitsPerEm;
+const scan = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="882">
+  <rect width="100%" height="100%" fill="white"/>
+  <g transform="translate(162 447) scale(${scale} -${scale})">${paths.join("")}</g>
+</svg>`);
+const scanImage = await mixed.embedPng(await sharp(scan).png().toBuffer());
+mixed.addPage([420, 294]).drawImage(scanImage, { x: 0, y: 0, width: 420, height: 294 });
+await writeFile(directory + "mixed-sample.pdf", await mixed.save());

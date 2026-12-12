@@ -13,13 +13,17 @@ Built with Next.js, TypeScript, Tailwind CSS, PDF.js, pdf-lib, Konva and Zustand
 - Merge with reordering and per-file page selections
 - Split by page, fixed group size or range and select pages from thumbnails
 - Export text from mixed documents with optional OCR and page labels
-- Try synthetic documents without choosing a personal file
+- Try each tool with synthetic PDFs, editable forms, a Word document or pairs of images without choosing a personal file
 - Adjustable PDF compression with lossless and image-based output selection
 - Text, image, drawing, highlight, rectangle, circle, line, and signature overlays
 - Move, resize, rotate, duplicate, delete, bring-forward, and send-backward controls
 - Undo/redo and keyboard shortcuts
 - Client-side export with pdf-lib into a real edited PDF
 - SEO landing pages for active PDF tools, privacy, security, and local processing
+
+## Working on search and tools
+
+See [repository instructions](AGENTS.md), the [search and release guide](docs/google-search.md) and [public agent research](docs/seo-agent-research.md). Use the working examples to check results in a browser before updating a tool’s claims.
 
 ## Run Locally
 

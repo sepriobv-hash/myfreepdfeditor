@@ -11,6 +11,12 @@ The changes address three different jobs. Split produces separate documents. Ext
 | /extract-pdf-pages | Click thumbnails 5, 1, 2 | One PDF with those pages in that order |
 | /merge-pdf | Try both examples. Keep page 1 from the checklist and 2–4 from the numbered file | A four-page PDF. Empty page fields yield seven pages |
 | /pt-BR/pdf-to-text | Select the example, type `5,1-2` and turn on original page labels | A TXT file with page labels in the selected order. No OCR model request |
+| /pdf-to-text | Try the scanned example without OCR. Set up OCR for missing text, choose the language, then create the file again | First `PDF 104`. The image on page 2 also yields `PDF 205` with OCR on the supplied test file. Recognition quality varies on real scans |
+| /reorder-pdf-pages | Open the sample, move page 3 up twice and download | A five-page PDF in order 3, 1, 2, 4, 5 |
+| /fill-pdf | Change ID to ABC-725, leave OK checked and create a file | The ID remains editable and OK stays checked |
+| /flatten-pdf-form | Flatten the same form sample directly | ABC-104 stays visible on the page, with no interactive fields |
+| /word-to-pdf | Create a PDF from the example DOCX | The text ABC-104 remains selectable |
+| /jpg-to-pdf and /png-to-pdf | Use the two charts and reverse their order | The decreasing chart precedes the increasing chart in one two-page PDF |
 | /all-tools | Search for `join pdf`, then clear the filter | Merge is discoverable by intent. Clearing restores the full directory |
 
 ## What to check with real documents
@@ -39,7 +45,7 @@ With a local production server running, check every sitemap URL without relying 
 python3 scripts/verify-public-seo.py --origin http://127.0.0.1:3000 --output /tmp/pdf-seo-audit.json
 ```
 
-The check covers missing and duplicate URLs, canonical targets, reciprocal language links, duplicate titles or descriptions within a language, share images, directory ordering, structured data and links from other tool pages. The Playwright suite also checks the public text references against the English tool catalog.
+The [search guide](google-search.md) describes the verification steps for a release. The check covers missing and duplicate URLs, canonical targets, reciprocal language links, duplicate titles or descriptions within a language, share images, directory ordering, structured data and links from other tool pages. The Playwright suite also checks the public text references against the English tool catalog.
 
 ## Measuring after release
 

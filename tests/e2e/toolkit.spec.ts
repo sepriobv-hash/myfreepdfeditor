@@ -10,6 +10,7 @@ import {
   TableCell,
   ImageRun,
 } from "docx";
+import { translators } from "../../src/lib/translations";
 import JSZip from "jszip";
 import sharp from "sharp";
 import { readFile } from "node:fs/promises";
@@ -551,7 +552,7 @@ test("new Dutch tools preserve locale across results and work on narrow mobile s
 test("all OCR language packs and document fonts are served locally", async ({
   request,
 }) => {
-  for (const lang of ["eng", "nld", "deu", "fra", "spa", "ita", "por"]) {
+  for (const lang of ["eng", "nld", "deu", "fra", "spa", "ita", "por", "ind", "tur", "pol", "hin"]) {
     const path = `/tool-assets/ocr/${lang}.traineddata.gz`;
     const response = await request.head(path);
     expect(response.status()).toBe(200);
@@ -796,3 +797,40 @@ test("optional OCR does not start a worker when every selected page has digital 
   await expect(page).toHaveURL(/\/extract-pdf-pages$/);
   await expect(page.getByText("sample.pdf", {exact: true})).toBeVisible();
 });
+
+for (const [locale, code, headline, expected] of [
+  ["id", "ind", "DOKUMEN PEMBAYARAN", "PEMBAYARAN"],
+  ["tr", "tur", "ÖDEME BELGESİ", "ÖDEME"],
+  ["pl", "pol", "NUMER PŁATNOŚCI", "PŁATNOŚCI"],
+  ["hi", "eng+hin", "भुगतान विवरण", "भुगतान विवरण"],
+] as const) {
+  test(`OCR reads a scan in ${locale} using only the expected local models`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const t = translators[locale];
+    const packs: string[] = [];
+    page.on("request", r => {
+      if (r.url().endsWith(".traineddata.gz")) packs.push(r.url());
+    });
+    // Tiny, fixed, image-only samples keep the same glyphs on CI and development machines.
+    const pdf = await PDFDocument.create();
+    const image = await pdf.embedPng(await readFile(`tests/e2e/scans/${locale}.png`));
+    pdf.addPage([495, 150]).drawImage(image, { x: 0, y: 0, width: 495, height: 150 });
+    const input = Buffer.from(await pdf.save());
+    expect(textOf(input).trim()).toBe("");
+    await page.goto(`/${locale}/scanned-pdf-to-text`);
+    await page.locator("input[type=file]").setInputFiles({
+      name: "test.pdf", mimeType: "application/pdf", buffer: input,
+    });
+    await expect(page.getByLabel(t("Document language"))).toHaveValue(locale);
+    expect(packs).toEqual([]);
+    await page.getByRole("button", { name: t("Create file"), exact: true }).click();
+    await expect(page.getByRole("heading", { name: t("Ready to download"), exact: true })).toBeVisible({ timeout: 55_000 });
+    const output = (await download(page, t("Download file"))).toString("utf8");
+    expect(output.normalize("NFC"), headline).toContain(expected);
+    expect(output).toContain("123456");
+    const expectedPacks = code.split("+").map(lang =>
+      new URL(`/tool-assets/ocr/${lang}.traineddata.gz`, page.url()).href);
+    expect(packs.sort()).toEqual(expectedPacks.sort());
+    await expect(page.getByText(t("OCR can misread letters and digits. Compare names and numbers with your scan before using the text."), { exact: true })).toBeVisible();
+  });
+}

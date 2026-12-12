@@ -8,10 +8,10 @@ export const additionalToolContent = [
     category: "Organize",
     name: "Split PDF",
     intro:
-      "Save each selected PDF page as a separate file. Download multiple pages together in one ZIP.",
+      "Split a PDF page by page, every few pages or at custom ranges. Download one PDF or a ZIP of separate files.",
     limit:
-      "Up to 100 pages and 100 MB. A single selected page downloads as a PDF; multiple pages download as a ZIP.",
-    action: "Choose the pages you need, then create the separate PDF files.",
+      "Up to 100 pages and 100 MB. Each page can occur once. The last group can be shorter.",
+    action: "Choose a split method. For two files, try custom ranges 1-2,3-5 on the five-page sample.",
   },
   {
     slug: "extract-pdf-pages",
@@ -207,13 +207,13 @@ export const additionalToolContent = [
     workflow: "pdf-to-text",
     category: "Convert",
     name: "PDF to text",
-    intro: "Extract selectable text from a PDF. Copy the result or download a plain TXT file directly from your browser.",
+    intro: "Copy text from a PDF or download a TXT file. In a mixed document, use OCR only on pages without selectable text.",
     example: "Reuse text from several pages of a report in one TXT file.",
-    limit: "Up to 100 pages and 100 MB. A TXT file contains text only. Reading order may vary in multi-column PDFs.",
-    action: "Choose a page, a range, or leave the field empty for all pages.",
+    limit: "Up to 100 MB and 100 pages, or 20 pages with OCR. TXT keeps plain text only. Check the reading order of columns.",
+    action: "Select your pages, enable OCR for scans if needed and check the text before copying or downloading it.",
     faq: {
       question: "How do I convert a scanned PDF to text?",
-      answer: "Use the scan-to-text tool to recognize letters in page images and save the result as TXT.",
+      answer: "Turn on OCR and choose the document language. Only pages without selectable text are recognized. For photos alongside digital text on the same page, use the dedicated scan-to-text tool.",
     },
   },
   {
@@ -236,7 +236,7 @@ const relatedTools: Record<string, string[]> = {
   "pdf-to-text": ["scanned-pdf-to-text", "ocr-pdf", "pdf-to-word"],
   "scanned-pdf-to-text": ["ocr-pdf", "pdf-to-text", "pdf-to-word"],
   "split-pdf": ["merge-pdf", "extract-pdf-pages", "reorder-pdf-pages"],
-  "extract-pdf-pages": ["split-pdf", "reorder-pdf-pages", "merge-pdf", "compress-pdf"],
+  "extract-pdf-pages": ["split-pdf", "reorder-pdf-pages", "merge-pdf", "compress-pdf", "duplicate-pdf-pages"],
   "jpg-to-pdf": ["png-to-pdf", "pdf-to-jpg", "merge-pdf"],
   "pdf-to-jpg": ["pdf-to-png", "jpg-to-pdf", "crop-pdf"],
   "rotate-pdf": ["crop-pdf", "reorder-pdf-pages", "extract-pdf-pages"],
@@ -264,7 +264,7 @@ export const additionalPdfTools: PdfTool[] = additionalToolContent.map(
     steps: [
       "Choose files",
       tool.action,
-      "Check the result and download your PDF.",
+      "Review the result and download your file.",
     ],
     faqs: [],
     useCase: tool.example,

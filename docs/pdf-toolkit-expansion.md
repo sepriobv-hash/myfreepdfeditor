@@ -12,7 +12,7 @@ This release expands MyFreePDFEditor from 12 to 23 tools. The focus is finishing
 | PDF to JPG/PNG | Selected pages and resolution; ZIP for multiple images |
 | Rotate PDF | 90°, 180° or 270° on selected pages; preserves page content |
 | Crop PDF | Visual crop plus keyboard percentage controls; understands rotated pages |
-| OCR PDF | Searchable PDF and TXT; English, Dutch, German, French, Spanish and Italian |
+| OCR PDF | Searchable PDF and TXT in English, Dutch, German, French, Spanish, Italian, Portuguese, Indonesian, Turkish, Polish and Hindi |
 | Fill PDF forms | AcroForm text, checkbox, dropdown, list and radio fields; optional flattening |
 | Redact PDF | Fresh raster-only PDF with opaque masks; never copies original PDF objects |
 | PDF to Word | Reconstructed editable text, or page images inside DOCX |

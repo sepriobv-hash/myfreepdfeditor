@@ -78,7 +78,7 @@ export function MergeQueue({ files, disabled, update }: {
                 stopDrag();
               }}
             >
-              <div className="flex items-center gap-1">
+              <div className="flex flex-col gap-1 min-[470px]:flex-row min-[470px]:items-center">
                 <div className="flex min-w-0 flex-1 items-center gap-2 sm:cursor-grab" draggable={!disabled}
                   onDragStart={event => {
                     event.dataTransfer.setData("text/plain", String(index + 1));
@@ -89,14 +89,14 @@ export function MergeQueue({ files, disabled, update }: {
                   <GripVertical aria-hidden="true" size={16} className="hidden shrink-0 text-muted sm:block" />
                   <span className="grid size-6 shrink-0 place-items-center rounded bg-white text-xs font-semibold text-brand-700">{index + 1}</span>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold" title={file.name}>{file.name}</div>
+                    <div className="line-clamp-2 break-all text-sm font-semibold" title={file.name}>{file.name}</div>
                     <div className="text-xs text-muted">
                       {formatBytes(file.size)}
                       {count && <> · {count} {t(count === 1 ? "Page" : "Pages")}</>}
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0">
+                <div className="flex shrink-0 justify-end">
                   <button type="button" className={control} disabled={index === 0} title={t("Move up")}
                     aria-label={t("Move up") + ": " + file.name} onClick={() => move(index, index - 1)}>
                     <ArrowUp aria-hidden="true" size={16} />

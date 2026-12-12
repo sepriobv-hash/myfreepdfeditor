@@ -1,3 +1,4 @@
+import { ProductData, StructuredData } from "@/components/brand/StructuredData";
 import { localizeTool } from "@/lib/localizedTools";
 import { getAbsoluteLocalizedUrl, type SupportedLocale } from "@/lib/i18n";
 import { translators } from "@/lib/translations";
@@ -15,35 +16,7 @@ export function ToolRoutePage({ slug, locale = "en" }: { slug: string; locale?: 
   if (!tool) notFound();
 
   const t = translators[locale];
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: tool.faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
-  };
-
-  const softwareSchema = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: tool.title,
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Web",
-    url: getAbsoluteLocalizedUrl(locale, `/${tool.slug}`),
-    description: tool.description,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-  };
   const breadcrumbSchema = {
-    "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       {
@@ -69,18 +42,8 @@ export function ToolRoutePage({ slug, locale = "en" }: { slug: string; locale?: 
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <ProductData locale={locale} slug={tool.slug} name={tool.h1} description={tool.description} faqs={tool.faqs} />
+      <StructuredData data={breadcrumbSchema} />
       <ToolLandingPage tool={tool} locale={locale} relatedTools={getRelatedTools(tool).map(item => localizeTool(item, locale))} />
     </>
   );

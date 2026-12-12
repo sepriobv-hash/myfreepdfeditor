@@ -1,4 +1,6 @@
-import { ArrowRight, FileOutput, Files, Minimize2, FileText, ShieldCheck, Signature, TextCursorInput } from "lucide-react";
+import { ProductData } from "@/components/brand/StructuredData";
+import { siteName } from "@/lib/site";
+import { ArrowRight, Split, ScanText, Shield, FileOutput, Files, Minimize2, FileText, ShieldCheck, Signature, TextCursorInput } from "lucide-react";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { FaqList } from "@/components/ui/FaqList";
 import { SiteHeader } from "@/components/brand/SiteHeader";
@@ -17,15 +19,23 @@ const shortcuts = [
   { slug: "compress-pdf", icon: Minimize2, description: "Reduce the file size for sharing or uploads." },
   { slug: "extract-pdf-pages", icon: FileOutput, description: "Save a selection of pages together in one PDF." },
   { slug: "pdf-to-text", icon: FileText, description: "Extract selectable text as a TXT file." },
+  { slug: "split-pdf", icon: Split, description: "Split by page, group size or range." },
+  { slug: "ocr-pdf", icon: ScanText, description: "Make scanned pages searchable." },
+  { slug: "redact-pdf", icon: Shield, description: "Permanently remove the areas you mark." },
 ];
 
 export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLocale }) {
   const t = translators[locale];
   const copy = getLandingCopy(locale);
   const faqs = getLandingFaqs(locale);
+  const links = shortcuts.map(item => ({
+    ...item, name: localizeTool(getToolBySlug(item.slug)!, locale).shortTitle,
+  }));
 
   return (
     <main className="min-h-screen bg-paper text-ink">
+      <ProductData locale={locale} name={siteName} description={copy.description} faqs={faqs}
+        features={links.map(item => item.name)} />
       <SiteHeader locale={locale} path="/" t={t} />
 
       <section className="site-wrap grid gap-6 py-8 sm:gap-9 sm:py-12 md:grid-cols-[1fr_0.95fr] md:items-center lg:gap-16 lg:py-[4.5rem]">
@@ -54,8 +64,7 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
             </a>
           </div>
           <div className="tool-link-grid grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {shortcuts.map(({ slug, icon: Icon, description }) => {
-              const tool = localizeTool(getToolBySlug(slug)!, locale);
+            {links.map(({ slug, icon: Icon, description, name }) => {
               return (
                 <a
                   key={slug}
@@ -66,7 +75,7 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
                 >
                   <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-700" />
                   <div className="min-w-0 flex-1">
-                    <h3 id={`home-${slug}`} className="font-semibold leading-snug group-hover:text-brand-700">{tool.shortTitle}</h3>
+                    <h3 id={`home-${slug}`} className="font-semibold leading-snug group-hover:text-brand-700">{name}</h3>
                     <p id={`home-${slug}-summary`} className="mt-1 text-sm leading-5 text-muted">{t(description)}</p>
                   </div>
                   <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted group-hover:text-brand-700" />

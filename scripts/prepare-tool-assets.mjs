@@ -17,7 +17,7 @@ for (const name of await readdir(
       join(dest, "ocr", name),
     );
 }
-for (const lang of ["eng", "nld", "deu", "fra", "spa", "ita", "por"])
+for (const lang of ["eng", "nld", "deu", "fra", "spa", "ita", "por", "ind", "tur", "pol", "hin"])
   await copyFile(
     join(
       root,

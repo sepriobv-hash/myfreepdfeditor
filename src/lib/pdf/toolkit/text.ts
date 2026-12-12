@@ -60,7 +60,7 @@ export async function pdfToText(
     ocrPages: formatPages(ocrPages),
     emptyPages: formatPages(empty),
     message: ocrPages.length
-      ? "Check the recognized text before reusing it."
+      ? "OCR can misread letters and digits. Compare names and numbers with your scan before using the text."
       : empty.length
         ? "Some selected pages have no selectable text. Use scan-to-text if they are scans."
         : undefined,

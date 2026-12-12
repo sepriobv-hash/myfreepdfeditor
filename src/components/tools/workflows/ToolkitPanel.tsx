@@ -47,6 +47,10 @@ const ocrLanguageLabels: Record<OcrLanguage, string> = {
   es: "Español",
   it: "Italiano",
   "pt-BR": "Português",
+  id: "Bahasa Indonesia",
+  tr: "Türkçe",
+  pl: "Polski",
+  hi: "हिन्दी",
 };
 const input =
   "min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";

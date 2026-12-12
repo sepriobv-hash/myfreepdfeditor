@@ -27,6 +27,102 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Extract text from a scanned PDF and download a TXT file. Recognize printed text locally, without an account or watermark.",
       "How do I copy text from a scanned PDF?",
       "Choose your scan, select the document language and run recognition. Review the recognized text and download the TXT file. For a searchable PDF that keeps the page images, use OCR PDF."
+    ],
+    "split-pdf": [
+      "Split PDF Online by Page or Range",
+      "Split a PDF into multiple files for free. Save one PDF per page, group every few pages or set custom ranges. Download the files together in a ZIP.",
+      "How do I split a PDF every two pages?",
+      "Choose Fixed number of pages, enter 2 and leave the page selection empty. A five-page PDF produces three files containing pages 1–2, 3–4 and 5. Download the ZIP and open it to find the three PDFs."
+    ],
+    "merge-pdf": [
+      "Merge PDF Files Online for Free",
+      "Combine 2 to 30 PDFs in your browser. Drag files into order, choose which pages to keep from each one and download a single PDF without a watermark.",
+      "Can I merge selected pages from different PDFs?",
+      "Yes. Add both files and put the first one at the top. Enter 1,3 for the first file and 2-4 for the second. The merged PDF contains five pages in that order. Leave a field blank to include the whole file."
+    ],
+    "pdf-to-text": [
+      "PDF to Text Online – Copy or Download TXT",
+      "Extract text from a PDF and copy it or download a TXT file. Keep the original page numbers and use OCR for pages without selectable text.",
+      "How can I copy text from specific PDF pages?",
+      "Enter 5,1-2 to read page 5 first, then pages 1 and 2. Turn on original page numbers if you need to trace a quote back to the PDF. Create the file, check the text and copy it or download the TXT."
+    ],
+    "pdf-to-word": [
+      "Convert PDF to Word Online for Free",
+      "Turn a PDF into a DOCX file. Choose editable text for rewriting or page images to keep the appearance of the original pages.",
+      "Which PDF to Word format should I choose?",
+      "Use editable text for paragraphs you want to rewrite. Select page images to preserve the appearance of a form or table in Word. Text inside these images stays part of the picture. For an editable scan, run OCR first."
+    ],
+    "word-to-pdf": [
+      "Convert Word to PDF Online – DOCX to PDF",
+      "Convert a DOCX document to a PDF in your browser. Check the page layout before you download a copy. No account or watermark.",
+      "Can I convert an older .doc file?",
+      "Open the file in your word processor and save a copy as .docx first. Choose that copy here. If the document uses headers, footers or floating images, compare each page with the original before sharing."
+    ],
+    "compress-pdf": [
+      "Compress PDF Online for Free",
+      "Reduce PDF file size for an upload or email. Try a target size, or keep selectable text and form fields with lossless compression.",
+      "How do I reduce a PDF to fit an upload limit?",
+      "Set the target size and start compression. Check the final size against the upload limit and zoom in on small text before sending. If you need a fillable form, choose lossless compression. Some files cannot reach the target."
+    ],
+    "rotate-pdf": [
+      "Rotate PDF Pages Online for Free",
+      "Turn one sideways PDF page or fix several pages at once. Choose the pages and rotation angle, then save a new PDF.",
+      "Can I rotate just one page of a PDF?",
+      "Yes. Enter the page number, choose the angle and create the file. Check the preview before downloading. Pages outside your selection keep their original orientation."
+    ],
+    "crop-pdf": [
+      "Crop PDF Online – Trim Page Margins",
+      "Trim margins or scanner borders from selected PDF pages. Mark the area to keep on the preview and review your new PDF.",
+      "Does cropping permanently remove information from a PDF?",
+      "No. Cropping changes which area a reader displays. Someone can still recover hidden content. To remove an address or account number, mark it with Redact PDF and inspect the new copy."
+    ],
+    "jpg-to-pdf": [
+      "JPG to PDF – Combine Photos Online",
+      "Turn JPG and PNG images into one PDF, with one photo per page. Put up to 50 images in order and choose A4 or a page fitted to each image.",
+      "How do I put several photos into one PDF?",
+      "Choose the photos together and move them into reading order. Choose A4 for pages of the same size or Fit image to match the proportions of each photo. Create the file and check the first and last pages."
+    ],
+    "png-to-pdf": [
+      "PNG to PDF – Combine Screenshots Online",
+      "Combine PNG screenshots into one PDF. Reorder up to 50 images, choose a page size and save one screenshot per page.",
+      "What happens to transparent areas in my PNG?",
+      "Transparent areas appear white in the PDF. Check pale labels and white lettering on the preview before sharing. For a sequence of screenshots, put the first step at the top."
+    ],
+    "pdf-to-jpg": [
+      "PDF to JPG – Convert Selected Pages",
+      "Convert one PDF page or a range to JPG images. Choose a resolution, then download one JPG or a ZIP containing several images.",
+      "How do I save just one PDF page as a JPG?",
+      "Enter that page number in Pages to process, choose JPG and create the file. The result is a picture of the whole page. To use a diagram without the margins, crop a copy first."
+    ],
+    "pdf-to-png": [
+      "PDF to PNG – Export Pages as Images",
+      "Convert PDF pages to PNG for diagrams, slides or screenshots. Choose a resolution and download one PNG or a ZIP of separate images.",
+      "Should I choose PNG or JPG for a diagram?",
+      "Try PNG for sharp lines, labels and small text. JPG often takes less space for photographs. Compare the output at the size you plan to use. The longest side is limited to 3,000 pixels."
+    ],
+    "fill-pdf": [
+      "Fill Out a PDF Form Online for Free",
+      "Fill PDF text fields, checkboxes and supported choices in your browser. Keep fields interactive or save a flattened copy.",
+      "Why are there no fields to fill in on my form?",
+      "A scanned form may only contain a picture of the fields. Open it in the PDF editor and add visible text over the blank spaces. Interactive fields in standard AcroForms can be completed here."
+    ],
+    "flatten-pdf-form": [
+      "Flatten PDF Form Fields Online",
+      "Turn completed form fields into fixed page content. Check each answer, then save a flattened PDF copy for sharing.",
+      "Can I change a form field after flattening it?",
+      "The field value becomes part of the page and the form control disappears. Keep the original form for later changes. Flattening alone does not prevent someone from editing the PDF with other software."
+    ],
+    "duplicate-pdf-pages": [
+      "Duplicate PDF Pages Online for Free",
+      "Copy a page inside your PDF. Keep the duplicate next to the original or move it to another position before exporting.",
+      "How do I repeat a page without making another file?",
+      "Find the page in the sidebar and choose Duplicate page under its thumbnail. The copy appears immediately after the original. Move it with the arrows and export the entire PDF."
+    ],
+    "add-shapes-to-pdf": [
+      "Add Shapes to PDF Online",
+      "Draw a rectangle, circle or line on a PDF. Position each shape on the page and adjust its appearance before downloading.",
+      "Can I use a solid rectangle to hide sensitive information?",
+      "A rectangle covers an area visually. The underlying content can remain in the PDF. Use Redact PDF for information that needs to be removed before you share the file."
     ]
   },
   "nl": {
@@ -59,6 +155,24 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Haal tekst uit een gescande PDF en download een TXT-bestand. Herken gedrukte tekst op je eigen apparaat, zonder account of watermerk.",
       "Hoe kopieer ik tekst uit een gescande PDF?",
       "Kies je scan en de documenttaal en start de tekstherkenning. Controleer de herkende tekst en download het TXT-bestand. Wil je de pagina-afbeeldingen behouden in een doorzoekbare PDF? Gebruik dan OCR PDF."
+    ],
+    "merge-pdf": [
+      "PDF’s samenvoegen – gratis online",
+      "Voeg 2 tot 30 PDF’s samen tot één bestand. Versleep de documenten en kies per bestand welke pagina’s je wilt bewaren. Je hebt geen account nodig.",
+      "Hoe voeg ik een aantal pagina’s uit twee PDF’s samen?",
+      "Kies beide PDF’s. Vul bij het eerste bestand 1,3 in en bij het tweede 2-4. Je krijgt één PDF met vijf pagina’s in die volgorde. Laat een veld leeg om het hele bestand mee te nemen."
+    ],
+    "split-pdf": [
+      "PDF splitsen per pagina of bereik",
+      "Splits je PDF in losse pagina’s, groepen van gelijke grootte of zelfgekozen paginabereiken. Download één PDF of meerdere bestanden in een ZIP.",
+      "Hoe splits ik een PDF om de twee pagina’s?",
+      "Kies een vast aantal pagina’s en vul 2 in. Laat de paginaselectie leeg. Bij een PDF van vijf pagina’s krijg je drie bestanden met pagina’s 1–2, 3–4 en 5. Je downloadt ze samen in een ZIP."
+    ],
+    "pdf-to-text": [
+      "PDF naar tekst omzetten – gratis online",
+      "Kopieer tekst uit je PDF of download een TXT-bestand. Neem de originele paginanummers op en gebruik OCR voor pagina’s zonder selecteerbare tekst.",
+      "Kan ik tekst uit een paar PDF-pagina’s halen?",
+      "Vul bijvoorbeeld 5,1-2 in voor pagina 5, 1 en 2 in die volgorde. Vink de oorspronkelijke paginanummers aan om citaten terug te vinden. Controleer de tekst voordat je deze kopieert of als TXT downloadt."
     ]
   },
   "de": {
@@ -91,6 +205,24 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Erkenne gedruckten Text aus einer gescannten PDF und lade eine TXT-Datei herunter. Lokal auf deinem Gerät, ohne Konto oder Wasserzeichen.",
       "Wie kopiere ich Text aus einer gescannten PDF?",
       "Wähle den Scan und die Dokumentsprache und starte die Erkennung. Prüfe den Text und lade die TXT-Datei herunter. Für eine durchsuchbare PDF mit den Seitenbildern nutze OCR PDF."
+    ],
+    "split-pdf": [
+      "PDF teilen – einzelne Seiten oder Bereiche",
+      "Teile eine PDF in Einzelseiten, feste Gruppen oder eigene Seitenbereiche. Lade eine PDF oder mehrere Dateien in einem ZIP-Archiv herunter.",
+      "Wie teile ich eine PDF alle zwei Seiten?",
+      "Wähle die feste Seitenzahl und trage 2 ein. Lasse die Seitenauswahl leer. Bei fünf Seiten erhältst du drei PDFs mit den Seiten 1–2, 3–4 und 5 in einer ZIP-Datei."
+    ],
+    "merge-pdf": [
+      "PDF zusammenfügen – kostenlos online",
+      "Verbinde 2 bis 30 PDF-Dateien im Browser. Sortiere die Dateien, wähle einzelne Seiten aus und speichere eine gemeinsame PDF.",
+      "Wie füge ich nur bestimmte Seiten aus mehreren PDFs zusammen?",
+      "Lade zwei Dateien in das Werkzeug. Trage bei der ersten Datei 1,3 und bei der zweiten 2-4 ein. So erhältst du fünf Seiten in dieser Reihenfolge. Ein leeres Feld übernimmt alle Seiten einer Datei."
+    ],
+    "crop-pdf": [
+      "PDF zuschneiden – Seitenränder entfernen",
+      "Entferne weiße Ränder oder dunkle Scanränder aus dem sichtbaren Bereich. Markiere in der Vorschau, was auf den ausgewählten Seiten bleiben soll.",
+      "Werden abgeschnittene Inhalte aus der PDF entfernt?",
+      "Der Zuschnitt ändert den sichtbaren Bereich. Verborgene Inhalte können in der Datei erhalten bleiben. Nutze zum Entfernen persönlicher Angaben PDF schwärzen und kontrolliere das Ergebnis."
     ]
   },
   "fr": {
@@ -175,14 +307,26 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Estrai testo stampato da un PDF scansionato e scarica un file TXT. Riconoscimento sul tuo dispositivo, senza account né filigrana.",
       "Come copio il testo da un PDF scansionato?",
       "Scegli la scansione e la lingua e avvia il riconoscimento. Controlla il testo e scarica il TXT. Per un PDF ricercabile che conservi le immagini delle pagine, usa OCR PDF."
+    ],
+    "split-pdf": [
+      "Dividere PDF per pagina o intervallo",
+      "Dividi un PDF in pagine singole, gruppi di dimensione fissa o intervalli personalizzati. Scarica un PDF oppure più file in un archivio ZIP.",
+      "Come dividere un PDF ogni due pagine?",
+      "Scegli un numero fisso di pagine e inserisci 2. Lascia vuota la selezione delle pagine. Con cinque pagine ottieni tre PDF con le pagine 1–2, 3–4 e 5 in un file ZIP."
+    ],
+    "merge-pdf": [
+      "Unire PDF online gratis",
+      "Unisci da 2 a 30 PDF nel browser. Ordina i documenti e scegli le pagine da conservare per ciascun file. Scarica un unico PDF.",
+      "Come posso unire solo alcune pagine di due PDF?",
+      "Scegli entrambi i documenti. Inserisci 1,3 per il primo e 2-4 per il secondo. Il PDF finale conterrà cinque pagine in questo ordine. Lascia vuoto il campo per includere un file intero."
     ]
   },
   "pt-BR": {
     "split-pdf": [
       "Dividir PDF online grátis",
-      "Separe todas as páginas do PDF ou selecione quais deseja. Cada página vira um PDF individual. Baixe os arquivos pelo navegador, sem cadastro.",
+      "Separe um PDF por página, a cada duas ou mais páginas ou por intervalos personalizados. Baixe um PDF ou vários arquivos em um ZIP, sem cadastro.",
       "Como separar um PDF por página?",
-      "Escolha o PDF e deixe o campo de páginas em branco para separar todas. Para separar apenas algumas, digite uma lista ou um intervalo, como 1-3,5. Uma página é baixada como PDF. Duas ou mais são baixadas juntas em um ZIP."
+      "Selecione Um PDF por página. Deixe o campo de páginas em branco para separar todas ou digite 1-3,5 para obter quatro PDFs. Um arquivo é baixado diretamente como PDF. Vários arquivos vêm juntos em um ZIP."
     ],
     "reorder-pdf-pages": [
       "Organizar páginas de PDF online grátis",
@@ -213,6 +357,18 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Converta um PDF digitalizado em texto com OCR em português. Revise o resultado, copie o texto ou baixe um arquivo TXT direto do navegador.",
       "Como converter um PDF digitalizado em texto em português?",
       "Abra o PDF e escolha Português como idioma do documento. Selecione as páginas, clique em Criar arquivo e revise o texto reconhecido. Você pode copiar o texto ou baixá-lo como TXT. Para pesquisar dentro do próprio PDF, use a ferramenta OCR PDF."
+    ],
+    "pdf-to-text": [
+      "Converter PDF em texto editável grátis",
+      "Extraia texto de PDF para copiar ou baixar em TXT. Mantenha os números das páginas e use OCR nas páginas digitalizadas sem texto selecionável.",
+      "Como converter PDF em texto editável sem perder a referência da página?",
+      "Escolha o PDF e marque a opção para incluir os números das páginas originais. Digite 5,1-2 para extrair primeiro a página 5, depois a 1 e a 2. Crie o arquivo, confira o texto e copie ou baixe o TXT. Para editar no Word, escolha a conversão para DOCX."
+    ],
+    "merge-pdf": [
+      "Juntar PDF online grátis",
+      "Junte de 2 a 30 PDFs em um único arquivo. Arraste os documentos para definir a ordem e escolha as páginas de cada um no navegador.",
+      "Como juntar apenas algumas páginas de dois PDFs?",
+      "Escolha os dois arquivos. Digite 1,3 no campo do primeiro e 2-4 no do segundo. O PDF final terá cinco páginas na ordem indicada. Deixe o campo em branco para incluir o arquivo inteiro."
     ]
   },
   "id": {
@@ -226,7 +382,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "OCR PDF Gratis — Jadikan Pindaian Bisa Dicari",
       "Jadikan PDF hasil pindai dapat dicari dan unduh teks yang dikenali. Pilih bahasa yang tersedia; pemrosesan berlangsung di perangkat Anda.",
       "Bagaimana cara membuat PDF hasil pindai dapat dicari?",
-      "Pilih PDF, salah satu bahasa yang tersedia dan halaman yang akan dikenali. Jalankan pengenalan lalu unduh PDF atau teks. Periksa nama dan angka pada pindaian. Pengenalan bahasa Indonesia belum tersedia."
+      "Pilih PDF, salah satu bahasa yang tersedia dan halaman yang akan dikenali. Jalankan pengenalan lalu unduh PDF atau teks. Periksa nama dan angka pada pindaian. Pilih Bahasa Indonesia untuk teks berbahasa Indonesia."
     ],
     "extract-pdf-pages": [
       "Ekstrak Halaman PDF Gratis",
@@ -238,7 +394,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Ubah PDF Hasil Pindai ke Teks Gratis",
       "Kenali teks cetak dalam PDF hasil pindai dan unduh file TXT. Pemrosesan lokal dengan bahasa yang tersedia, tanpa akun.",
       "Bagaimana cara menyalin teks dari PDF hasil pindai?",
-      "Pilih pindaian dan bahasa yang tersedia lalu jalankan pengenalan. Periksa teks dan unduh TXT. Untuk PDF yang dapat dicari dengan gambar halaman tetap utuh, gunakan OCR PDF. Pengenalan bahasa Indonesia belum tersedia."
+      "Pilih pindaian dan bahasa yang tersedia lalu jalankan pengenalan. Periksa teks dan unduh TXT. Untuk PDF yang dapat dicari dengan gambar halaman tetap utuh, gunakan OCR PDF. Pilih Bahasa Indonesia untuk teks berbahasa Indonesia."
     ]
   },
   "tr": {
@@ -252,7 +408,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Ücretsiz PDF OCR — Taranmış PDF’de Arama",
       "Taranmış PDF dosyasını aranabilir yapın ve tanınan metni indirin. Desteklenen bir dil seçin; işlem cihazınızda gerçekleşir.",
       "Taranmış PDF dosyasını nasıl aranabilir yaparım?",
-      "PDF dosyasını, desteklenen bir dili ve sayfaları seçin. Tanımayı başlatıp PDF veya metni indirin. Adları ve sayıları taramayla karşılaştırın. Türkçe metin tanıma henüz desteklenmiyor."
+      "PDF dosyasını, desteklenen bir dili ve sayfaları seçin. Tanımayı başlatıp PDF veya metni indirin. Adları ve sayıları taramayla karşılaştırın. Türkçe belgeler için dil olarak Türkçeyi seçin."
     ],
     "extract-pdf-pages": [
       "Ücretsiz PDF Sayfa Ayıklama",
@@ -264,7 +420,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Taranmış PDF’yi Metne Çevirme Ücretsiz",
       "Taranmış PDF içindeki basılı metni tanıyıp TXT dosyası indirin. Desteklenen dillerde, cihazınızda ve hesapsız çalışır.",
       "Taranmış PDF’den nasıl metin kopyalarım?",
-      "Taramayı ve desteklenen bir dili seçip tanımayı başlatın. Metni kontrol edip TXT dosyasını indirin. Sayfa resimleriyle aranabilir PDF için OCR PDF kullanın. Türkçe metin tanıma henüz desteklenmiyor."
+      "Taramayı ve desteklenen bir dili seçip tanımayı başlatın. Metni kontrol edip TXT dosyasını indirin. Sayfa resimleriyle aranabilir PDF için OCR PDF kullanın. Türkçe belgeler için dil olarak Türkçeyi seçin."
     ]
   },
   "pl": {
@@ -278,7 +434,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "OCR PDF Za Darmo — Przeszukiwalne Skany",
       "Utwórz przeszukiwalny PDF ze skanu i pobierz rozpoznany tekst. Wybierz obsługiwany język; przetwarzanie odbywa się na Twoim urządzeniu.",
       "Jak utworzyć przeszukiwalny PDF ze skanu?",
-      "Wybierz PDF, jeden z obsługiwanych języków i strony. Uruchom rozpoznawanie i pobierz PDF lub tekst. Sprawdź nazwiska i liczby na skanie. Rozpoznawanie języka polskiego nie jest jeszcze dostępne."
+      "Wybierz PDF, jeden z obsługiwanych języków i strony. Uruchom rozpoznawanie i pobierz PDF lub tekst. Sprawdź nazwiska i liczby na skanie. Dla tekstu po polsku wybierz język polski."
     ],
     "extract-pdf-pages": [
       "Wyodrębnij Strony PDF Za Darmo",
@@ -290,7 +446,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Zamień Skan PDF na Tekst Za Darmo",
       "Rozpoznaj drukowany tekst w skanie PDF i pobierz plik TXT. Lokalnie, w obsługiwanych językach, bez zakładania konta.",
       "Jak skopiować tekst ze skanu PDF?",
-      "Wybierz skan i obsługiwany język, a potem uruchom rozpoznawanie. Sprawdź tekst i pobierz TXT. Aby zachować obrazy stron w przeszukiwalnym PDF, użyj OCR PDF. Rozpoznawanie języka polskiego nie jest jeszcze dostępne."
+      "Wybierz skan i obsługiwany język, a potem uruchom rozpoznawanie. Sprawdź tekst i pobierz TXT. Aby zachować obrazy stron w przeszukiwalnym PDF, użyj OCR PDF. Dla tekstu po polsku wybierz język polski."
     ]
   },
   "hi": {
@@ -304,7 +460,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "मुफ़्त PDF OCR — स्कैन में टेक्स्ट खोजें",
       "स्कैन की गई PDF को खोजने योग्य बनाएँ और पहचाना गया टेक्स्ट डाउनलोड करें। उपलब्ध भाषा चुनें; प्रोसेसिंग आपके डिवाइस पर होती है।",
       "स्कैन की गई PDF को खोजने योग्य कैसे बनाएँ?",
-      "PDF, उपलब्ध भाषा और पेज चुनें। पहचान शुरू करें और PDF या टेक्स्ट डाउनलोड करें। नाम और अंक स्कैन से मिलाकर जाँचें। हिंदी टेक्स्ट पहचान अभी उपलब्ध नहीं है।"
+      "PDF, उपलब्ध भाषा और पेज चुनें। पहचान शुरू करें और PDF या टेक्स्ट डाउनलोड करें। नाम और अंक स्कैन से मिलाकर जाँचें। हिंदी दस्तावेज़ के लिए हिन्दी चुनें।"
     ],
     "extract-pdf-pages": [
       "PDF पेज निकालें — मुफ़्त",
@@ -316,7 +472,7 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "स्कैन की गई PDF को टेक्स्ट में बदलें — मुफ़्त",
       "स्कैन की गई PDF में छपा टेक्स्ट पहचानें और TXT डाउनलोड करें। उपलब्ध भाषाओं में आपके डिवाइस पर, बिना खाते के काम करता है।",
       "स्कैन की गई PDF से टेक्स्ट कैसे कॉपी करें?",
-      "स्कैन और उपलब्ध भाषा चुनकर पहचान शुरू करें। टेक्स्ट जाँचें और TXT डाउनलोड करें। पेज चित्रों वाली खोजने योग्य PDF के लिए OCR PDF इस्तेमाल करें। हिंदी टेक्स्ट पहचान अभी उपलब्ध नहीं है।"
+      "स्कैन और उपलब्ध भाषा चुनकर पहचान शुरू करें। टेक्स्ट जाँचें और TXT डाउनलोड करें। पेज चित्रों वाली खोजने योग्य PDF के लिए OCR PDF इस्तेमाल करें। हिंदी दस्तावेज़ के लिए हिन्दी चुनें।"
     ]
   }
 };

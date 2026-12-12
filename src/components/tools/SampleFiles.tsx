@@ -14,7 +14,7 @@ const examples: Record<string, SampleName[]> = {
   "crop-pdf": ["pages"],
   "pdf-to-png": ["pages"],
   "pdf-to-jpg": ["pages"],
-  "pdf-to-text": ["editing"],
+  "pdf-to-text": ["pages"],
   "pdf-to-word": ["editing"],
   "compress-pdf": ["compression"],
 };

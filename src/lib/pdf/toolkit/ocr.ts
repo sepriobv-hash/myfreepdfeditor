@@ -16,6 +16,11 @@ export const ocrLanguages = {
   es: "spa",
   it: "ita",
   "pt-BR": "por",
+  id: "ind",
+  tr: "tur",
+  pl: "pol",
+  // Hindi documents often combine Devanagari text with Latin digits and references.
+  hi: "eng+hin",
 } as const;
 
 export type OcrLanguage = keyof typeof ocrLanguages;
@@ -127,7 +132,7 @@ export async function recognizePdf(
       name: `${fileBase(name)}.txt`,
       pageTexts,
       text,
-      message: "Check the recognized text before reusing it.",
+      message: "OCR can misread letters and digits. Compare names and numbers with your scan before using the text.",
     };
     return {
       ...pdfOutput(await out.save(), `${fileBase(name)}-searchable.pdf`),

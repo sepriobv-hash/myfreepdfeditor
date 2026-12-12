@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
+import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { useToast } from "@/components/ui/Toaster";
@@ -105,7 +106,6 @@ export function ToolkitPanel({
   const abort = useRef<AbortController | null>(null),
     generation = useRef(0),
     mounted = useRef(true);
-  const fileInput = useRef<HTMLInputElement>(null);
   const textPreview = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     mounted.current = true;
@@ -214,6 +214,7 @@ export function ToolkitPanel({
     () => setError(t("The temporary file is no longer available. Choose it again.")),
     !images && !wordInput,
   );
+  const picker = useFilePicker(choose);
   const { dragging, dropProps } = useFileDrop(incoming => void choose(incoming), busy || reading);
 
   function addRect(r: Rect) {
@@ -391,8 +392,8 @@ export function ToolkitPanel({
           )}
           <button
             className={`mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50`}
-            disabled={reading}
-            onClick={() => fileInput.current?.click()}
+            disabled={reading || !picker.ready}
+            onClick={() => picker.ref.current?.click()}
           >
             {reading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -405,17 +406,14 @@ export function ToolkitPanel({
         </div>
       )}
       <input
-        ref={fileInput}
+        ref={picker.ref}
         type="file"
         accept={accept}
         multiple={images}
         aria-label={t("Choose files")}
         className="sr-only"
         disabled={busy || reading}
-        onChange={(e) => {
-          void choose(Array.from(e.target.files ?? []));
-          e.target.value = "";
-        }}
+        onChange={picker.onChange}
       />
       {files.length > 0 && (
         <fieldset disabled={busy || reading} className="min-w-0 space-y-5">

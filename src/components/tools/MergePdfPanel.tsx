@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, FilePlus2, Files, Loader2 } from "lucide-react";
+import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { getLocalizedPath } from "@/lib/localePaths";
@@ -23,7 +24,6 @@ export function MergePdfPanel() {
   const t = useTranslation();
   const locale = useLocale();
   const [continuing, setContinuing] = useState(false);
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const nextId = useRef(0);
   const abort = useRef<AbortController | null>(null);
   const [files, setFiles] = useState<MergeInput[]>([]);
@@ -32,6 +32,7 @@ export function MergePdfPanel() {
   const [result, setResult] = useState<{ blob: Blob; name: string } | null>(null);
   const { notify } = useToast();
   const disabled = isMerging || continuing;
+  const picker = useFilePicker(addFiles);
   const { dragging, dropProps } = useFileDrop(addFiles, disabled);
   usePendingToolUpload(file => addFiles([file]), () => notify(t("The temporary file is no longer available. Choose it again."), "error"));
   useEffect(() => () => abort.current?.abort(), []);
@@ -151,19 +152,16 @@ export function MergePdfPanel() {
           </>
         )}
         <button type="button" className={files.length ? "inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-700" : primary + " mt-5"}
-          disabled={disabled}
+          disabled={disabled || !picker.ready}
           onClick={() => {
             trackUsageEvent("upload_clicked", { source: "merge-pdf" });
-            inputRef.current?.click();
+            picker.ref.current?.click();
           }}>
           <FilePlus2 aria-hidden="true" size={16} /> {t(files.length ? "Add PDFs" : "Choose PDFs")}
         </button>
         {!files.length && <SampleFiles slug="merge-pdf" onReady={samples => addFiles(samples, "sample")} />}
-        <input ref={inputRef} className="hidden" type="file" accept="application/pdf,.pdf" multiple disabled={disabled}
-          onChange={event => {
-            addFiles(Array.from(event.target.files ?? []));
-            event.currentTarget.value = "";
-          }} />
+        <input ref={picker.ref} className="hidden" type="file" accept="application/pdf,.pdf" multiple disabled={disabled}
+          onChange={picker.onChange} />
       </div>
       {files.length > 0 && (
         <div className="mt-4">

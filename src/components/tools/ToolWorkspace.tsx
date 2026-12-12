@@ -10,22 +10,16 @@ import { getLocalizedPath } from "@/lib/localePaths";
 import type { PdfTool } from "@/lib/pdfTools";
 import { fileSizeBucket, trackUsageEvent } from "@/lib/usage/client";
 
-function WorkspaceLoading() {
-  const t = useTranslation();
-  return <p className="grid min-h-52 place-items-center px-5 text-sm text-muted" role="status">{t("Loading PDF tool…")}</p>;
-}
-
+// Render the file picker in the initial document. PDF engines and OCR assets
+// remain behind user actions in each panel.
 const MergePdfPanel = dynamic(
   () => import("./MergePdfPanel").then(module => module.MergePdfPanel),
-  { ssr: false, loading: WorkspaceLoading },
 );
 const CompressPdfPanel = dynamic(
   () => import("./CompressPdfPanel").then(module => module.CompressPdfPanel),
-  { ssr: false, loading: WorkspaceLoading },
 );
 const ToolkitPanel = dynamic(
   () => import("./workflows/ToolkitPanel").then(module => module.ToolkitPanel),
-  { ssr: false, loading: WorkspaceLoading },
 );
 
 export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "slug" | "workflow" | "uploadTitle">) {

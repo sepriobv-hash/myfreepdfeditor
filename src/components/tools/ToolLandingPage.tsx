@@ -10,6 +10,20 @@ import { CompressionExamples, DocumentExample } from "./ToolExamples";
 import { SplitExamples } from "./SplitExamples";
 import { ToolWorkspace } from "./ToolWorkspace";
 
+const scriptNotice: Record<SupportedLocale, string> = {
+  en: "Enable JavaScript to process files on this device. The instructions below are available without it.",
+  nl: "Schakel JavaScript in om bestanden op dit apparaat te verwerken. Je kunt de uitleg hieronder alvast lezen.",
+  de: "Aktiviere JavaScript, um Dateien auf diesem Gerät zu bearbeiten. Die Anleitung unten kannst du auch ohne JavaScript lesen.",
+  fr: "Activez JavaScript pour traiter les fichiers sur cet appareil. Vous pouvez déjà lire les instructions ci-dessous.",
+  es: "Activa JavaScript para procesar archivos en este dispositivo. Puedes consultar las instrucciones a continuación.",
+  it: "Attiva JavaScript per elaborare i file su questo dispositivo. Puoi già leggere le istruzioni qui sotto.",
+  "pt-BR": "Ative o JavaScript para processar arquivos neste dispositivo. Você já pode ler as instruções abaixo.",
+  id: "Aktifkan JavaScript untuk memproses file di perangkat ini. Petunjuk di bawah tetap dapat dibaca.",
+  tr: "Dosyaları bu cihazda işlemek için JavaScript’i etkinleştirin. Aşağıdaki talimatları şimdiden okuyabilirsiniz.",
+  pl: "Włącz JavaScript, aby przetwarzać pliki na tym urządzeniu. Poniższą instrukcję możesz przeczytać bez JavaScriptu.",
+  hi: "इस डिवाइस पर फ़ाइलों पर काम करने के लिए JavaScript चालू करें। नीचे दिए गए निर्देश इसके बिना भी पढ़ सकते हैं।",
+};
+
 export function ToolLandingPage({
   tool,
   relatedTools,
@@ -52,7 +66,10 @@ export function ToolLandingPage({
               {t("Files stay on your device")}
             </a>
           </div>
-          <ToolWorkspace slug={tool.slug} workflow={tool.workflow} uploadTitle={tool.uploadTitle} />
+          <div className="min-w-0">
+            <noscript><p className="mb-3 text-sm text-ink">{scriptNotice[locale]}</p></noscript>
+            <ToolWorkspace slug={tool.slug} workflow={tool.workflow} uploadTitle={tool.uploadTitle} />
+          </div>
         </div>
       </section>
 

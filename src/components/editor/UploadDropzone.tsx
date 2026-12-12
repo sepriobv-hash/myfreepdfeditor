@@ -1,8 +1,8 @@
 "use client";
 import { useTranslation } from "@/components/i18n/LocaleProvider";
 
-import { useCallback, useRef } from "react";
 import { FileUp, Loader2, ShieldCheck } from "lucide-react";
+import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -39,17 +39,9 @@ export function UploadDropzone({
   copy?: UploadDropzoneCopy;
 }) {
   const t = useTranslation();
-  const inputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleFiles = useCallback(
-    async (files: FileList | null) => {
-      if (isLoading) return;
-      const file = files?.[0];
-      if (file) await onFile(file);
-    },
-    [onFile, isLoading],
-  );
-
+  const picker = useFilePicker(files => {
+    if (!isLoading) void onFile(files[0]);
+  });
   const { dragging, dropProps } = useFileDrop(files => void onFile(files[0]), isLoading);
 
   return (
@@ -63,16 +55,13 @@ export function UploadDropzone({
       {...dropProps}
     >
       <input
-        ref={inputRef}
+        ref={picker.ref}
         className="hidden"
         type="file"
         accept="application/pdf,.pdf"
         aria-label={t(copy.button)}
         disabled={isLoading}
-        onChange={(event) => {
-          void handleFiles(event.target.files);
-          event.currentTarget.value = "";
-        }}
+        onChange={picker.onChange}
       />
       <div aria-hidden="true" className={cn("relative mx-auto mb-4 grid place-items-center", illustrated ? "h-[4.15rem] w-[4.5rem]" : "size-10")}>
         {illustrated && <span className="absolute left-[1.375rem] top-1 h-14 w-10 rotate-[12deg] rounded border border-[#c9baaa] bg-[#eae0d2]" />}
@@ -90,10 +79,10 @@ export function UploadDropzone({
       <Button
         className={cn("mt-4 h-auto min-h-11 px-5 py-2.5 font-semibold", wide && "min-h-12 text-base")}
         variant="primary"
-        disabled={isLoading}
+        disabled={isLoading || !picker.ready}
         onClick={() => {
           onChoose?.();
-          inputRef.current?.click();
+          picker.ref.current?.click();
         }}
       >
         {isLoading ? <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" /> : <FileUp aria-hidden="true" className="size-4 shrink-0" />}

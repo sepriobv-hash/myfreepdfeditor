@@ -1,5 +1,7 @@
 "use client";
 
+import { useBrowserReady } from "@/hooks/useFilePicker";
+
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { useTranslation } from "@/components/i18n/LocaleProvider";
@@ -12,6 +14,7 @@ import { fileSizeBucket, trackUsageEvent } from "@/lib/usage/client";
 
 export function LandingUpload({ locale }: { locale: SupportedLocale }) {
   const t = useTranslation();
+  const ready = useBrowserReady();
   const { notify } = useToast();
   const [isOpening, setIsOpening] = useState(false);
   const busy = useRef(false);
@@ -61,7 +64,7 @@ export function LandingUpload({ locale }: { locale: SupportedLocale }) {
           type="button"
           className="inline-flex min-h-11 items-center gap-2 rounded-sm px-1.5 text-sm font-medium text-ink hover:text-brand-700 hover:underline disabled:opacity-50"
           onClick={() => void openPdf("sample")}
-          disabled={isOpening}
+          disabled={isOpening || !ready}
         >
           <FileText aria-hidden="true" size={16} />
           {sampleLabel}

@@ -1,5 +1,6 @@
 "use client";
 import { SampleFiles } from "./SampleFiles";
+import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { useTranslation } from "@/components/i18n/LocaleProvider";
@@ -33,7 +34,7 @@ type CompressionResult = {
 
 export function CompressPdfPanel() {
   const t = useTranslation();
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const picker = useFilePicker(files => chooseFile(files[0]));
   const [file, setFile] = useState<File | null>(null);
   const [level, setLevel] = useState<CompressionLevel>(2);
   const [isCompressing, setIsCompressing] = useState(false);
@@ -158,16 +159,13 @@ export function CompressPdfPanel() {
           </div>
           <h2 className="mt-4 text-xl font-semibold text-ink">{t("Choose a PDF to compress")}</h2>
           <p className="mt-2 max-w-md text-sm leading-6 text-slate-600"> PDF · 100 MB </p>
-          <button type="button" className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700" onClick={() => {
+          <button type="button" disabled={!picker.ready} className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700" onClick={() => {
             trackUsageEvent("upload_clicked", { source: "compress-pdf" });
-            inputRef.current?.click();
+            picker.ref.current?.click();
           }}>
             <FileText className="h-4 w-4" /> {t("Choose PDF")} </button>
           <SampleFiles slug="compress-pdf" onReady={samples => chooseFile(samples[0], "sample")} />
-          <input ref={inputRef} className="hidden" type="file" accept="application/pdf,.pdf" onChange={(event) => {
-            chooseFile(event.target.files?.[0]);
-            event.currentTarget.value = "";
-          }} />
+          <input ref={picker.ref} className="hidden" type="file" accept="application/pdf,.pdf" onChange={picker.onChange} />
         </div>
       ) : (
         <div>

@@ -733,13 +733,40 @@ test("image-only PDFs can continue to Dutch OCR from text extraction", async ({ 
   await expect(page.getByText("scan.pdf", { exact: true })).toBeVisible();
 });
 
+for (const [slug, action, order] of [
+  ["reorder-pdf-pages", "Move page down", [2, 1, 3]],
+  ["delete-pdf-pages", "Delete page", [2, 3]],
+] as const) {
+  test(`mobile page management opens the controls for ${slug} and exports in order`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/${slug}`);
+    await page.locator("input[type=file]").setInputFiles({
+      name: "three.pdf", mimeType: "application/pdf", buffer: await createDigitalPdf(3),
+    });
+    const toggle = page.getByRole("button", { name: "Pages", exact: true });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const control = page.getByTitle(action, { exact: true }).first();
+    await expect(control).toBeInViewport();
+    if (slug === "delete-pdf-pages") page.once("dialog", dialog => dialog.accept());
+    await control.click();
+    await toggle.click();
+    await expect(control).toBeHidden();
+    const pdf = await download(page, "Download");
+    expect((await PDFDocument.load(pdf)).getPageCount()).toBe(order.length);
+    expect(textOf(pdf).match(/page \d+/g)).toEqual(order.map(n => `page ${n}`));
+  });
+}
+
 test("shape and duplicate-page routes open the editor for the selected task", async ({page}) => {
   const file = {name:"two.pdf",mimeType:"application/pdf",buffer:await createDigitalPdf(2)};
+  await page.setViewportSize({ width: 360, height: 720 });
   await page.goto("/add-shapes-to-pdf");
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByTitle("Rectangle", {exact:true})).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Pages", exact: true })).toHaveAttribute("aria-expanded", "false");
   await page.goto("/duplicate-pdf-pages");
   await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.getByRole("button", { name: "Pages", exact: true })).toHaveAttribute("aria-expanded", "true");
   await page.getByTitle("Duplicate page", {exact:true}).first().click();
   const buffer = await download(page, "Download");
   expect((await PDFDocument.load(buffer)).getPageCount()).toBe(3);

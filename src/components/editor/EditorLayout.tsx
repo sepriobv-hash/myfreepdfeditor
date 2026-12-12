@@ -37,6 +37,7 @@ const landingTools: Partial<Record<string, EditorTool>> = {
   "draw-on-pdf": "draw",
   "add-shapes-to-pdf": "rectangle",
 };
+const pageTools = new Set(["duplicate-pdf-pages", "reorder-pdf-pages", "delete-pdf-pages"]);
 
 export function EditorLayout() {
   const t = useTranslation();
@@ -83,6 +84,7 @@ export function EditorLayout() {
           return;
         }
         if (!(await loadPdf(file)) || !active) return;
+        setPagesOpen(pageTools.has(requestedToolSlug));
         const requestedTool = landingTools[requestedToolSlug];
         if (requestedTool) useEditorStore.getState().setTool(requestedTool);
         trackUsageEvent("upload_success", {

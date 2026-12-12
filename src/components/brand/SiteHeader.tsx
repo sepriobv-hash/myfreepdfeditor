@@ -21,7 +21,7 @@ export function SiteHeader({
 }) {
   return (
     <header className="relative z-20 border-b border-line bg-paper">
-      <nav aria-label={t("Tools")} className="site-wrap flex min-h-[3.75rem] items-center gap-2 sm:min-h-16 sm:gap-5">
+      <nav aria-label={t("Tools")} className="site-wrap flex min-h-[3.75rem] items-center gap-1 min-[360px]:gap-2 sm:min-h-16 sm:gap-5">
         <a href={getLocalizedPath(locale)} className="mr-auto inline-flex min-h-11 items-center rounded-sm">
           <BrandLogo />
         </a>

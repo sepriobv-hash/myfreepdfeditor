@@ -693,7 +693,9 @@ test("Brazilian OCR defaults to Portuguese and preserves accents in TXT and sear
     await page.getByRole("button", { name: "Criar arquivo", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Pronto para baixar", exact: true })).toBeVisible({ timeout: 55_000 });
     const output = await download(page, "Baixar arquivo");
-    const text = slug === "ocr-pdf" ? textOf(output) : output.toString("utf8");
+    // Poppler can separate words on the OCR layer with a line break depending
+    // on its version and font metrics. Check the same words, digits and accents.
+    const text = slug === "ocr-pdf" ? textOf(output).replace(/\s+/gu, " ") : output.toString("utf8");
     expect(text).toContain("NOTA FISCAL 104");
     expect(text).toContain("Informação de pagamento");
   }

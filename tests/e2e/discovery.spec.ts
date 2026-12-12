@@ -104,6 +104,10 @@ test("long headings and localized examples fit a narrow phone screen", async ({ 
   await page.setViewportSize({ width: 320, height: 780 });
   for (const route of ["/nl/compress-pdf", "/de/compress-pdf", "/de/merge-pdf", "/split-pdf", "/pt-BR/pdf-to-text"]) {
     await page.goto(route);
+    // Reproduce the wider Linux fallback that can push the PT-BR menu off screen.
+    if (route.startsWith("/pt-BR/")) {
+      await page.addStyleTag({ content: 'body { font-family: "DejaVu Sans", sans-serif }' });
+    }
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("h1")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);

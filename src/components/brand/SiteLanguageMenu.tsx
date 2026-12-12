@@ -41,7 +41,7 @@ export function SiteLanguageMenu({
     >
       <summary
         ref={toggle}
-        aria-label={label}
+        aria-label={`${label} · ${locale.toUpperCase()}`}
         className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md border border-transparent px-1.5 text-sm font-semibold text-muted hover:bg-mist hover:text-ink group-open:border-line group-open:bg-white sm:px-2.5 [&::-webkit-details-marker]:hidden"
       >
         <Globe2 aria-hidden="true" size={16} />

@@ -13,7 +13,8 @@ export function EntryOutcomes({ rows }: { rows: EntryOutcome[] }) {
         </p>
       </div>
       {rows.length ? (
-        <div className="max-h-96 overflow-auto">
+        <div role="group" aria-labelledby="outcome-title" tabIndex={0}
+          className="max-h-96 overflow-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700">
           <table className="w-full min-w-[790px] text-right text-sm tabular-nums">
             <thead className="sticky top-0 bg-mist text-xs text-muted">
               <tr>

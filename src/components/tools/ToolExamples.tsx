@@ -77,7 +77,8 @@ export function CompressionExamples({ locale }: { locale: SupportedLocale }) {
     <section className="site-wrap border-b border-line py-8 sm:py-11">
       <h2 className="site-title text-3xl">{t("Measured compression examples")}</h2>
       <p className="mt-3 max-w-[70ch] text-sm leading-6 text-muted">{t("One-page samples measured in Chromium: a short text invoice and a generated 1200 × 1600 RGB gradient embedded as a PNG. Results depend on the document and browser; these are examples, not expected savings.")}</p>
-      <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-white">
+      <div role="region" aria-label={t("Measured compression examples")} tabIndex={0}
+        className="mt-4 overflow-x-auto rounded-lg border border-line bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{t("Measured compression examples")}</caption>
           <thead className="bg-mist">

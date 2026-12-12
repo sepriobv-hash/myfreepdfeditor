@@ -112,3 +112,25 @@ test("long headings and localized examples fit a narrow phone screen", async ({ 
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);
   }
 });
+
+test("language, homepage links and scrollable examples have usable keyboard targets", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/nl");
+  const language = page.locator("header summary");
+  await expect(language).toHaveAccessibleName(/Taal.*NL/);
+  const links = page.locator("nav");
+  const labels = await links.evaluateAll(items => items.map(item => item.getAttribute("aria-label")));
+  expect(labels.every(Boolean)).toBe(true);
+  expect(new Set(labels).size).toBe(labels.length);
+  const merge = page.getByRole("link", { name: "PDF samenvoegen", exact: true });
+  await expect(merge).toHaveAccessibleDescription(/PDF/);
+  await merge.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/nl\/merge-pdf$/);
+  await page.goto("/nl/compress-pdf");
+  const examples = page.getByRole("region", { name: "Gemeten compressievoorbeelden" });
+  await examples.focus();
+  await expect(examples).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => examples.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+});

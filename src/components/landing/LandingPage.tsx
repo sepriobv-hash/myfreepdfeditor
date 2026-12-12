@@ -66,20 +66,22 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
           <div className="tool-link-grid grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {links.map(({ slug, icon: Icon, description, name }) => {
               return (
-                <a
-                  key={slug}
-                  href={getLocalizedPath(locale, `/${slug}`)}
-                  aria-labelledby={`home-${slug}`}
-                  aria-describedby={`home-${slug}-summary`}
-                  className="group flex min-h-24 items-start gap-3 bg-white px-4 py-4 hover:bg-paper focus-visible:outline-offset-[-3px] sm:px-5"
+                <div key={slug}
+                  className="group relative flex min-h-24 items-start gap-3 bg-white px-4 py-4 hover:bg-paper focus-within:ring-2 focus-within:ring-inset focus-within:ring-brand-700 sm:px-5"
                 >
                   <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-700" />
                   <div className="min-w-0 flex-1">
-                    <h3 id={`home-${slug}`} className="font-semibold leading-snug group-hover:text-brand-700">{name}</h3>
+                    <h3 className="font-semibold leading-snug group-hover:text-brand-700">
+                      <a href={getLocalizedPath(locale, `/${slug}`)}
+                        aria-describedby={`home-${slug}-summary`}
+                        className="after:absolute after:inset-0 focus-visible:outline-none">
+                        {name}
+                      </a>
+                    </h3>
                     <p id={`home-${slug}-summary`} className="mt-1 text-sm leading-5 text-muted">{t(description)}</p>
                   </div>
                   <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted group-hover:text-brand-700" />
-                </a>
+                </div>
               );
             })}
           </div>

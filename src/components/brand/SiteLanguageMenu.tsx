@@ -2,7 +2,7 @@
 
 import { ChevronDown, Globe2 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/localePaths";
+import { getLocalizedPath, languageOptionsFor, type SupportedLocale } from "@/lib/localePaths";
 
 export function SiteLanguageMenu({
   locale,
@@ -49,7 +49,7 @@ export function SiteLanguageMenu({
         <ChevronDown aria-hidden="true" size={13} className="hidden group-open:rotate-180 sm:block" />
       </summary>
       <ul className="absolute right-0 top-full z-30 mt-1 max-h-[min(25rem,70vh)] w-52 overflow-y-auto rounded-lg border border-line bg-white p-1 shadow-panel">
-        {localeOptions.map(option => (
+        {languageOptionsFor(path).map(option => (
           <li key={option.code}>
             <a
               href={getLocalizedPath(option.code, path)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { defaultLocale, getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/i18n";
+import { defaultLocale, getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/localePaths";
 
 export function LanguageSelector({
   currentLocale = defaultLocale,

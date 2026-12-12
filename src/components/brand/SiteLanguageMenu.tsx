@@ -2,7 +2,7 @@
 
 import { ChevronDown, Globe2 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/i18n";
+import { getLocalizedPath, localeOptions, type SupportedLocale } from "@/lib/localePaths";
 
 export function SiteLanguageMenu({
   locale,
@@ -41,10 +41,10 @@ export function SiteLanguageMenu({
     >
       <summary
         ref={toggle}
-        aria-label={label}
+        aria-label={`${label} · ${locale.toUpperCase()}`}
         className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md border border-transparent px-1.5 text-sm font-semibold text-muted hover:bg-mist hover:text-ink group-open:border-line group-open:bg-white sm:px-2.5 [&::-webkit-details-marker]:hidden"
       >
-        <Globe2 aria-hidden="true" size={16} />
+        <Globe2 aria-hidden="true" size={16} className="hidden min-[360px]:block" />
         <span aria-hidden="true">{locale.toUpperCase()}</span>
         <ChevronDown aria-hidden="true" size={13} className="hidden group-open:rotate-180 sm:block" />
       </summary>

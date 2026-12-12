@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { defaultLocale, type SupportedLocale } from "@/lib/i18n";
+import { defaultLocale, type SupportedLocale } from "@/lib/localePaths";
 type LocaleContextValue = { locale: SupportedLocale; t: (text: string) => string };
 const LocaleContext = createContext<LocaleContextValue>({ locale: defaultLocale, t: text => text });
 export function LocaleProvider({ locale, messages, children }: { locale: SupportedLocale; messages?: Record<string, string>; children: ReactNode }) {

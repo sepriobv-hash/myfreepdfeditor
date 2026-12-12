@@ -7,6 +7,7 @@ import type { PdfTool } from "@/lib/pdfTools";
 import { getToolGuide } from "@/lib/toolGuides";
 import { translators } from "@/lib/translations";
 import { CompressionExamples, DocumentExample } from "./ToolExamples";
+import { SplitExamples } from "./SplitExamples";
 import { ToolWorkspace } from "./ToolWorkspace";
 
 export function ToolLandingPage({
@@ -39,7 +40,7 @@ export function ToolLandingPage({
         </a>
         <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-start lg:gap-14">
           <div className="min-w-0">
-            <h1 className="site-title text-[clamp(2.35rem,5vw,4.25rem)]">{tool.h1}</h1>
+            <h1 className="site-title text-[clamp(2.35rem,5vw,4rem)]">{tool.h1}</h1>
             <p className="mt-3 max-w-[49ch] text-base leading-relaxed text-muted sm:mt-4 sm:text-lg">
               {tool.intro}
             </p>
@@ -72,6 +73,7 @@ export function ToolLandingPage({
         </div>
       </section>
 
+      {tool.workflow === "split" && <SplitExamples locale={locale} />}
       <DocumentExample slug={tool.slug} locale={locale} />
       {tool.workflow === "compress" && <CompressionExamples locale={locale} />}
 
@@ -117,7 +119,7 @@ export function ToolLandingPage({
         </section>
       )}
 
-      <section className="site-wrap grid gap-4 pb-10 sm:pb-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
+      <section id="faq" className="site-wrap grid gap-4 pb-10 sm:pb-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <h2 className="site-title text-3xl">{t("FAQ")}</h2>
         <FaqList faqs={tool.faqs} />
       </section>

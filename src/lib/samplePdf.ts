@@ -18,8 +18,11 @@ export function getSampleLabels(locale: SupportedLocale) {
   return sampleLabels[locale];
 }
 
-export async function fetchSamplePdf() {
-  const response = await fetch("/examples/editing-sample.pdf");
+export type SampleName = "editing" | "pages" | "compression";
+
+export async function fetchSamplePdf(sample: SampleName = "editing", signal?: AbortSignal) {
+  const name = `${sample}-sample.pdf`;
+  const response = await fetch(`/examples/${name}`, { signal });
   if (!response.ok) throw new Error("Sample PDF unavailable");
-  return new File([await response.blob()], "editing-sample.pdf", { type: "application/pdf" });
+  return new File([await response.blob()], name, { type: "application/pdf" });
 }

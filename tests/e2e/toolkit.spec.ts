@@ -10,6 +10,7 @@ import {
   TableCell,
   ImageRun,
 } from "docx";
+import { translators } from "../../src/lib/translations";
 import JSZip from "jszip";
 import sharp from "sharp";
 import { readFile } from "node:fs/promises";
@@ -551,7 +552,7 @@ test("new Dutch tools preserve locale across results and work on narrow mobile s
 test("all OCR language packs and document fonts are served locally", async ({
   request,
 }) => {
-  for (const lang of ["eng", "nld", "deu", "fra", "spa", "ita", "por"]) {
+  for (const lang of ["eng", "nld", "deu", "fra", "spa", "ita", "por", "ind", "tur", "pol", "hin"]) {
     const path = `/tool-assets/ocr/${lang}.traineddata.gz`;
     const response = await request.head(path);
     expect(response.status()).toBe(200);
@@ -692,7 +693,9 @@ test("Brazilian OCR defaults to Portuguese and preserves accents in TXT and sear
     await page.getByRole("button", { name: "Criar arquivo", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Pronto para baixar", exact: true })).toBeVisible({ timeout: 55_000 });
     const output = await download(page, "Baixar arquivo");
-    const text = slug === "ocr-pdf" ? textOf(output) : output.toString("utf8");
+    // Poppler can separate words on the OCR layer with a line break depending
+    // on its version and font metrics. Check the same words, digits and accents.
+    const text = slug === "ocr-pdf" ? textOf(output).replace(/\s+/gu, " ") : output.toString("utf8");
     expect(text).toContain("NOTA FISCAL 104");
     expect(text).toContain("Informação de pagamento");
   }
@@ -730,16 +733,133 @@ test("image-only PDFs can continue to Dutch OCR from text extraction", async ({ 
   await expect(page.getByText("scan.pdf", { exact: true })).toBeVisible();
 });
 
+for (const [slug, action, order] of [
+  ["reorder-pdf-pages", "Move page down", [2, 1, 3]],
+  ["delete-pdf-pages", "Delete page", [2, 3]],
+] as const) {
+  test(`mobile page management opens the controls for ${slug} and exports in order`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/${slug}`);
+    await page.locator("input[type=file]").setInputFiles({
+      name: "three.pdf", mimeType: "application/pdf", buffer: await createDigitalPdf(3),
+    });
+    const toggle = page.getByRole("button", { name: "Pages", exact: true });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const control = page.getByTitle(action, { exact: true }).first();
+    await expect(control).toBeInViewport();
+    if (slug === "delete-pdf-pages") page.once("dialog", dialog => dialog.accept());
+    await control.click();
+    await toggle.click();
+    await expect(control).toBeHidden();
+    const pdf = await download(page, "Download");
+    expect((await PDFDocument.load(pdf)).getPageCount()).toBe(order.length);
+    expect(textOf(pdf).match(/page \d+/g)).toEqual(order.map(n => `page ${n}`));
+  });
+}
+
 test("shape and duplicate-page routes open the editor for the selected task", async ({page}) => {
   const file = {name:"two.pdf",mimeType:"application/pdf",buffer:await createDigitalPdf(2)};
+  await page.setViewportSize({ width: 360, height: 720 });
   await page.goto("/add-shapes-to-pdf");
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByTitle("Rectangle", {exact:true})).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Pages", exact: true })).toHaveAttribute("aria-expanded", "false");
   await page.goto("/duplicate-pdf-pages");
   await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.getByRole("button", { name: "Pages", exact: true })).toHaveAttribute("aria-expanded", "true");
   await page.getByTitle("Duplicate page", {exact:true}).first().click();
   const buffer = await download(page, "Download");
   expect((await PDFDocument.load(buffer)).getPageCount()).toBe(3);
   const pages = textOf(buffer).trim().split("\f");
   expect(pages[0].trim()).toBe(pages[1].trim());
 });
+
+test("optional OCR reads only missing pages and labels the original numbers in Portuguese", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const doc = await PDFDocument.load(await scannedInvoice("FATURA 104", "Total 250"));
+  doc.addPage().drawText("Café digital 924");
+  doc.addPage().drawText("Omitir esta página");
+  const requests: string[] = [];
+  page.on("request", req => {
+    if (req.url().includes("/tool-assets/ocr/")) requests.push(req.url());
+  });
+  await page.goto("/pt-BR/pdf-to-text");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "fatura.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()),
+  });
+  await page.getByLabel("Páginas a processar").fill("2,1");
+  const createFile = page.getByRole("button", { name: "Criar arquivo", exact: true });
+  await createFile.click();
+  const extracted = page.getByRole("textbox", { name: "Texto extraído" });
+  await expect(extracted).toHaveValue("Café digital 924\n");
+  await expect(page.getByText("Páginas sem texto · 1")).toBeVisible();
+  expect(requests).toEqual([]);
+
+  await page.getByLabel("Incluir os números das páginas originais no texto").check();
+  await page.getByLabel("Usar OCR nas páginas sem texto selecionável").check();
+  await expect(extracted).toHaveCount(0);
+  await expect(page.getByLabel("Idioma do documento")).toHaveValue("pt-BR");
+  await createFile.click();
+  await expect(extracted).toHaveValue(/^\[Página 2\]\nCafé digital 924\n\n\[Página 1\]\n[\s\S]*104/, { timeout: 45_000 });
+  await expect(page.getByText("OCR · Páginas 1", { exact: true })).toBeVisible();
+  const exported = (await download(page, "Baixar arquivo")).toString("utf8");
+  expect(exported).toBe(await extracted.inputValue());
+  expect(exported).not.toContain("Omitir");
+  expect(requests.some(url => url.includes("/por.traineddata.gz"))).toBe(true);
+  expect(requests.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("optional OCR does not start a worker when every selected page has digital text", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", req => {
+    if (req.url().includes("/tool-assets/ocr/")) requests.push(req.url());
+  });
+  await upload(page, "/pdf-to-text", await createDigitalPdf(3));
+  await page.getByLabel("Use OCR on pages without selectable text").check();
+  await create(page);
+  await expect(page.getByRole("textbox", {name: "Extracted text"})).toHaveValue(/invoice page 3/);
+  expect(requests).toEqual([]);
+  await upload(page, "/pdf-to-text", await createDigitalPdf(21));
+  await expect(page.getByLabel("Use OCR on pages without selectable text")).toHaveCount(0);
+  await page.getByRole("button", {name: "For OCR, extract up to 20 pages first."}).click();
+  await expect(page).toHaveURL(/\/extract-pdf-pages$/);
+  await expect(page.getByText("sample.pdf", {exact: true})).toBeVisible();
+});
+
+for (const [locale, code, headline, expected] of [
+  ["id", "ind", "DOKUMEN PEMBAYARAN", "PEMBAYARAN"],
+  ["tr", "tur", "ÖDEME BELGESİ", "ÖDEME"],
+  ["pl", "pol", "NUMER PŁATNOŚCI", "PŁATNOŚCI"],
+  ["hi", "eng+hin", "भुगतान विवरण", "भुगतान विवरण"],
+] as const) {
+  test(`OCR reads a scan in ${locale} using only the expected local models`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const t = translators[locale];
+    const packs: string[] = [];
+    page.on("request", r => {
+      if (r.url().endsWith(".traineddata.gz")) packs.push(r.url());
+    });
+    // Tiny, fixed, image-only samples keep the same glyphs on CI and development machines.
+    const pdf = await PDFDocument.create();
+    const image = await pdf.embedPng(await readFile(`tests/e2e/scans/${locale}.png`));
+    pdf.addPage([495, 150]).drawImage(image, { x: 0, y: 0, width: 495, height: 150 });
+    const input = Buffer.from(await pdf.save());
+    expect(textOf(input).trim()).toBe("");
+    await page.goto(`/${locale}/scanned-pdf-to-text`);
+    await page.locator("input[type=file]").setInputFiles({
+      name: "test.pdf", mimeType: "application/pdf", buffer: input,
+    });
+    await expect(page.getByLabel(t("Document language"))).toHaveValue(locale);
+    expect(packs).toEqual([]);
+    await page.getByRole("button", { name: t("Create file"), exact: true }).click();
+    await expect(page.getByRole("heading", { name: t("Ready to download"), exact: true })).toBeVisible({ timeout: 55_000 });
+    const output = (await download(page, t("Download file"))).toString("utf8");
+    expect(output.normalize("NFC"), headline).toContain(expected);
+    expect(output).toContain("123456");
+    const expectedPacks = code.split("+").map(lang =>
+      new URL(`/tool-assets/ocr/${lang}.traineddata.gz`, page.url()).href);
+    expect(packs.sort()).toEqual(expectedPacks.sort());
+    await expect(page.getByText(t("OCR can misread letters and digits. Compare names and numbers with your scan before using the text."), { exact: true })).toBeVisible();
+  });
+}

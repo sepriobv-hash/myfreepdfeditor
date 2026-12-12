@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { publicRoutes, supportedLocales } from '../../src/lib/routeRegistry';
 import { getAbsoluteLocalizedUrl, getLanguageAlternates } from '../../src/lib/i18n';
+import { clientMessages } from '../../src/lib/translations/clientMessages';
 import { dictionaries } from '../../src/lib/translations';
 import { informationPages } from '../../src/lib/informationContent';
 import { toolEducation } from '../../src/lib/toolEducation';
@@ -10,16 +11,30 @@ import ts from 'typescript';
 
 test('visible translation keys exist in every completed catalog', () => {
  const keys = new Set<string>();
+ const clientKeys = new Set<string>();
  function scan(dir: string) { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
   const file = path.join(dir, entry.name);
   if (entry.isDirectory()) scan(file);
   else if (/\.tsx?$/.test(file)) {
    const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
-   function visit(node: ts.Node) { if (ts.isCallExpression(node) && node.expression.getText(source) === 't' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) keys.add(node.arguments[0].text); ts.forEachChild(node, visit); }
+   const client = source.text.includes('"use client"') || source.text.includes("'use client'")
+     || file.includes(path.join('lib', 'pdf', 'toolkit'));
+   function visit(node: ts.Node) {
+    if (client && ts.isStringLiteral(node) && node.text in dictionaries.nl) clientKeys.add(node.text);
+    if (ts.isCallExpression(node) && node.expression.getText(source) === 't'
+        && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) keys.add(node.arguments[0].text);
+    ts.forEachChild(node, visit);
+   }
    visit(source);
   }
  }}
  scan('src');
+ for (const locale of Object.keys(dictionaries) as (keyof typeof dictionaries)[]) {
+  const messages = clientMessages(locale);
+  expect([...clientKeys].filter(key => !messages[key]), locale).toEqual([]);
+  const untranslated = [...clientKeys].filter(key => key.split(" ").length >= 4 && messages[key] === key);
+  expect(untranslated, locale).toEqual([]);
+ }
  for (const page of Object.values(informationPages)) { keys.add(page.title); keys.add(page.intro); for (const section of page.sections) section.forEach(s => keys.add(s)); }
  for (const row of Object.values(toolEducation)) Object.values(row).forEach(s => keys.add(s));
  for (const [locale, dictionary] of Object.entries(dictionaries)) expect([...keys].filter(key => !dictionary[key]), locale).toEqual([]);

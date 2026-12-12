@@ -1,3 +1,4 @@
+import { entryOutcomes } from "./outcomes";
 import type { UsageEvent, UsageSummary } from "@/types/usage";
 
 const MAX_EVENTS = 2000;
@@ -74,9 +75,10 @@ function summarizeUsageEvents(events: UsageEvent[], storage: UsageSummary["stora
 
   return {
     totalEvents: events.length,
-    uniqueSessions: new Set(events.map((event) => event.sessionId)).size,
+    uniqueSessions: new Set(events.map((event) => event.sessionId).filter(id => id && id !== "unknown")).size,
     lastEventAt: events[0]?.timestamp ?? null,
     countsByEvent,
+    entryOutcomes: entryOutcomes(events),
     recentEvents: events.slice(0, 200),
     storage,
   };

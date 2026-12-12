@@ -115,7 +115,7 @@ export const activePdfTools: PdfTool[] = [
       "Upload your document, click where text should appear, style it, and export the final PDF.",
     category: "Edit",
     priority: "0.9",
-    related: ["edit-pdf", "edit-pdf-text", "sign-pdf", "fill-pdf"],
+    related: ["edit-pdf", "edit-pdf-text", "sign-pdf", "fill-pdf", "add-image-to-pdf"],
     steps: [
       "Upload the PDF you want to add text to.",
       "Choose the text tool and click on the page.",
@@ -293,7 +293,7 @@ export const activePdfTools: PdfTool[] = [
       "Open your PDF in the editor and add review comments, highlights, shapes, and drawings.",
     category: "Annotate",
     priority: "0.9",
-    related: ["highlight-pdf", "draw-on-pdf", "edit-pdf", "add-text-to-pdf"],
+    related: ["highlight-pdf", "draw-on-pdf", "add-shapes-to-pdf", "add-text-to-pdf", "add-image-to-pdf"],
     steps: [
       "Upload the PDF you want to review.",
       "Add notes, highlights, shapes, lines, or drawings.",
@@ -369,7 +369,7 @@ export const activePdfTools: PdfTool[] = [
       "Upload your PDF, draw or mark up the page, and export the edited document.",
     category: "Annotate",
     priority: "0.85",
-    related: ["annotate-pdf", "highlight-pdf", "sign-pdf", "edit-pdf"],
+    related: ["annotate-pdf", "highlight-pdf", "sign-pdf", "add-shapes-to-pdf"],
     steps: [
       "Upload your PDF.",
       "Use drawing tools to mark up the page.",
@@ -445,7 +445,7 @@ export const activePdfTools: PdfTool[] = [
       "Upload your PDF, use page thumbnails to organize pages, and download the updated file.",
     category: "Organize",
     priority: "0.82",
-    related: ["delete-pdf-pages", "rotate-pdf", "extract-pdf-pages", "split-pdf"],
+    related: ["delete-pdf-pages", "rotate-pdf", "extract-pdf-pages", "split-pdf", "duplicate-pdf-pages"],
     steps: [
       "Upload your PDF.",
       "Use the page sidebar to move pages into the right order.",
@@ -483,7 +483,7 @@ export const activePdfTools: PdfTool[] = [
       "Upload your PDF, select unwanted pages, delete them, and export the cleaned document.",
     category: "Organize",
     priority: "0.82",
-    related: ["reorder-pdf-pages", "edit-pdf", "annotate-pdf", "highlight-pdf"],
+    related: ["reorder-pdf-pages", "extract-pdf-pages", "duplicate-pdf-pages", "split-pdf"],
     steps: [
       "Upload your PDF.",
       "Select unwanted pages from the page thumbnails.",

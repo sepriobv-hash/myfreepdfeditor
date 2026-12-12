@@ -12,6 +12,7 @@ import {
   type Job,
   type Output,
 } from "./core";
+import { defaultSplit, planSplit, type SplitOptions } from "./selection";
 
 export async function pageOperation(
   bytes: ArrayBuffer,
@@ -21,32 +22,38 @@ export async function pageOperation(
   angle: number,
   rect: Rect | undefined,
   job: Job,
+  split: SplitOptions = defaultSplit,
 ): Promise<Output> {
   const { PDFDocument, degrees } = await import("pdf-lib");
   const source = await PDFDocument.load(bytes.slice(0));
   if (source.getPageCount() > 100) throw new Error("LIMIT");
-  const pages = parsePages(selection, source.getPageCount());
+  const count = source.getPageCount();
   checkCancelled(job.signal);
   if (mode === "extract" || mode === "split") {
-    const groups = mode === "extract" ? [pages] : pages.map((page) => [page]);
+    const groups = mode === "extract" ? [parsePages(selection, count)] : planSplit(selection, count, split);
+    const base = fileBase(name);
     const results: Output[] = [];
     for (let i = 0; i < groups.length; i++) {
       checkCancelled(job.signal);
       const out = await PDFDocument.create();
       for (const page of await out.copyPages(source, groups[i]))
         out.addPage(page);
-      results.push(
-        pdfOutput(
-          await out.save(),
-          `${fileBase(name)}-${mode === "extract" ? "extracted" : `page-${groups[i][0] + 1}`}.pdf`,
-        ),
-      );
-      job.progress(((i + 1) / groups.length) * 100);
+      const suffix = mode === "extract"
+        ? "extracted"
+        : split.mode === "pages"
+          ? `page-${groups[i][0] + 1}`
+          : `part-${String(i + 1).padStart(String(groups.length).length, "0")}`;
+      results.push(pdfOutput(await out.save(), `${base}-${suffix}.pdf`));
+      checkCancelled(job.signal);
+      job.progress(((i + 1) / groups.length) * (groups.length > 1 ? 90 : 100));
     }
-    return results.length === 1
-      ? results[0]
-      : zipOutputs(results, `${fileBase(name)}-pages.zip`);
+    if (results.length === 1) return results[0];
+    const zip = await zipOutputs(results, `${base}-pages.zip`);
+    checkCancelled(job.signal);
+    job.progress(100);
+    return zip;
   }
+  const pages = parsePages(selection, count);
   if (mode === "rotate")
     for (const index of pages) {
       const p = source.getPage(index);

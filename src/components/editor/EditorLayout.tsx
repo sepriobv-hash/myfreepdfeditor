@@ -37,6 +37,7 @@ const landingTools: Partial<Record<string, EditorTool>> = {
   "draw-on-pdf": "draw",
   "add-shapes-to-pdf": "rectangle",
 };
+const pageTools = new Set(["duplicate-pdf-pages", "reorder-pdf-pages", "delete-pdf-pages"]);
 
 export function EditorLayout() {
   const t = useTranslation();
@@ -83,6 +84,7 @@ export function EditorLayout() {
           return;
         }
         if (!(await loadPdf(file)) || !active) return;
+        setPagesOpen(pageTools.has(requestedToolSlug));
         const requestedTool = landingTools[requestedToolSlug];
         if (requestedTool) useEditorStore.getState().setTool(requestedTool);
         trackUsageEvent("upload_success", {
@@ -201,15 +203,15 @@ export function EditorLayout() {
 
   useKeyboardShortcuts(handleExport);
 
-  async function handleUpload(file: File) {
+  async function handleUpload(file: File, source: "sample" | "editor" = "editor") {
     try {
       trackUsageEvent("upload_started", {
-        source: "editor",
+        source,
         fileSizeBucket: fileSizeBucket(file.size),
       });
       if (!(await loadPdf(file))) return;
       trackUsageEvent("upload_success", {
-        source: "editor",
+        source,
         fileSizeBucket: fileSizeBucket(file.size),
       });
     } catch {
@@ -221,7 +223,7 @@ export function EditorLayout() {
     if (isSampleLoading || isLoading || uploadId) return;
     setIsSampleLoading(true);
     try {
-      await handleUpload(await fetchSamplePdf());
+      await handleUpload(await fetchSamplePdf(), "sample");
     } catch {
       notify(sampleError, "error");
     } finally {

@@ -6,7 +6,7 @@ import { useTranslation } from "@/components/i18n/LocaleProvider";
 import { UploadDropzone } from "@/components/editor/UploadDropzone";
 import { useToast } from "@/components/ui/Toaster";
 import { storePendingUpload } from "@/lib/editor/uploadHandoff";
-import { getLocalizedPath, type SupportedLocale } from "@/lib/i18n";
+import { getLocalizedPath, type SupportedLocale } from "@/lib/localePaths";
 import { fetchSamplePdf, getSampleLabels } from "@/lib/samplePdf";
 import { fileSizeBucket, trackUsageEvent } from "@/lib/usage/client";
 

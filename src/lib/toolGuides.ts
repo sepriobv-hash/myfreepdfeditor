@@ -17,11 +17,123 @@ export type ToolGuide = {
 };
 
 const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
+  "en": {
+    "split-pdf": {
+      heading: "How to split a PDF into multiple files",
+      paragraphs: [
+        "For one receipt per page, leave the selection empty and choose One PDF per page. For two-page invoices, choose Fixed number of pages and enter 2. If the documents have different lengths, choose Custom ranges.",
+        "With custom ranges, each comma starts another file. If you need pages from different parts of a document together in a single PDF, use Extract PDF Pages instead."
+      ],
+      exampleHeading: "Separate a cover sheet and two reports",
+      example: "On the five-page sample, enter 1,2-3,4-5 in Custom ranges. The ZIP contains the cover sheet, a two-page report and a second two-page report. Enter just 2-3 to download that report directly as one PDF.",
+      tipsHeading: "Check the page boundaries",
+      tips: [
+        "Use the page position in the file. A printed page number may skip the cover.",
+        "Each page can appear once. Change 1-3,3-5 to 1-3,4-5 to avoid repeating page 3.",
+        "For every other page, choose Odd pages or Even pages in the one-page mode."
+      ],
+      relatedHeading: "Other ways to organize pages",
+      links: [
+        { slug: "extract-pdf-pages", label: "Extract PDF pages", description: "Save selected pages together as one PDF." },
+        { slug: "merge-pdf", label: "Merge PDF files", description: "Combine parts from different PDFs." },
+        { slug: "reorder-pdf-pages", label: "Reorder PDF pages", description: "Move individual pages and keep a single document." }
+      ]
+    },
+    "merge-pdf": {
+      heading: "How to combine parts of several PDFs",
+      paragraphs: [
+        "Each file has its own page selection. Page numbering starts at 1 for each file. A blank selection includes that entire document.",
+        "Drag a file or move it with the arrows. Sorting by file name puts chapter 2 before chapter 10. Check the sequence and the total page count before merging."
+      ],
+      exampleHeading: "Combine a cover and an appendix",
+      example: "Try the two sample PDFs. Keep only page 1 of the two-page checklist and enter 2-4 for the five-page file. The result is a four-page PDF. Clear both fields to include all seven pages.",
+      tipsHeading: "Before sharing",
+      tips: [
+        "Unlock password-protected inputs in a trusted PDF reader before selecting them.",
+        "For completed forms, consider flattening a copy first and check the values after merging.",
+        "If you need to alternate pages from different files, reorder the combined document after merging."
+      ],
+      relatedHeading: "Prepare or finish the document",
+      links: [
+        { slug: "flatten-pdf-form", label: "Flatten form fields", description: "Fix completed fields onto the page before combining copies." },
+        { slug: "reorder-pdf-pages", label: "Reorder pages", description: "Move individual pages in the combined file." },
+        { slug: "compress-pdf", label: "Compress the merged PDF", description: "Try a smaller file for email or an upload limit." },
+        { slug: "split-pdf", label: "Split a PDF", description: "Save separate reports from the combined file." }
+      ]
+    },
+    "extract-pdf-pages": {
+      heading: "Save selected pages together in one PDF",
+      paragraphs: [
+        "Use the thumbnail picker to identify pages by their contents. The number under each thumbnail is its position in the file. A cover or introduction can make the printed numbers different.",
+        "Enter the order you want in the finished document. Consecutive pages can be written as a range. You can combine a range with a single page."
+      ],
+      exampleHeading: "Put a summary before its source pages",
+      example: "On the five-page sample, enter 5,1-2. The exported PDF starts with page 5 and continues with pages 1 and 2. Check the three pages in the downloaded file before sharing.",
+      tipsHeading: "Choose the right output",
+      tips: [
+        "Odd pages keeps 1, 3 and 5 together in the sample.",
+        "To create a separate PDF for each page, use Split PDF.",
+        "To include a page twice, duplicate it in the editor after extraction."
+      ],
+      relatedHeading: "More page tools",
+      links: [
+        { slug: "split-pdf", label: "Split PDF", description: "Create separate PDFs from one document." },
+        { slug: "duplicate-pdf-pages", label: "Duplicate PDF pages", description: "Repeat a page in the same file." },
+        { slug: "merge-pdf", label: "Merge PDF", description: "Add a selection from another document." },
+        { slug: "reorder-pdf-pages", label: "Reorder PDF pages", description: "Move individual pages into place." },
+        { slug: "compress-pdf", label: "Compress PDF", description: "Reduce the size of the selected pages." }
+      ]
+    },
+    "pdf-to-text": {
+      heading: "Select text or recognize a scan?",
+      paragraphs: [
+        "Try selecting a word in your PDF reader. If you can select the words you need, extract the text directly. If a whole page behaves like a single picture, enable OCR and choose the language printed on the page.",
+        "A digital page number or header can make a scanned page count as selectable. Use the dedicated scanned PDF tool when the same page contains both a text layer and an image of the words you need."
+      ],
+      exampleHeading: "Keep page references for a quotation",
+      example: "Use the five-page sample and enter 5,1-2. Include original page numbers and create the file. The first label is page 5, followed by pages 1 and 2. These are positions in the PDF, independent of printed page numbers.",
+      tipsHeading: "Check the text before reusing it",
+      tips: [
+        "A TXT file contains plain text. Formatting and columns can change reading order.",
+        "For OCR on a larger document, extract up to 20 pages into a smaller PDF first.",
+        "Compare names, dates and amounts with the page image, especially in faint scans."
+      ],
+      relatedHeading: "Choose a different output",
+      links: [
+        { slug: "scanned-pdf-to-text", label: "Read a scanned PDF", description: "Run recognition on entire page images." },
+        { slug: "ocr-pdf", label: "Make a PDF searchable", description: "Keep the page images with a searchable layer." },
+        { slug: "pdf-to-word", label: "Convert PDF to Word", description: "Save text in a DOCX file for editing." },
+        { slug: "extract-pdf-pages", label: "Extract PDF pages", description: "Prepare a smaller selection for OCR." }
+      ]
+    },
+  },
   "pt-BR": {
+    "pdf-to-text": {
+      heading: "Como extrair texto de um PDF com páginas digitalizadas",
+      paragraphs: [
+        "Faça um teste na página que deseja copiar. Se conseguir selecionar uma palavra no leitor de PDF, comece com a extração normal. Para páginas que são imagens, ative o OCR e escolha Português, mesmo que a interface esteja em outro idioma.",
+        "O reconhecimento automático desta ferramenta só lê páginas inteiras sem texto selecionável. Uma página com um número de rodapé digital e uma foto de um recibo pode parecer preenchida. Nesse caso, abra Extrair texto de PDF digitalizado e selecione a página do recibo."
+      ],
+      exampleHeading: "Um contrato e um recibo no mesmo PDF",
+      example: "Em um contrato de quatro páginas, as três primeiras têm texto selecionável e a última é uma foto. Com o OCR ativado, as três primeiras mantêm o texto original. Apenas a quarta passa pelo reconhecimento. Confira valores e datas na foto antes de usar a transcrição.",
+      tipsHeading: "Quando escolher TXT, DOCX ou PDF",
+      tips: [
+        "TXT serve para copiar o conteúdo sem a diagramação. Revise a ordem das colunas em tabelas.",
+        "Para editar parágrafos no Word, converta para DOCX. Para manter a aparência das páginas e pesquisar palavras, crie um PDF com OCR.",
+        "Se o arquivo tiver mais de 20 páginas, extraia primeiro um grupo de até 20 para usar o OCR."
+      ],
+      relatedHeading: "Escolha o formato de que precisa",
+      links: [
+        { slug: "scanned-pdf-to-text", label: "Extrair texto de PDF digitalizado", description: "Reconhecer a imagem inteira mesmo se a página já tiver um rodapé digital." },
+        { slug: "ocr-pdf", label: "Criar um PDF pesquisável", description: "Manter as imagens das páginas e pesquisar palavras." },
+        { slug: "pdf-to-word", label: "Converter PDF em Word", description: "Reaproveitar parágrafos em um documento DOCX editável." },
+        { slug: "extract-pdf-pages", label: "Extrair páginas de PDF", description: "Preparar um arquivo menor para usar o OCR." }
+      ]
+    },
     "split-pdf": {
       heading: "Como dividir um PDF em arquivos de uma página",
       paragraphs: [
-        "Abra o PDF no navegador. Em Páginas a processar, digite os números das páginas que você quer separar. Use vírgulas para páginas avulsas e hífen para um intervalo. Deixe o campo em branco para dividir o documento inteiro.",
+        "Abra o PDF no navegador. Escolha Um PDF por página e, em Páginas a processar, digite os números das páginas que você quer separar. Use vírgulas para páginas avulsas e hífen para um intervalo. Deixe o campo em branco para dividir o documento inteiro.",
         "Clique em Criar arquivo e depois em Baixar arquivo. Se você selecionar várias páginas, extraia o ZIP para abrir os PDFs individuais. Para reunir páginas selecionadas em um único PDF, use a ferramenta de extração."
       ],
       exampleHeading: "Exemplo prático com recibos digitalizados",
@@ -29,7 +141,7 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
       tipsHeading: "Limites e seleção de páginas",
       tips: [
         "O arquivo de origem pode ter até 100 páginas e 100 MB.",
-        "Para baixar somente a página 5 como PDF, digite 5 no campo de seleção."
+        "Para separar o documento a cada duas páginas, use Número fixo de páginas e digite 2. Para criar dois arquivos com tamanhos diferentes, use Intervalos personalizados e digite 1-2,3-5."
       ],
       relatedHeading: "Outras formas de trabalhar com as páginas",
       links: [
@@ -104,6 +216,26 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
     }
   },
   "nl": {
+    "split-pdf": {
+      heading: "Eén PDF opsplitsen in losse documenten",
+      paragraphs: [
+        "Kies één PDF per pagina voor losse bonnetjes. Kies een vast aantal pagina’s voor formulieren die steeds uit twee bladen bestaan. Met eigen bereiken bepaal je zelf waar elk nieuw bestand begint."
+      ],
+      exampleHeading: "Voorblad en twee bijlagen",
+      example: "Open de voorbeeld-PDF van vijf pagina’s. Kies eigen bereiken en vul 1,2-3,4-5 in. Je krijgt een ZIP met het voorblad en twee PDF’s van elk twee pagina’s. Vul alleen 2-3 in om de eerste bijlage als één PDF te downloaden.",
+      tipsHeading: "Controleer de paginanummers",
+      tips: [
+        "Tel het voorblad als pagina 1, ook als daar geen nummer op staat.",
+        "Gebruik elke pagina één keer. Bij 1-3,3-5 staat pagina 3 er dubbel in.",
+        "Wil je pagina 5 vóór pagina 1 en 2 in één bestand bewaren? Kies dan pagina’s extraheren en vul 5,1-2 in."
+      ],
+      relatedHeading: "Verder met je PDF",
+      links: [
+        { slug: "extract-pdf-pages", label: "Pagina’s uit een PDF halen", description: "Bewaar je selectie samen in één bestand." },
+        { slug: "merge-pdf", label: "PDF’s samenvoegen", description: "Combineer delen uit verschillende bestanden." },
+        { slug: "reorder-pdf-pages", label: "Paginavolgorde wijzigen", description: "Verplaats de bijlagen in je document." }
+      ]
+    },
     "ocr-pdf": {
       heading: "Een gescande PDF doorzoekbaar maken met OCR",
       paragraphs: [

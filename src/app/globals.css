@@ -55,6 +55,8 @@ button {
   line-height: 1.05;
   letter-spacing: -0.035em;
   text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 :lang(hi) .site-title {

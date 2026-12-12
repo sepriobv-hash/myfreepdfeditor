@@ -1,3 +1,4 @@
+import { siteName } from "@/lib/site";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { LanguageSelector } from "@/components/landing/LanguageSelector";
 import { getLocalizedPath, type SupportedLocale } from "@/lib/i18n";
@@ -19,7 +20,7 @@ export function SiteFooter({ locale, t }: { locale: SupportedLocale; t: (text: s
           <a href={getLocalizedPath(locale)} className="inline-flex min-h-11 w-fit items-center rounded-sm">
             <BrandLogo />
           </a>
-          <nav className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+          <nav aria-label={siteName} className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
             {links.map(link => (
               <a
                 key={link.path}

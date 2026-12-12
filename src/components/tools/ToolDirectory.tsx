@@ -7,7 +7,7 @@ import type { ToolCategory } from "@/lib/pdfTools";
 type DirectoryGroup = {
   category: ToolCategory;
   label: string;
-  tools: { slug: string; href: string; name: string; description: string }[];
+  tools: { slug: string; href: string; name: string; description: string; terms: string }[];
 };
 
 const icons = {
@@ -68,7 +68,7 @@ export function ToolDirectory({ groups, heading, searchLabel, categoryLabel, all
     .map(group => ({
       ...group,
       tools: group.tools.filter(tool => {
-        const text = normalize([tool.name, tool.description, group.label, tool.slug].join(" "));
+        const text = normalize([tool.name, tool.description, group.label, tool.slug, tool.terms].join(" "));
         return terms.every(term => text.includes(term));
       }),
     }))

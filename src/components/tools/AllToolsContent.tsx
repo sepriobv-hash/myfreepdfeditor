@@ -1,9 +1,11 @@
+import { StructuredData } from "@/components/brand/StructuredData";
+import { directoryTerms } from "@/lib/directoryTerms";
 import { activePdfTools } from "@/lib/pdfTools";
 import { extraToolCopy } from "@/lib/extraToolCopy";
 import type { AddedLocale } from "@/lib/extraLocalePacks";
 import { localizeTool } from "@/lib/localizedTools";
 import { translators } from "@/lib/translations";
-import { getLocalizedPath, type SupportedLocale } from "@/lib/i18n";
+import { getAbsoluteLocalizedUrl, getLocalizedPath, type SupportedLocale } from "@/lib/i18n";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
 import { ToolDirectory } from "./ToolDirectory";
@@ -21,7 +23,7 @@ const directoryDescriptions: Record<string, string> = {
   "merge-pdf": "Combine several PDFs into one file.",
   "reorder-pdf-pages": "Change the order of pages in a document.",
   "delete-pdf-pages": "Remove unwanted pages from a PDF.",
-  "split-pdf": "Save each selected page as its own PDF.",
+  "split-pdf": "Split by page, group size or range.",
   "extract-pdf-pages": "Save a selection of pages together in one PDF.",
   "rotate-pdf": "Turn sideways or upside-down pages upright.",
   "crop-pdf": "Trim the visible edges of a page.",
@@ -52,12 +54,29 @@ export default function AllToolsContent({ locale = "en" }: { locale?: SupportedL
     tools: activePdfTools.filter(tool => tool.category === category)
       .sort((a, b) => Number(b.priority) - Number(a.priority))
       .map(tool => localizeTool(tool, locale))
-      .map(tool => ({ slug: tool.slug, href: getLocalizedPath(locale, `/${tool.slug}`), name: tool.shortTitle, description: locale in extraToolCopy
-        ? extraToolCopy[locale as AddedLocale][tool.slug].description
-        : directoryDescriptions[tool.slug] ? t(directoryDescriptions[tool.slug]) : tool.intro })),
+      .map(tool => ({
+        slug: tool.slug,
+        href: getLocalizedPath(locale, `/${tool.slug}`),
+        name: tool.shortTitle,
+        terms: directoryTerms(tool.slug, locale),
+        description: tool.workflow === "split" ? t(directoryDescriptions[tool.slug])
+          : extraToolCopy[locale as AddedLocale]?.[tool.slug]?.description
+            ?? (directoryDescriptions[tool.slug] ? t(directoryDescriptions[tool.slug]) : tool.intro),
+      })),
   }));
+  const items = groups.flatMap(group => group.tools);
   return (
     <main className="min-h-screen bg-paper text-ink">
+      <StructuredData data={{
+        "@type": "ItemList",
+        "@id": getAbsoluteLocalizedUrl(locale, "/all-tools") + "#tools",
+        name: t("All PDF tools"),
+        numberOfItems: items.length,
+        itemListElement: items.map((item, index) => ({
+          "@type": "ListItem", position: index + 1, name: item.name,
+          url: getAbsoluteLocalizedUrl(locale, `/${item.slug}`),
+        })),
+      }} />
       <SiteHeader locale={locale} path="/all-tools" t={t} />
       <ToolDirectory groups={groups} heading={t("All PDF tools")} searchLabel={t("Search tools")} categoryLabel={t("Category")}
         allLabel={t("All tools")} emptyLabel={t("No matching tools")} clearLabel={t("Clear filters")} />

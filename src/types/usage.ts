@@ -29,6 +29,7 @@ export type UsageSummary = {
   uniqueSessions: number;
   lastEventAt: string | null;
   countsByEvent: Record<string, number>;
+  entryOutcomes: EntryOutcome[];
   recentEvents: UsageEvent[];
   storage: "memory" | "supabase";
   storageNotice?: string;
@@ -41,3 +42,12 @@ export type ExportErrorCode =
   | "resource_limit"
   | "download_failed"
   | "unexpected";
+
+export type EntryOutcome = {
+  path: string;
+  sessions: number;
+  samples: number;
+  opened: number;
+  exported: number;
+  failed: number;
+};

@@ -7,6 +7,12 @@ import { localizeTool } from "./localizedTools";
 import { informationPages } from "./informationContent";
 import { translators } from "./translations";
 import { siteName } from "./site";
+import { rootMetadata } from "./rootMetadata";
+
+const socialLocales: Record<SupportedLocale, string> = {
+ en: "en_US", nl: "nl_NL", de: "de_DE", fr: "fr_FR", es: "es_ES", it: "it_IT",
+ "pt-BR": "pt_BR", id: "id_ID", tr: "tr_TR", pl: "pl_PL", hi: "hi_IN",
+};
 
 export function pageMetadata(path: string, locale: SupportedLocale = "en"): Metadata {
  const route = getPublicRoute(path);
@@ -22,7 +28,7 @@ export function pageMetadata(path: string, locale: SupportedLocale = "en"): Meta
   title, description,
   alternates: { canonical: url, ...(route.indexable ? { languages: getLanguageAlternates(route.path) } : {}) },
   robots: { index: route.indexable, follow: route.kind !== "editor" },
-  openGraph: { title: `${title} - ${siteName}`, description, url, siteName, locale, type: "website" },
-  twitter: { card: "summary_large_image", title: `${title} - ${siteName}`, description },
+  openGraph: { ...rootMetadata.openGraph, title: `${title} - ${siteName}`, description, url, siteName, locale: socialLocales[locale], type: "website" },
+  twitter: { ...rootMetadata.twitter, card: "summary_large_image", title: `${title} - ${siteName}`, description },
  };
 }

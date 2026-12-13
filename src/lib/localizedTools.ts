@@ -1,3 +1,4 @@
+import { reviewCopy } from "./textReviewCopy";
 import { applySearchCopy } from "./toolSearchCopy";
 import { additionalToolContent } from "./additionalPdfTools";
 import { extraToolCopy } from "./extraToolCopy";
@@ -53,13 +54,17 @@ export function localizeTool(tool: PdfTool, locale: SupportedLocale): PdfTool {
     : entry?.description ?? (added ? t(added.intro) : locale === "en" ? tool.intro : action);
   const limitation = entry?.limitation ?? t(added ? added.limit : toolLimit(tool));
   const education = toolEducation[tool.slug];
-  const steps = entry?.steps ?? (added
+  let steps = entry?.steps ?? (added
     ? [t("Choose files"), action, t("Review the result and download your file.")]
     : tool.workflow === "merge"
       ? [t("Choose two or more PDFs."), t(education.answer), t("Check the result and download your PDF.")]
       : tool.workflow === "compress"
         ? [t("Choose a PDF to compress"), t("Choose Strong, Balanced or High quality, then start compression."), t("Check the result and download your PDF.")]
         : [t("Open your PDF on this device."), action, t("Check the result and download your PDF.")]);
+
+  if (tool.slug === "pdf-to-text" || tool.slug === "scanned-pdf-to-text") {
+    steps = [...steps.slice(0, 2), reviewCopy[locale].hint];
+  }
 
   const faqs: PdfTool["faqs"] = [];
   if (added && "faq" in added) faqs.push({ question: t(added.faq.question), answer: t(added.faq.answer) });

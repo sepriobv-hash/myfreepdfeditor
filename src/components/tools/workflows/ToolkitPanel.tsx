@@ -35,9 +35,13 @@ import {
 import type { FormField } from "@/lib/pdf/toolkit/forms";
 import type { OcrLanguage } from "@/lib/pdf/toolkit/ocr";
 import { defaultSplit, type SplitOptions } from "@/lib/pdf/toolkit/selection";
+import { reviewCopy } from "@/lib/textReviewCopy";
+import dynamic from "next/dynamic";
 import { SampleFiles } from "../SampleFiles";
 import { PageSelection } from "./PageSelection";
 import { PdfPreview } from "./PdfPreview";
+
+const TextReview = dynamic(() => import("./TextReview").then(module => module.TextReview));
 
 type ToolkitWorkflow = Exclude<PdfTool["workflow"], "editor" | "merge" | "compress" | undefined>;
 const button =
@@ -133,13 +137,19 @@ export function ToolkitPanel({
     : wordInput
       ? ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       : "application/pdf,.pdf";
+  const [dirty, setDirty] = useState(false);
+  function canReplaceText() {
+    return !dirty || window.confirm(reviewCopy[locale].discard);
+  }
   function invalidate() {
+    setDirty(false);
     setResult(null);
     setPreviewResult(null);
     setError("");
     setOfferScan(false);
   }
   async function choose(incoming: File[], source = slug) {
+    if (!canReplaceText()) return;
     const id = ++generation.current;
     invalidate();
     setReading(true);
@@ -240,7 +250,7 @@ export function ToolkitPanel({
       }));
   }
   async function run() {
-    if (!files.length || abort.current) return;
+    if (!files.length || abort.current || !canReplaceText()) return;
     invalidate();
     setBusy(true);
     setProgress(0);
@@ -318,6 +328,7 @@ export function ToolkitPanel({
       }
       checkCancelled(controller.signal);
       if (!mounted.current) return;
+      if (textOutput && !output.text?.trim()) throw new Error("NO_OCR_TEXT");
       setResult(output);
       setProgress(100);
       trackUsageEvent("export_success", {
@@ -344,6 +355,7 @@ export function ToolkitPanel({
   }
 
   async function continueTo(path: string, file: File) {
+    if (!canReplaceText()) return;
     setContinuing(true);
     try {
       const id = await storePendingUpload(file);
@@ -447,6 +459,7 @@ export function ToolkitPanel({
               className={button}
               title={t("Choose another file")}
               onClick={() => {
+                if (!canReplaceText()) return;
                 generation.current++;
                 setFiles([]);
                 setBytes(null);
@@ -543,6 +556,7 @@ export function ToolkitPanel({
                   value={selection}
                   placeholder="1-3, 5"
                   onChange={(e) => {
+                    if (!canReplaceText()) return;
                     setSelection(e.target.value);
                     invalidate();
                   }}
@@ -610,13 +624,13 @@ export function ToolkitPanel({
             <div className="space-y-3 rounded-md bg-paper p-3 text-sm">
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="size-5 shrink-0" checked={labelPages}
-                  onChange={event => { setLabelPages(event.target.checked); invalidate(); }} />
+                  onChange={event => { if (!canReplaceText()) return; setLabelPages(event.target.checked); invalidate(); }} />
                 {t("Include original page numbers in the text")}
               </label>
               {count <= 20 ? (
                 <label className="flex items-start gap-2">
                   <input type="checkbox" className="size-5 shrink-0" checked={readScans}
-                    onChange={event => { setReadScans(event.target.checked); invalidate(); }} />
+                    onChange={event => { if (!canReplaceText()) return; setReadScans(event.target.checked); invalidate(); }} />
                   {t("Use OCR on pages without selectable text")}
                 </label>
               ) : (
@@ -635,6 +649,7 @@ export function ToolkitPanel({
                 ref={ocrSelect}
                 value={ocrLanguage}
                 onChange={(e) => {
+                  if (!canReplaceText()) return;
                   setOcrLanguage(e.target.value as OcrLanguage);
                   invalidate();
                 }}
@@ -976,14 +991,15 @@ export function ToolkitPanel({
             <CheckCircle2 className="h-5 w-5" />
             {t("Ready to download")}
           </h3>
-          <p className="break-all text-sm text-emerald-950">
+          {!textOutput && <p className="break-all text-sm text-emerald-950">
             {result.name} · {displayFileSize(result.blob.size, locale)}
-          </p>
+          </p>}
           {result.ocrPages && <p className="break-words text-sm">OCR · {t("Pages")} {result.ocrPages}</p>}
           {result.emptyPages && <p className="break-words text-sm">{t("Pages without text")} · {result.emptyPages}</p>}
           {plainText && result.emptyPages && !readScans && count <= 20 ? (
             <button type="button" className={`${button} w-full`}
               onClick={() => {
+                if (!canReplaceText()) return;
                 invalidate();
                 setReadScans(true);
                 setFocusOcr(true);
@@ -995,16 +1011,19 @@ export function ToolkitPanel({
               {t(result.message)}
             </p>
           )}
-          <button
+          {textOutput && bytes && result.text !== undefined ? (
+            <TextReview original={result.text} name={result.name} label={textLabel}
+              bytes={bytes} count={count} selection={selection} onDirty={setDirty} />
+          ) : <button
             className={`${button} w-full`}
             onClick={() => downloadBlob(result.blob, result.name)}
           >
             <Download className="h-4 w-4" />
             {t("Download file")}
-          </button>
-          {result.text !== undefined && (
+          </button>}
+          {!textOutput && result.text !== undefined && (
             <>
-              <details open={textOutput || undefined}>
+              <details>
                 <summary className="cursor-pointer text-sm font-semibold">{textLabel}</summary>
                 <textarea
                   ref={textPreview}
@@ -1019,7 +1038,7 @@ export function ToolkitPanel({
                   {t("Copy text")}
                 </button>
               </details>
-              {!textOutput && <button
+              <button
                 className={button}
                 onClick={() =>
                   downloadBlob(
@@ -1031,7 +1050,7 @@ export function ToolkitPanel({
                 }
               >
                 {t("Download text")}
-              </button>}
+              </button>
             </>
           )}
           {result.blob.type === "application/pdf" && (

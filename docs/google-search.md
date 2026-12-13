@@ -32,8 +32,8 @@ Search Console can omit individual queries. Row sums from a dimensioned view can
 | Produce separate documents | `/split-pdf` | Several outputs arrive in a ZIP. One range can produce one PDF |
 | Combine selected parts of different files | `/merge-pdf` | Selections belong to files, including after reordering |
 | Rearrange an existing PDF | `/reorder-pdf-pages` | Printed page labels can differ from thumbnail positions |
-| Copy selectable text and recover missing scans | `/pdf-to-text` | Optional OCR reads only pages without selectable text. Output is plain TXT |
-| Read an entire scan, including a page with a digital header | `/scanned-pdf-to-text` | Full-page recognition produces text. Verify names and numbers |
+| Copy selectable text and recover missing scans | `/pdf-to-text` | Optional OCR reads only pages without selectable text. Review selected pages and save the corrected text as TXT or DOCX |
+| Read an entire scan, including a page with a digital header | `/scanned-pdf-to-text` | Full-page recognition produces text. Compare names and numbers with the scan before exporting TXT or DOCX |
 | Keep images and make pages searchable | `/ocr-pdf` | A searchable text layer can contain recognition errors |
 | Convert to or from Word | `/pdf-to-word`, `/word-to-pdf` | Editable text and page images have different tradeoffs. Word input requires DOCX |
 | Reduce file size | `/compress-pdf` | A requested size may be unachievable. Check both file size and features retained |

@@ -24,9 +24,9 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ],
     "scanned-pdf-to-text": [
       "Convert Scanned PDF to Text Free",
-      "Extract text from a scanned PDF and download a TXT file. Recognize printed text locally, without an account or watermark.",
+      "Read a scanned PDF with OCR in your browser. Check the text against each page, fix mistakes and copy or download the result as TXT or Word.",
       "How do I copy text from a scanned PDF?",
-      "Choose your scan, select the document language and run recognition. Review the recognized text and download the TXT file. For a searchable PDF that keeps the page images, use OCR PDF."
+      "Choose your scan, select the document language and run recognition. Open Compare with PDF and correct the text. Copy it or save it as TXT or DOCX. Both files contain the words without the page images. For a searchable PDF that keeps the page images, use OCR PDF."
     ],
     "split-pdf": [
       "Split PDF Online by Page or Range",
@@ -41,10 +41,10 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Yes. Add both files and put the first one at the top. Enter 1,3 for the first file and 2-4 for the second. The merged PDF contains five pages in that order. Leave a field blank to include the whole file."
     ],
     "pdf-to-text": [
-      "PDF to Text Online – Copy or Download TXT",
-      "Extract text from a PDF and copy it or download a TXT file. Keep the original page numbers and use OCR for pages without selectable text.",
+      "PDF to Text Online – Edit, Copy or Download",
+      "Extract text from selected PDF pages. Correct it in your browser, copy it or save it as TXT or Word. Optional OCR reads pages without selectable text.",
       "How can I copy text from specific PDF pages?",
-      "Enter 5,1-2 to read page 5 first, then pages 1 and 2. Turn on original page numbers if you need to trace a quote back to the PDF. Create the file, check the text and copy it or download the TXT."
+      "Enter 5,1-2 to read page 5 first, then pages 1 and 2. Turn on original page numbers if you need to trace a quote back to the PDF. Create the file and use Compare with PDF to check the quote. Edit the text in the box, then copy it or save a TXT or Word file."
     ],
     "pdf-to-word": [
       "Convert PDF to Word Online for Free",
@@ -354,15 +354,15 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ],
     "scanned-pdf-to-text": [
       "Converter PDF digitalizado em texto grátis",
-      "Converta um PDF digitalizado em texto com OCR em português. Revise o resultado, copie o texto ou baixe um arquivo TXT direto do navegador.",
+      "Transcreva um PDF digitalizado com OCR em português. Compare o texto com a imagem, corrija erros e copie ou baixe o resultado em TXT ou Word.",
       "Como converter um PDF digitalizado em texto em português?",
-      "Abra o PDF e escolha Português como idioma do documento. Selecione as páginas, clique em Criar arquivo e revise o texto reconhecido. Você pode copiar o texto ou baixá-lo como TXT. Para pesquisar dentro do próprio PDF, use a ferramenta OCR PDF."
+      "Abra o PDF e escolha Português como idioma do documento. Selecione as páginas, clique em Criar arquivo e revise o texto reconhecido. Use Comparar com o PDF para conferir nomes e valores. Corrija o texto e copie ou baixe em TXT ou Word. Para pesquisar dentro do próprio PDF, use a ferramenta OCR PDF."
     ],
     "pdf-to-text": [
       "Converter PDF em texto editável grátis",
-      "Converta PDF em texto editável para copiar ou baixar em TXT. Use OCR para transcrever páginas digitalizadas e mantenha os números das páginas originais.",
+      "Extraia o texto de um PDF, edite no navegador e copie ou baixe em TXT ou Word. Mantenha os números das páginas e use OCR nas páginas sem texto selecionável.",
       "Como converter PDF em texto editável sem perder a referência da página?",
-      "Escolha o PDF e marque a opção para incluir os números das páginas originais. Digite 5,1-2 para extrair primeiro a página 5, depois a 1 e a 2. Crie o arquivo, confira o texto e copie ou baixe o TXT. Para editar no Word, escolha a conversão para DOCX."
+      "Escolha o PDF e marque a opção para incluir os números das páginas originais. Digite 5,1-2 para extrair primeiro a página 5, depois a 1 e a 2. Clique em Criar arquivo e depois em Comparar com o PDF. Confira as referências, corrija o texto e copie ou baixe o resultado em TXT ou Word."
     ],
     "merge-pdf": [
       "Juntar PDF online grátis",

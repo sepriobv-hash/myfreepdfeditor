@@ -66,3 +66,25 @@ export async function pdfToText(
         : undefined,
   };
 }
+
+// Export the reviewed text, including OCR corrections. Re-reading the source
+// PDF here would lose edits, page selection, labels and image-only content.
+export async function reviewedWord(text: string) {
+  // Bound the number of XML objects on memory-constrained devices. TXT and
+  // clipboard export stay available for larger documents.
+  if (text.length > 2_000_000 || /[\u0000-\u0008\u000b-\u001f\ufffe\uffff]/u.test(text)) {
+    throw new Error("INVALID_WORD_TEXT");
+  }
+  const lines = text.split("\n");
+  if (lines.length > 30_000 || (text.match(/\t/g)?.length ?? 0) > 50_000) {
+    throw new Error("LIMIT");
+  }
+  const { Document, Paragraph, TextRun, Tab, Packer } = await import("docx");
+  const children = lines.map(line => new Paragraph({
+    spacing: { after: 0 },
+    children: [new TextRun({
+      children: line.split("\t").flatMap((part, i) => i ? [new Tab(), part] : [part]),
+    })],
+  }));
+  return Packer.toBlob(new Document({ creator: "", title: "", sections: [{ children }] }));
+}

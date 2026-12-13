@@ -94,7 +94,7 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
       example: "Use the five-page sample and enter 5,1-2. Include original page numbers and create the file. The first label is page 5, followed by pages 1 and 2. These are positions in the PDF, independent of printed page numbers.",
       tipsHeading: "Check the text before reusing it",
       tips: [
-        "A TXT file contains plain text. Formatting and columns can change reading order.",
+        "Open Compare with PDF and pick a page. Correct the text in the box. Both TXT and Word use your corrections and line breaks. Neither recreates the page layout.",
         "For OCR on a larger document, extract up to 20 pages into a smaller PDF first.",
         "Compare names, dates and amounts with the page image, especially in faint scans."
       ],
@@ -102,7 +102,7 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
       links: [
         { slug: "scanned-pdf-to-text", label: "Read a scanned PDF", description: "Run recognition on entire page images." },
         { slug: "ocr-pdf", label: "Make a PDF searchable", description: "Keep the page images with a searchable layer." },
-        { slug: "pdf-to-word", label: "Convert PDF to Word", description: "Save text in a DOCX file for editing." },
+        { slug: "pdf-to-word", label: "Convert PDF to Word", description: "Rebuild digital text or keep page images in Word." },
         { slug: "extract-pdf-pages", label: "Extract PDF pages", description: "Prepare a smaller selection for OCR." }
       ]
     },
@@ -119,7 +119,7 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
       tipsHeading: "Quando escolher TXT, DOCX ou PDF",
       tips: [
         "TXT serve para copiar o conteúdo sem a diagramação. Revise a ordem das colunas em tabelas.",
-        "Para editar parágrafos no Word, converta para DOCX. Para manter a aparência das páginas e pesquisar palavras, crie um PDF com OCR.",
+        "Clique em Comparar com o PDF e escolha a página do recibo. Corrija o valor no campo de texto. O botão Word salva a transcrição corrigida em DOCX, sem a diagramação do recibo.",
         "Se o arquivo tiver mais de 20 páginas, extraia primeiro um grupo de até 20 para usar o OCR."
       ],
       relatedHeading: "Escolha o formato de que precisa",
@@ -200,7 +200,7 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
         "Para documentos em português, mantenha Português como idioma do documento. Você pode processar digitalizações de até 20 páginas e 100 MB."
       ],
       exampleHeading: "Exemplo prático: copiar texto de uma digitalização",
-      example: "Se você recebeu uma nota fiscal digitalizada em português, selecione a página com os itens, mantenha Português e clique em Criar arquivo. Compare os valores e a acentuação com a imagem antes de copiar o texto ou baixar o TXT.",
+      example: "Se você recebeu uma nota fiscal digitalizada em português, selecione a página com os itens, mantenha Português e clique em Criar arquivo. Use Comparar com o PDF para conferir os valores e a acentuação. Corrija o texto antes de copiar ou baixar em TXT ou Word.",
       tipsHeading: "Quando o reconhecimento falha",
       tips: [
         "Tente um documento mais nítido e corretamente orientado.",

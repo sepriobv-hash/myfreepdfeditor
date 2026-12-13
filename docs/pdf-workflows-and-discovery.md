@@ -12,6 +12,7 @@ The changes address three different jobs. Split produces separate documents. Ext
 | /merge-pdf | Try both examples. Keep page 1 from the checklist and 2–4 from the numbered file | A four-page PDF. Empty page fields yield seven pages |
 | /pt-BR/pdf-to-text | Select the example, type `5,1-2` and turn on original page labels | A TXT file with page labels in the selected order. No OCR model request |
 | /pdf-to-text | Try the scanned example without OCR. Set up OCR for missing text, choose the language, then create the file again | First `PDF 104`. The image on page 2 also yields `PDF 205` with OCR on the supplied test file. Recognition quality varies on real scans |
+| /pdf-to-text and /scanned-pdf-to-text | Compare a selected page with its source, edit a reference and download TXT and Word | Both exports contain the correction. Word keeps text and line breaks only. Restoring recovers the first result without repeating recognition |
 | /reorder-pdf-pages | Open the sample, move page 3 up twice and download | A five-page PDF in order 3, 1, 2, 4, 5 |
 | /fill-pdf | Change ID to ABC-725, leave OK checked and create a file | The ID remains editable and OK stays checked |
 | /flatten-pdf-form | Flatten the same form sample directly | ABC-104 stays visible on the page, with no interactive fields |

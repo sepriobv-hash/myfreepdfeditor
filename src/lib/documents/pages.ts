@@ -17,69 +17,11 @@ import {
   paperSize,
   turn,
   type Options,
-  type Box,
   type Sheet,
 } from "./tasks";
 
-// Split the ink profile at long bands of white. Prefer a block with many
-// barcode-like transitions, never silently throw away other visible content.
-function bands(profile: Uint32Array) {
-  const result: [number, number][] = [];
-  const gap = Math.max(9, Math.round(profile.length * 0.045));
-  for (let i = 0; i < profile.length; i++)
-    if (profile[i] >= 2) {
-      const last = result.at(-1);
-      if (last && i - last[1] < gap) last[1] = i;
-      else result.push([i, i]);
-    }
-  return result;
-}
-function detect(ink: Uint8Array, w: number, h: number): Box {
-  const rows = new Uint32Array(h),
-    cols = new Uint32Array(w);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++)
-      if (ink[y * w + x]) {
-        rows[y]++;
-        cols[x]++;
-      }
-  let score = 0,
-    box = full;
-  for (const [top, bottom] of bands(rows))
-    for (const [left, right] of bands(cols)) {
-      // Do not propose a lone strip of bars when the enclosing label is unclear.
-      if (right - left < 0.2 * w || bottom - top < 0.2 * h) continue;
-      let area = 0,
-        stripes = 0;
-      for (let y = top; y <= bottom; y++) {
-        let edges = 0;
-        for (let x = left; x <= right; x++) {
-          const i = y * w + x;
-          area += ink[i];
-          if (x > left && ink[i] !== ink[i - 1]) edges++;
-        }
-        if (edges > 28) stripes += edges;
-      }
-      for (let x = left; x <= right; x++) {
-        let edges = 0;
-        for (let y = top + 1; y <= bottom; y++)
-          if (ink[y * w + x] !== ink[(y - 1) * w + x]) edges++;
-        if (edges > 28) stripes += edges;
-      }
-      if (stripes < 300 || area + stripes * 3 <= score) continue;
-      score = area + stripes * 3;
-      const pad = 0.018 * Math.max(w, h);
-      const x = Math.max(0, (left - pad) / w),
-        y = Math.max(0, (top - pad) / h);
-      box = {
-        x,
-        y,
-        w: Math.min(1, (right + pad + 1) / w) - x,
-        h: Math.min(1, (bottom + pad + 1) / h) - y,
-      };
-    }
-  return box;
-}
+import { detectLabel } from "./labelDetection";
+import { croppedBitmap } from "./labelImages";
 
 async function inspectPage(page: PDFPageProxy, task: string): Promise<Sheet> {
   const view = page.getViewport({ scale: 1 });
@@ -93,22 +35,26 @@ async function inspectPage(page: PDFPageProxy, task: string): Promise<Sheet> {
   const annotations = (await page.getAnnotations()).length > 0;
   const { canvas, context } = await renderPage(
     page,
-    (task === "resize" ? 440 : 1000) / Math.max(width, height),
+    (task === "resize" ? 440 : task === "label" ? 1500 : 1000) /
+      Math.max(width, height),
   );
   try {
+    let suggestion: Sheet["suggestion"];
     let detail: string | undefined;
     let status: Sheet["status"] = "content",
       box = full;
     const w = canvas.width,
       h = canvas.height;
-    if (task !== "resize") {
+    if (task === "label") {
+      suggestion = detectLabel(context.getImageData(0, 0, w, h).data, w, h);
+      box = suggestion?.box ?? full;
+    } else if (task !== "resize") {
       const pixels = context.getImageData(0, 0, w, h).data;
       let faint = 0,
         dark = 0;
       const blocks = Math.ceil(w / 40);
       const intensity = new Uint32Array(blocks * Math.ceil(h / 40));
-      const ink = new Uint8Array(w * h);
-      for (let p = 0; p < ink.length; p++) {
+      for (let p = 0; p < w * h; p++) {
         const i = p * 4,
           level = Math.min(pixels[i], pixels[i + 1], pixels[i + 2]);
         if (level < 255) {
@@ -120,11 +66,9 @@ async function inspectPage(page: PDFPageProxy, task: string): Promise<Sheet> {
         }
         if (level < 205) {
           dark++;
-          ink[p] = 1;
         }
       }
-      if (task === "label") box = detect(ink, w, h);
-      else if (!annotations && dark < ink.length * 0.008) {
+      if (!annotations && dark < w * h * 0.008) {
         const hasText = (await page.getTextContent()).items.some(
           (t) => "str" in t && t.str.trim(),
         );
@@ -159,11 +103,12 @@ async function inspectPage(page: PDFPageProxy, task: string): Promise<Sheet> {
       height,
       image,
       detail,
+      suggestion,
       status,
       box,
       annotations,
       excluded: false,
-      angle: task === "label" && box.w * width > box.h * height ? 90 : 0,
+      angle: suggestion && box.w * width > box.h * height ? 90 : 0,
     };
   } finally {
     releaseCanvas(canvas);
@@ -244,11 +189,14 @@ export async function exportPages(
     .map((s, i) => (s.excluded ? -1 : i))
     .filter((i) => i >= 0);
   if (!selected.length) throw new Error("INVALID_PAGES");
-  const bytes = await pdfBytes(file);
+  const bytes = sheets[0]?.original ? null : await pdfBytes(file);
   const [W, H] = paperSize(sheets[0], options);
-  const source = task === "label" ? null : await PDFDocument.load(bytes);
+  const source =
+    task === "label" || !bytes ? null : await PDFDocument.load(bytes);
   const render =
-    task === "label" || (task === "resize" && sheets.some((s) => s.annotations))
+    bytes &&
+    (task === "label" ||
+      (task === "resize" && sheets.some((s) => s.annotations)))
       ? await openPdf(bytes)
       : null;
   try {
@@ -261,7 +209,10 @@ export async function exportPages(
         const s = sheets[i];
         const target = out.addPage([W, H]);
         const pad = options.margin * mm;
-        if (task === "label" && render) {
+        if (task === "label" && s.original) {
+          const image = await out.embedPng(await croppedBitmap(s.original, s));
+          target.drawImage(image, fit(image.width, image.height, W, H, pad));
+        } else if (task === "label" && render) {
           const page = await render.getPage(i + 1);
           const image = await out.embedPng(await labelImage(page, s));
           target.drawImage(image, fit(image.width, image.height, W, H, pad));

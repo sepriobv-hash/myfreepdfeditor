@@ -1,3 +1,4 @@
+import {screenCopy} from "@/lib/documents/screenCopy";
 import { DocumentWorkspace } from "./DocumentWorkspace";
 import { labels } from "@/lib/documents/labels";
 import { documentTool, related } from "@/lib/documents/catalog";
@@ -83,8 +84,8 @@ export function ToolLandingPage({
           </div>
           <div className="min-w-0">
             <noscript><p className="mb-3 text-sm text-ink">{scriptNotice[locale]}</p></noscript>
-            {task ? <DocumentWorkspace key={locale + task} task={task} l={labels[locale]} />
-              : <ToolWorkspace slug={tool.slug} workflow={tool.workflow} uploadTitle={tool.uploadTitle} />}
+            {task ? <DocumentWorkspace key={locale + task} task={task} l={labels[locale]} screen={screenCopy[locale]} />
+              : <ToolWorkspace screen={screenCopy[locale]} slug={tool.slug} workflow={tool.workflow} uploadTitle={tool.uploadTitle} />}
           </div>
         </div>
       </section>

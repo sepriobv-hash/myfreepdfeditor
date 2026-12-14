@@ -22,10 +22,22 @@ const columns: Record<SupportedLocale, number> = {
 
 export function directoryTerms(slug: string, locale: SupportedLocale) {
   const values = (intents as Record<string, string[]>)[slug];
+  // Keep generic image format queries focused on the image converters.
+  const screenshot = [
+    "remove-blank-pdf-pages", "resize-pdf-pages", "crop-shipping-label",
+    "rotate-pdf", "redact-pdf", "crop-pdf", "ocr-pdf", "scanned-pdf-to-text", "pdf-to-text",
+  ].includes(slug)
+    ? " screenshot " + [
+        "screen capture", "schermafbeelding schermafdruk", "bildschirmfoto", "capture d’écran",
+        "captura de pantalla", "cattura schermata", "print captura de tela", "tangkapan layar",
+        "ekran görüntüsü", "zrzut ekranu", "स्क्रीनशॉट",
+      ][columns[locale]]
+    : "";
   if (values) {
     const formats = slug === "resize-pdf-pages" ? " a4 a3 a5 letter" : slug === "crop-shipping-label" ? " a4 4x6 10x15 100x150 a6" : slug === "pdf-to-markdown" ? " md markdown obsidian" : "";
-    return values[columns[locale]] + formats;
+    return values[columns[locale]] + formats + screenshot;
   }
+  if (screenshot) return screenshot;
   if (slug.includes("jpg")) return "jpeg";
   if (slug.includes("word")) return "docx";
   return "";

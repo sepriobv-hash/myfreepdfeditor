@@ -9,6 +9,8 @@ import {
   full,
   mm,
   paperSize,
+  labelFrames,
+  selectedPixels,
   turn,
   type Options,
   type Paper,
@@ -77,6 +79,28 @@ function Preview({
     </div>
   );
 }
+// Source pixels per printed inch. Keep the original pixels intact. When
+// 300 dpi is close to an integer number of dots per pixel, offer a small
+// margin adjustment without changing the printer stock or decoding any data.
+function imagePrintInfo(sheet: Sheet, W: number, H: number, margin: number) {
+  const { w, h } = selectedPixels(sheet);
+  const [width, height] = turn(sheet.angle, w, h);
+  const ppi = (pad: number) =>
+    72 * Math.max(width / (W - 2 * pad * mm), height / (H - 2 * pad * mm));
+  if (ppi(0) >= 180) return;
+  const factor = Math.floor(300 / ppi(0));
+  const pad = Math.round(
+    Math.min(
+      W - (width * factor * 72) / 300,
+      H - (height * factor * 72) / 300,
+    ) /
+      (2 * mm),
+  );
+  return {
+    resolution: Math.round(ppi(margin)),
+    suggested: factor >= 2 && pad > 0 && pad <= 10 ? pad : undefined,
+  };
+}
 function Frame({
   screen,
   sheet,
@@ -90,10 +114,12 @@ function Frame({
 }) {
   const anchor = useRef<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<Box | null>(null);
-  const candidate = sheet.suggestion;
+  const choices = sheet.suggestion?.choices ?? [];
+  const selected = sheet.choice ?? 0;
+  const candidate = choices[selected];
   const frame = sheet.box;
   const proposed = candidate?.box;
-  const auto = proposed === frame;
+  const auto = proposed === frame && sheet.angle === candidate?.angle;
   const paper = candidate?.paper ?? full;
   const within =
     frame.x >= paper.x &&
@@ -127,6 +153,53 @@ function Frame({
   const names = l.corners.split(/\s*[/／]\s*/);
   return (
     <>
+      {choices.length > 1 && (
+        <fieldset className={s.labels} data-labels={choices.length}>
+          <legend>{screen.pick}</legend>
+          <div className={s.row}>
+            {choices.map((match, i) => (
+              <button
+                key={i}
+                type="button"
+                className={s.btn}
+                aria-pressed={i === selected}
+                data-choice={i}
+                onClick={() => {
+                  const frames = labelFrames(sheet);
+                  update({ choice: i, frames, ...frames[i] });
+                }}
+              >
+                <span
+                  aria-hidden
+                  className={s.miniature}
+                  style={{
+                    ...image(sheet),
+                    backgroundSize:
+                      pct(1 / match.box.w) + " " + pct(1 / match.box.h),
+                    backgroundPosition:
+                      pct(match.box.x / (1 - match.box.w || 1)) +
+                      " " +
+                      pct(match.box.y / (1 - match.box.h || 1)),
+                    aspectRatio:
+                      (match.box.w * sheet.width) /
+                      (match.box.h * sheet.height),
+                  }}
+                />
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          <label className={s.check}>
+            <input
+              type="checkbox"
+              data-print-all
+              checked={!!sheet.allLabels}
+              onChange={() => update({ allLabels: !sheet.allLabels })}
+            />
+            {screen.all} ({choices.length})
+          </label>
+        </fieldset>
+      )}
       <p
         role="status"
         data-detection={
@@ -242,8 +315,7 @@ function Frame({
             onClick={() =>
               update({
                 box: proposed,
-                angle:
-                  proposed.w * sheet.width > proposed.h * sheet.height ? 90 : 0,
+                angle: candidate.angle,
               })
             }
           >
@@ -294,13 +366,27 @@ export default function PaperEditor({
   });
   const [W, H] = paperSize(list[0], opts);
   const page = list[index];
+  const printInfo =
+    label && page.original && !page.excluded
+      ? imagePrintInfo(page, W, H, opts.margin)
+      : undefined;
+  const suggested = printInfo?.suggested;
   const differs = (p: Sheet) =>
     Math.abs(p.width - W) > 1 || Math.abs(p.height - H) > 1;
   const reviews = list.flatMap((p, i) => (p.status === "review" ? [i] : []));
   const removed = list.filter((p) => p.excluded).length;
   const empty = list.filter((p) => p.status === "empty").length;
+  const outputCount = label
+    ? list.reduce(
+        (n, p) =>
+          n + (p.excluded ? 0 : p.allLabels ? labelFrames(p).length : 1),
+        0,
+      )
+    : 0;
   const disabled =
-    removed === list.length || (blank && (!removed || !confirmed));
+    outputCount > 40 ||
+    removed === list.length ||
+    (blank && (!removed || !confirmed));
   function update(partial: Partial<Sheet>, i = index) {
     confirm(false);
     setList(list.map((p, n) => (n === i ? { ...p, ...partial } : p)));
@@ -497,7 +583,11 @@ export default function PaperEditor({
                   >
                     {sizes.map((k) => (
                       <option key={k} value={k}>
-                        {k === "first" ? l.first : k}
+                        {k === "first"
+                          ? l.first
+                          : k === "Letter"
+                            ? "US Letter"
+                            : k}
                       </option>
                     ))}
                   </select>
@@ -555,26 +645,67 @@ export default function PaperEditor({
               )}
               {label && (
                 <>
-                  <p>{l.print}</p>
-                  {list.length > 1 && (
-                    <button
-                      className={s.btn}
-                      onClick={() =>
-                        setList(
-                          list.map((p) => ({
-                            ...p,
-                            box: page.box,
-                            angle: page.angle,
-                          })),
-                        )
-                      }
+                  {printInfo && (
+                    <div
+                      className={s.warning}
+                      data-resolution={printInfo.resolution}
                     >
-                      {l.same}
-                    </button>
+                      <strong>{printInfo.resolution} ppi</strong> · {screen.low}
+                      {suggested !== undefined &&
+                        list.length === 1 &&
+                        !page.allLabels && (
+                          <div className={s.row}>
+                            <button
+                              className={s.btn}
+                              data-margin-300
+                              aria-pressed={opts.margin === suggested}
+                              onClick={() =>
+                                setOpts({
+                                  ...opts,
+                                  margin:
+                                    opts.margin === suggested ? 0 : suggested,
+                                })
+                              }
+                            >
+                              {opts.margin === suggested
+                                ? l.margin + " 0 mm"
+                                : screen.test + " · " + suggested + " mm"}
+                            </button>
+                          </div>
+                        )}
+                    </div>
                   )}
+                  <p>{l.print}</p>
+                  {list.length > 1 &&
+                    !list.some(
+                      (p) => (p.suggestion?.choices.length ?? 0) > 1,
+                    ) && (
+                      <button
+                        className={s.btn}
+                        onClick={() =>
+                          setList(
+                            list.map((p) => ({
+                              ...p,
+                              box: page.box,
+                              angle: page.angle,
+                            })),
+                          )
+                        }
+                      >
+                        {l.same}
+                      </button>
+                    )}
                 </>
               )}
             </>
+          )}
+          {label && (outputCount > 1 || list.length > 1) && (
+            <p
+              data-label-count={outputCount}
+              className={outputCount > 40 ? s.warning : undefined}
+            >
+              {screen.output} {outputCount} / 40
+            </p>
           )}
           {removed === list.length && (
             <p role="alert" className={s.warning}>

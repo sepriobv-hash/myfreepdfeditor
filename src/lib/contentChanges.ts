@@ -12,6 +12,18 @@ type Release = {
 const releases: readonly Release[] = [
   {
     date: "2026-12-14",
+    locales: ["pt-BR", "id", "tr", "pl", "hi"],
+    paths: [
+      "/about", "/terms", "/privacy", "/add-image-to-pdf", "/add-shapes-to-pdf", "/add-text-to-pdf",
+      "/annotate-pdf", "/compress-pdf", "/crop-pdf", "/delete-pdf-pages", "/draw-on-pdf",
+      "/duplicate-pdf-pages", "/edit-pdf", "/edit-pdf-text", "/extract-pdf-pages", "/fill-pdf",
+      "/flatten-pdf-form", "/highlight-pdf", "/jpg-to-pdf", "/merge-pdf", "/ocr-pdf",
+      "/pdf-to-jpg", "/pdf-to-png", "/pdf-to-word", "/png-to-pdf", "/redact-pdf", "/reorder-pdf-pages",
+      "/rotate-pdf", "/scanned-pdf-to-text", "/sign-pdf", "/split-pdf", "/word-to-pdf",
+    ],
+  },
+  {
+    date: "2026-12-14",
     locales: ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"],
     paths: ["/", "/all-tools", "/remove-blank-pdf-pages", "/resize-pdf-pages", "/crop-shipping-label", "/compare-pdf", "/pdf-to-markdown", "/crop-pdf", "/rotate-pdf", "/redact-pdf", "/ocr-pdf", "/scanned-pdf-to-text", "/pdf-to-text"],
   },

@@ -11,6 +11,8 @@ export const taskFor = (slug: string) =>
   tasks.find((key) => taskSlugs[key] === slug);
 
 export type Box = { x: number; y: number; w: number; h: number };
+export type Frame = { box: Box; angle: number };
+export type LabelMatch = Frame & { paper: Box };
 export type Sheet = {
   width: number;
   height: number;
@@ -22,8 +24,29 @@ export type Sheet = {
   annotations: boolean;
   detail?: string;
   original?: File;
-  suggestion?: {box:Box;paper:Box};
+  suggestion?: LabelMatch & { choices: LabelMatch[] };
+  choice?: number;
+  frames?: Frame[];
+  allLabels?: boolean;
 };
+// Source page numbers stay stable when a single sheet yields several labels.
+export function labelFrames(sheet: Sheet): Frame[] {
+  return (sheet.suggestion?.choices ?? [sheet]).map((match, i) =>
+    i === (sheet.choice ?? 0)
+      ? { box: sheet.box, angle: sheet.angle }
+      : (sheet.frames?.[i] ?? { box: match.box, angle: match.angle }),
+  );
+}
+export function selectedPixels({ width, height, box }: Sheet) {
+  const x = Math.floor(box.x * width),
+    y = Math.floor(box.y * height);
+  return {
+    x,
+    y,
+    w: Math.min(width, Math.ceil((box.x + box.w) * width)) - x,
+    h: Math.min(height, Math.ceil((box.y + box.h) * height)) - y,
+  };
+}
 export const mm = 72 / 25.4;
 export const papers = {
   A4: [210 * mm, 297 * mm],

@@ -22,7 +22,7 @@ export const homeContent: Record<SupportedLocale, HomeContent> = {
   },
   nl: {
     demo: ["Probeer demo", "Probeer het uit. Tik op de titel om die te wijzigen.", "Reisdagboek", "Een weekend in Italië", "Citroenbomen, stille baaien en een slingerweg langs de Middellandse Zee.", "Notities", "Titel aanpassen", "Teken met je vinger of muis op de pagina.", "Teken een voorbeeldhandtekening"],
-    headings: ["Populaire PDF-tools", "Zo bewerk je gratis een PDF", "Open editor", "Lokale verwerking"],
+    headings: ["Populaire PDF-tools", "Zo bewerk je gratis een PDF", "Open de editor", "Lokale verwerking"],
     steps: ["Kies een PDF op je apparaat of sleep het bestand naar deze pagina.", "Selecteer tekst om die te vervangen, voeg een afbeelding toe of zet je handtekening.", "Controleer je wijzigingen en download een kopie. Zo houd je het origineel bij de hand."],
     faq: ["Kan ik mijn bewerkte PDF gratis downloaden?", "Ja. Met MyFreePDFEditor kun je zonder account of betaling een kopie opslaan. Kies na het bewerken ‘Downloaden’ in de editor. Je PDF krijgt geen watermerk."],
   },

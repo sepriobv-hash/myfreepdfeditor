@@ -34,7 +34,7 @@ export function getLocalizedPath(locale: SupportedLocale, path = "/") {
 
 // Menu targets must exist in the requested language. Keep this data client-safe
 // so switching languages never needs the full tool catalog or dictionaries.
-export const editorialLocales: readonly SupportedLocale[] = ["en", "nl", "de", "fr", "es", "it"];
+export const editorialLocales: readonly SupportedLocale[] = supportedLocales;
 export const limitedInformationPaths = ["/about", "/privacy", "/terms", "/pricing"] as const;
 
 export function availableLocales(path: string): readonly SupportedLocale[] {

@@ -10,7 +10,7 @@ type Copy = Record<
   | "question"
   | "answer",
   string
->;
+> & { screenQuestion?: string; screenAnswer?: string };
 export const copy = {
   en: {
     blank: {
@@ -45,9 +45,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Crop shipping labels",
-      title: "Crop a PDF shipping label to 4 × 6 or 100 × 150 mm",
+      title: "Crop a shipping label from a PDF or screenshot",
       description:
-        "Isolate a shipping label from a full sheet. Adjust the frame, rotate the barcode and preview each label on 4 × 6 inch, 100 × 150 mm or A6 paper.",
+        "Open a PDF, PNG, JPG or WebP. Check the suggested crop and save a shipping label for 4 × 6 inch, 100 × 150 mm or A6 paper.",
       useCase:
         "A USPS return sheet has a label above the receipt. Leave a white border around the barcode and keep the receipt on the original sheet for your records.",
       action:
@@ -57,6 +57,9 @@ export const copy = {
       question: "Are 4 × 6 inches and 100 × 150 mm identical?",
       answer:
         "A 4 × 6 inch roll is 101.6 × 152.4 mm. Match both the PDF size and the print driver to the stock in your printer.",
+      screenQuestion: "Can I use a screenshot from my phone?",
+      screenAnswer:
+        "Yes. Include the whole label and a white border around each barcode. Keep the original PDF if available for sharper printing.",
     },
     compare: {
       shortTitle: "Compare PDFs",
@@ -122,9 +125,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Verzendlabel uitsnijden",
-      title: "Verzendlabel uit A4-pdf knippen voor een labelprinter",
+      title: "Verzendlabel uit een pdf of screenshot knippen",
       description:
-        "Snijd een verzend- of retourlabel uit een A4-pdf. Draai het label en kies 100 × 150 mm, 4 × 6 inch of A6 voor je printer.",
+        "Open een pdf, PNG, JPG of WebP. Controleer het automatisch geselecteerde label en sla het op voor je labelprinter op 100 × 150 mm, 4 × 6 inch of A6.",
       useCase:
         "Je PostNL-retourlabel staat samen met de retourinstructies op één A4. Laat de instructies buiten het kader en neem de witte ruimte rond de barcode mee.",
       action:
@@ -134,6 +137,9 @@ export const copy = {
       question: "Is A6 hetzelfde als 10 bij 15 cm?",
       answer:
         "A6 meet 105 × 148 mm. Voor een rol van 10 bij 15 cm kies je 100 × 150 mm in de tool én in het afdrukvenster.",
+      screenQuestion: "Kan ik een screenshot van mijn telefoon gebruiken?",
+      screenAnswer:
+        "Ja. Zorg dat het volledige label in beeld staat met witruimte rondom elke streepjescode. Met de oorspronkelijke pdf krijg je meestal een scherpere afdruk.",
     },
     compare: {
       shortTitle: "Pdf’s vergelijken",
@@ -199,9 +205,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Versandetikett zuschneiden",
-      title: "DHL-Versandetikett aus A4-PDF zuschneiden",
+      title: "Versandetikett aus PDF oder Screenshot zuschneiden",
       description:
-        "Ein Versandlabel vom Begleittext trennen und als PDF für 100 × 150 mm, 4 × 6 Zoll oder DIN A6 ausgeben. Mit Drehung und Druckvorschau.",
+        "Öffne eine A4-PDF, PNG, JPG oder WebP. Prüfe den erkannten Ausschnitt und speichere das Label für 100 × 150 mm, 4 × 6 Zoll oder DIN A6.",
       useCase:
         "Auf dem DHL-Retourenschein steht unter dem Etikett ein Abschnitt für deine Unterlagen. Rahme das komplette Label ein und lasse rund um den Strichcode etwas Weißraum.",
       action:
@@ -211,6 +217,9 @@ export const copy = {
       question: "Passt DIN A6 auf eine Rolle mit 100 × 150 mm?",
       answer:
         "DIN A6 misst 105 × 148 mm. Wähle die tatsächliche Etikettengröße auch im Druckertreiber.",
+      screenQuestion: "Kann ich einen Screenshot vom Handy verwenden?",
+      screenAnswer:
+        "Ja. Zeige das ganze Etikett mit weißem Rand um jeden Barcode. Mit der Original-PDF wird der Druck meist schärfer.",
     },
     compare: {
       shortTitle: "PDFs vergleichen",
@@ -276,9 +285,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Découper une étiquette",
-      title: "Recadrer une étiquette Colissimo sur un PDF A4",
+      title: "Recadrer une étiquette depuis un PDF ou une capture",
       description:
-        "Isolez une étiquette d’envoi ou de retour. Ajustez le cadre, pivotez et préparez un PDF de 100 × 150 mm, 4 × 6 pouces ou A6.",
+        "Ouvrez un PDF A4, PNG, JPG ou WebP. Vérifiez le cadre proposé et enregistrez l’étiquette au format 100 × 150 mm, 4 × 6 pouces ou A6.",
       useCase:
         "Votre bordereau Colissimo inclut un justificatif à conserver. Encadrez uniquement la partie à coller sur le colis, avec une zone blanche autour du code-barres.",
       action:
@@ -288,6 +297,9 @@ export const copy = {
       question: "Le format A6 correspond-il à 10 × 15 cm ?",
       answer:
         "Le format A6 mesure 105 × 148 mm. Pour un rouleau de 10 × 15 cm, réglez également le pilote sur 100 × 150 mm.",
+      screenQuestion: "Puis-je utiliser une capture d’écran de téléphone ?",
+      screenAnswer:
+        "Oui. Cadrez l’étiquette entière avec du blanc autour de chaque code-barres. Le PDF d’origine donne souvent une impression plus nette.",
     },
     compare: {
       shortTitle: "Comparer deux PDF",
@@ -353,9 +365,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Recortar etiquetas de envío",
-      title: "Recortar una etiqueta de envío de un PDF A4",
+      title: "Recortar una etiqueta de un PDF o captura de pantalla",
       description:
-        "Separa la etiqueta del justificante, gira el recorte y prepara un PDF de 100 × 150 mm, 4 × 6 pulgadas o A6 para tu impresora térmica.",
+        "Abre un PDF A4, PNG, JPG o WebP. Revisa la selección automática y guarda la etiqueta para imprimir en 100 × 150 mm, 4 × 6 pulgadas o A6.",
       useCase:
         "Tu devolución de Correos incluye instrucciones debajo de la etiqueta. Conserva el justificante aparte y deja un margen blanco alrededor del código de barras.",
       action:
@@ -365,6 +377,9 @@ export const copy = {
       question: "¿Es igual A6 que 10 × 15 cm?",
       answer:
         "A6 mide 105 × 148 mm. Si el rollo es de 10 × 15 cm, selecciona 100 × 150 mm también en el controlador.",
+      screenQuestion: "¿Puedo usar una captura del móvil?",
+      screenAnswer:
+        "Sí. Incluye la etiqueta completa y deja espacio blanco alrededor de cada código de barras. El PDF original suele imprimirse con más nitidez.",
     },
     compare: {
       shortTitle: "Comparar PDF",
@@ -430,9 +445,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Ritaglia etichette",
-      title: "Ritagliare un’etichetta di spedizione da un PDF A4",
+      title: "Ritagliare un’etichetta da PDF o screenshot",
       description:
-        "Separa l’etichetta dalle istruzioni e ruotala per la stampante termica. Esporta in PDF da 100 × 150 mm, 4 × 6 pollici o A6.",
+        "Apri un PDF A4, PNG, JPG o WebP. Verifica la selezione automatica e salva l’etichetta per 100 × 150 mm, 4 × 6 pollici o A6.",
       useCase:
         "Un reso con Poste Italiane include una sezione da conservare. Racchiudi nel riquadro solo la parte da incollare sul pacco, lasciando spazio bianco attorno al codice a barre.",
       action:
@@ -442,6 +457,9 @@ export const copy = {
       question: "A6 equivale a 10 × 15 cm?",
       answer:
         "Il formato A6 misura 105 × 148 mm. Per un rotolo da 10 × 15 cm scegli 100 × 150 mm anche nel driver.",
+      screenQuestion: "Posso usare uno screenshot del telefono?",
+      screenAnswer:
+        "Sì. Includi tutta l’etichetta e lo spazio bianco intorno a ciascun codice a barre. Il PDF originale di solito offre una stampa più nitida.",
     },
     compare: {
       shortTitle: "Confronta PDF",
@@ -507,9 +525,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Recortar etiqueta de envio",
-      title: "Recortar etiqueta dos Correios em PDF para 10 × 15 cm",
+      title: "Recortar etiqueta de envio de um PDF ou print",
       description:
-        "Separe a etiqueta da folha A4, gire o recorte e prepare um PDF para impressora térmica em 100 × 150 mm, 4 × 6 polegadas ou A6.",
+        "Abra um PDF A4, PNG, JPG ou WebP. Confira o recorte automático e salve a etiqueta para impressora térmica em 100 × 150 mm, 4 × 6 polegadas ou A6.",
       useCase:
         "A folha da sua loja traz a etiqueta dos Correios junto com a declaração de conteúdo. Guarde a declaração separadamente e preserve a borda branca ao redor do código de barras.",
       action:
@@ -519,6 +537,9 @@ export const copy = {
       question: "A6 é igual a 10 × 15 cm?",
       answer:
         "O papel A6 mede 105 × 148 mm. Para uma etiqueta de 10 × 15 cm, selecione 100 × 150 mm também no driver.",
+      screenQuestion: "Posso usar um print do celular?",
+      screenAnswer:
+        "Sim. Inclua a etiqueta inteira com espaço branco ao redor dos códigos de barras. O PDF original costuma dar uma impressão mais nítida.",
     },
     compare: {
       shortTitle: "Comparar PDFs",
@@ -584,9 +605,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Potong label pengiriman",
-      title: "Potong resi PDF A4 ke label pengiriman 100 × 150 mm",
+      title: "Potong resi dari PDF atau tangkapan layar",
       description:
-        "Pisahkan label dari lembar A4, putar hasil potongan, dan siapkan PDF untuk printer termal ukuran 100 × 150 mm, 4 × 6 inci, atau A6.",
+        "Buka PDF A4, PNG, JPG, atau WebP. Periksa bingkai otomatis dan simpan label untuk printer termal ukuran 100 × 150 mm, 4 × 6 inci, atau A6.",
       useCase:
         "Hasil cetak pesanan Shopee memuat resi dan daftar barang dalam satu lembar. Sisakan ruang putih di sekeliling kode batang dan simpan daftar barang untuk pengepakan.",
       action:
@@ -596,6 +617,9 @@ export const copy = {
       question: "Apakah A6 sama dengan 10 × 15 cm?",
       answer:
         "A6 berukuran 105 × 148 mm. Untuk gulungan 10 × 15 cm, pilih 100 × 150 mm juga di pengaturan printer.",
+      screenQuestion: "Bisakah saya memakai tangkapan layar ponsel?",
+      screenAnswer:
+        "Bisa. Sertakan seluruh label dan ruang putih di sekeliling kode batang. PDF asli biasanya menghasilkan cetakan yang lebih tajam.",
     },
     compare: {
       shortTitle: "Bandingkan PDF",
@@ -661,9 +685,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Kargo etiketi kırp",
-      title: "A4 PDF içinden 100 × 150 mm kargo etiketi kırpın",
+      title: "PDF veya ekran görüntüsünden kargo etiketi kırpın",
       description:
-        "Kargo etiketini sipariş bilgisinden ayırın ve döndürün. Termal yazıcı için 100 × 150 mm, 4 × 6 inç veya A6 PDF oluşturun.",
+        "A4 PDF, PNG, JPG veya WebP açın. Otomatik seçimi kontrol edin ve etiketi 100 × 150 mm, 4 × 6 inç veya A6 olarak kaydedin.",
       useCase:
         "Trendyol sipariş çıktısında ürün listesiyle kargo barkodu aynı sayfadaysa listeyi paketleme için saklayın. Barkodun çevresinde beyaz pay bırakın.",
       action:
@@ -673,6 +697,9 @@ export const copy = {
       question: "A6 ile 10 × 15 cm aynı mı?",
       answer:
         "A6 ölçüsü 105 × 148 mm’dir. Rulo 10 × 15 cm ise yazıcı ayarlarında da 100 × 150 mm seçin.",
+      screenQuestion: "Telefonumun ekran görüntüsünü kullanabilir miyim?",
+      screenAnswer:
+        "Evet. Etiketin tamamını ve her barkodun çevresindeki beyaz alanı koruyun. Orijinal PDF ile genellikle daha net baskı alırsınız.",
     },
     compare: {
       shortTitle: "PDF karşılaştır",
@@ -738,9 +765,9 @@ export const copy = {
     },
     label: {
       shortTitle: "Przytnij etykietę",
-      title: "Wytnij etykietę InPost z PDF A4 do 100 × 150 mm",
+      title: "Wytnij etykietę z PDF lub zrzutu ekranu",
       description:
-        "Oddziel etykietę wysyłkową od potwierdzenia. Obróć kadr i przygotuj PDF 100 × 150 mm, 4 × 6 cali lub A6 na drukarkę termiczną.",
+        "Otwórz PDF A4, PNG, JPG lub WebP. Sprawdź automatycznie wybrany obszar i zapisz etykietę na papier 100 × 150 mm, 4 × 6 cali lub A6.",
       useCase:
         "Na wydruku z Allegro etykiecie InPost towarzyszą dane zamówienia. Zachowaj je do pakowania, a wokół kodu kreskowego zostaw biały margines.",
       action:
@@ -750,6 +777,9 @@ export const copy = {
       question: "Czy A6 to dokładnie 10 × 15 cm?",
       answer:
         "A6 ma wymiary 105 × 148 mm. Do rolki 10 × 15 cm wybierz 100 × 150 mm również w sterowniku drukarki.",
+      screenQuestion: "Czy mogę użyć zrzutu ekranu z telefonu?",
+      screenAnswer:
+        "Tak. Zachowaj całą etykietę i białe marginesy wokół kodów kreskowych. Oryginalny PDF zwykle zapewnia ostrzejszy wydruk.",
     },
     compare: {
       shortTitle: "Porównaj PDF",
@@ -815,9 +845,9 @@ export const copy = {
     },
     label: {
       shortTitle: "शिपिंग लेबल काटें",
-      title: "A4 PDF से 4 × 6 इंच का शिपिंग लेबल काटें",
+      title: "PDF या स्क्रीनशॉट से शिपिंग लेबल काटें",
       description:
-        "इनवॉइस से शिपिंग लेबल अलग करें, दिशा बदलें और थर्मल प्रिंटर के लिए 4 × 6 इंच, 100 × 150 मिमी या A6 की PDF बनाएँ।",
+        "A4 PDF, PNG, JPG या WebP खोलें। चुना गया लेबल जाँचें और 4 × 6 इंच, 100 × 150 मिमी या A6 में प्रिंट के लिए सहेजें।",
       useCase:
         "Meesho के ऑर्डर में एक ही शीट पर लेबल और इनवॉइस हैं। इनवॉइस अलग रखें और बारकोड के चारों तरफ़ सफ़ेद जगह छोड़कर लेबल चुनें।",
       action:
@@ -827,6 +857,9 @@ export const copy = {
       question: "क्या 4 × 6 इंच और 100 × 150 मिमी बराबर हैं?",
       answer:
         "4 × 6 इंच का माप 101.6 × 152.4 मिमी है। प्रिंटर की सेटिंग में भी अपने रोल का सही आकार चुनें।",
+      screenQuestion: "क्या मैं मोबाइल का स्क्रीनशॉट इस्तेमाल कर सकता हूँ?",
+      screenAnswer:
+        "हाँ। पूरा लेबल और हर बारकोड के चारों तरफ़ सफ़ेद जगह रखें। मूल PDF से अक्सर ज़्यादा साफ़ प्रिंट मिलता है।",
     },
     compare: {
       shortTitle: "दो PDF की तुलना करें",

@@ -13,13 +13,28 @@ import type { DocumentText } from "@/lib/documents/text";
 import { trackUsageEvent } from "@/lib/usage/client";
 import { errorKey, type Job, type Output } from "@/lib/pdf/toolkit/core";
 import { downloadBlob } from "@/lib/utils";
+import { PasteScreenshot } from "./PasteScreenshot";
+import type { ScreenCopy } from "@/lib/documents/screenCopy";
+import {
+  documentAccept,
+  isScreenshot,
+  isPdf,
+} from "@/lib/documents/screenshots";
 import { SampleFiles } from "./SampleFiles";
 import s from "./documents.module.css";
 
 const PaperEditor = dynamic(() => import("./PaperEditor"));
 const TextEditor = dynamic(() => import("./TextEditor"));
 
-export function DocumentWorkspace({ task, l }: { task: Task; l: Labels }) {
+export function DocumentWorkspace({
+  task,
+  l,
+  screen,
+}: {
+  task: Task;
+  l: Labels;
+  screen: ScreenCopy;
+}) {
   const slug = taskSlugs[task];
   const t = useTranslation(),
     locale = useLocale();
@@ -96,18 +111,23 @@ export function DocumentWorkspace({ task, l }: { task: Task; l: Labels }) {
   function open(next: File[], practice = false) {
     if (controller.current || complete || !next.length) return;
     const batch = practice ? next : [...files, ...next];
-    if (batch.length > (pair ? 2 : 1)) {
-      setError(pair ? l.chooseTwo : l.missing);
+    const screenshots = !text && batch.every(isScreenshot);
+    if (
+      batch.length >
+        (screenshots ? (task === "label" ? 40 : 50) : pair ? 2 : 1) ||
+      (!screenshots && !batch.every(isPdf))
+    ) {
+      setError(
+        !text
+          ? screen.batch
+          : pair && batch.length > 2
+            ? l.chooseTwo
+            : "Please choose a valid PDF file.",
+      );
       return;
     }
-    if (
-      batch.some(
-        (file) =>
-          !file.name.toLowerCase().endsWith(".pdf") &&
-          file.type !== "application/pdf",
-      )
-    ) {
-      setError("Please choose a valid PDF file.");
+    if (batch.reduce((n, f) => n + f.size, 0) > 100 * 1024 * 1024 && !pair) {
+      setError("This file exceeds the browser processing limits.");
       return;
     }
     setError("");
@@ -130,10 +150,35 @@ export function DocumentWorkspace({ task, l }: { task: Task; l: Labels }) {
           );
         }
         if (!job.signal.aborted) setDocs(parsed);
+      } else if (screenshots && task === "label") {
+        const { inspectImages } = await import("@/lib/documents/labelImages");
+        const result = await inspectImages(batch, job);
+        if (!job.signal.aborted) setSheets(result);
       } else {
         const { inspect } = await import("@/lib/documents/pages");
-        const result = await inspect(batch[0], task, job);
-        if (!job.signal.aborted) setSheets(result);
+        const source = screenshots
+          ? await (
+              await import("@/lib/documents/imagePages")
+            ).imageDocument(batch, {
+              ...job,
+              progress: (n) => job.progress(Math.round(n * 0.55)),
+            })
+          : batch[0];
+        const result = await inspect(
+          source,
+          task,
+          screenshots
+            ? {
+                ...job,
+                progress: (n) => job.progress(55 + Math.round(0.45 * n)),
+              }
+            : job,
+        );
+        if (!job.signal.aborted) {
+          setSheets(result);
+          setFiles([source]);
+        }
+        return;
       }
       if (!job.signal.aborted) setFiles(batch);
     });
@@ -172,29 +217,43 @@ export function DocumentWorkspace({ task, l }: { task: Task; l: Labels }) {
               ? files.length
                 ? l.newer
                 : l.chooseTwo
-              : t("Drop your PDF here")}
+              : text
+                ? t("Drop your PDF here")
+                : screen.choose}
           </strong>
           <label className={s.primary}>
-            {t(pair && !files.length ? "Choose files" : "Choose PDF")}
+            {t(
+              !text || (pair && !files.length) ? "Choose files" : "Choose PDF",
+            )}
             <input
               type="file"
-              accept=".pdf,application/pdf"
-              multiple={pair && !files.length}
+              accept={text ? ".pdf,application/pdf" : documentAccept}
+              multiple={!text || (pair && !files.length)}
               ref={picker.ref}
               onChange={picker.onChange}
             />
           </label>
           <small>
-            PDF · 100 MB · {l.pages} ≤ {task === "label" ? 40 : 100}
+            {text ? "PDF" : "PDF · PNG · JPG · WebP"} · 100 MB · {l.pages} ≤{" "}
+            {task === "label" ? 40 : 100}
           </small>
+          {!text && <PasteScreenshot copy={screen} onFiles={open} />}
           {!files.length && (
-            <SampleFiles slug={slug} onReady={(batch) => open(batch, true)} />
+            <SampleFiles
+              screenshot={task === "label" ? screen.sample : undefined}
+              slug={slug}
+              onReady={(batch) => open(batch, true)}
+            />
           )}
         </div>
       )}
       {complete && (
         <div className={s.toolbar}>
-          <strong>{files.map((f) => f.name).join(" → ")}</strong>
+          <strong>
+            {!text && files.length > 1
+              ? t("Images") + " (" + files.length + ")"
+              : files.map((f) => f.name).join(" → ")}
+          </strong>
           <button className={s.btn} disabled={loading !== null} onClick={reset}>
             <RotateCcw size={15} aria-hidden />
             {l.start}
@@ -209,6 +268,7 @@ export function DocumentWorkspace({ task, l }: { task: Task; l: Labels }) {
             <PaperEditor
               file={files[0]}
               task={task}
+              screen={screen}
               sheets={sheets}
               l={l}
               save={save}
@@ -235,7 +295,11 @@ export function DocumentWorkspace({ task, l }: { task: Task; l: Labels }) {
       )}
       {error && (
         <p role="alert" className={s.warning}>
-          {error === l.chooseTwo || error === l.missing ? error : t(error)}{" "}
+          {error === l.chooseTwo ||
+          error === l.missing ||
+          error === screen.batch
+            ? error
+            : t(error)}{" "}
           {scan && (
             <a href={getLocalizedPath(locale, "/scanned-pdf-to-text")}>OCR →</a>
           )}

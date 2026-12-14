@@ -1,3 +1,4 @@
+import { readBitmap } from "@/lib/documents/screenshots";
 import {
   canvasBytes,
   checkCancelled,
@@ -151,11 +152,7 @@ export async function imagesToPdf(
   const pdf = await PDFDocument.create();
   for (let i = 0; i < files.length; i++) {
     checkCancelled(job.signal);
-    const bitmap = await createImageBitmap(files[i]);
-    if (bitmap.width * bitmap.height > 40_000_000) {
-      bitmap.close();
-      throw new Error("LIMIT");
-    }
+    const bitmap = await readBitmap(files[i]);
     const factor = Math.min(1, 3000 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * factor);

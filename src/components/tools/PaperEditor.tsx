@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type PointerEvent } from "react";
+import type { ScreenCopy } from "@/lib/documents/screenCopy";
 import { Download, RotateCw } from "lucide-react";
 import { useTranslation, useLocale } from "@/components/i18n/LocaleProvider";
 import type { Labels } from "@/lib/documents/labels";
@@ -77,22 +78,38 @@ function Preview({
   );
 }
 function Frame({
+  screen,
   sheet,
   update,
   l,
 }: {
   sheet: Sheet;
+  screen: ScreenCopy;
   update: (p: Partial<Sheet>) => void;
   l: Labels;
 }) {
   const anchor = useRef<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<Box | null>(null);
+  const candidate = sheet.suggestion;
+  const frame = sheet.box;
+  const proposed = candidate?.box;
+  const auto = proposed === frame;
+  const paper = candidate?.paper ?? full;
+  const within =
+    frame.x >= paper.x &&
+    frame.y >= paper.y &&
+    frame.x + frame.w <= paper.x + paper.w + 0.00001 &&
+    frame.y + frame.h <= paper.y + paper.h + 0.00001;
+  // Enlarge a document inside phone chrome for touch input. Keep crop
+  // coordinates in source pixels even if the visitor expands to full view.
+  const view = within && paper.w * paper.h < 0.85 ? paper : full;
+  const aspect = (sheet.width * view.w) / (sheet.height * view.h);
   function point(e: PointerEvent<HTMLDivElement>) {
     const b = e.currentTarget.getBoundingClientRect();
     const clamp = (n: number) => Math.min(1, Math.max(0, n));
     return {
-      x: clamp((e.clientX - b.left) / b.width),
-      y: clamp((e.clientY - b.top) / b.height),
+      x: view.x + view.w * clamp((e.clientX - b.left) / b.width),
+      y: view.y + view.h * clamp((e.clientY - b.top) / b.height),
     };
   }
   function area(e: PointerEvent<HTMLDivElement>) {
@@ -110,14 +127,35 @@ function Frame({
   const names = l.corners.split(/\s*[/／]\s*/);
   return (
     <>
-      <p>{l.draw}</p>
+      <p
+        role="status"
+        data-detection={
+          auto
+            ? "automatic"
+            : !candidate && frame === full
+              ? "manual"
+              : "adjusted"
+        }
+        className={
+          auto
+            ? s.suggested
+            : !candidate && frame === full
+              ? s.warning
+              : undefined
+        }
+      >
+        {auto
+          ? screen.auto
+          : !candidate && frame === full
+            ? screen.manual
+            : l.draw}
+      </p>
       <div
         data-frame
-        className={s.paper + " " + s.bitmap + " " + s.frame}
+        className={s.paper + " " + s.frame}
         style={{
-          ...image(sheet),
-          aspectRatio: sheet.width / sheet.height,
-          width: "min(100%," + (450 * sheet.width) / sheet.height + "px)",
+          aspectRatio: aspect,
+          width: "min(100%," + 450 * aspect + "px)",
         }}
         onPointerDown={(e) => {
           if (e.isPrimary && e.button === 0) {
@@ -141,15 +179,28 @@ function Frame({
         }}
       >
         <div
+          className={s.bitmap}
+          style={{
+            ...image(sheet),
+            position: "absolute",
+            pointerEvents: "none",
+            width: pct(1 / view.w),
+            height: pct(1 / view.h),
+            left: pct(-view.x / view.w),
+            top: pct(-view.y / view.h),
+          }}
+        />
+        <div
           className={s.frameBox}
           style={{
-            left: pct(b.x),
-            top: pct(b.y),
-            width: pct(b.w),
-            height: pct(b.h),
+            left: pct((b.x - view.x) / view.w),
+            top: pct((b.y - view.y) / view.h),
+            width: pct(b.w / view.w),
+            height: pct(b.h / view.h),
           }}
         />
       </div>
+      <div className={s.adjust}>{screen.adjust}</div>
       <div className={s.edges}>
         {edges.map((v, i) => (
           <label key={i}>
@@ -183,17 +234,35 @@ function Frame({
         >
           {l.full}
         </button>
+        {proposed && (
+          <button
+            type="button"
+            className={s.btn}
+            data-restore-frame
+            onClick={() =>
+              update({
+                box: proposed,
+                angle:
+                  proposed.w * sheet.width > proposed.h * sheet.height ? 90 : 0,
+              })
+            }
+          >
+            {screen.restore}
+          </button>
+        )}
       </div>
     </>
   );
 }
 export default function PaperEditor({
+  screen,
   file,
   task,
   l,
   sheets,
   save,
 }: {
+  screen: ScreenCopy;
   file: File;
   task: Task;
   l: Labels;
@@ -297,7 +366,13 @@ export default function PaperEditor({
             >
               <span style={image(p)} />
               {i + 1}
-              <small>{blank ? l[p.status] : size(p.width, p.height)}</small>
+              <small>
+                {blank
+                  ? l[p.status]
+                  : p.original
+                    ? p.width + " × " + p.height + " px"
+                    : size(p.width, p.height)}
+              </small>
               {task === "resize" && (
                 <small>{differs(p) ? l.different : l.match}</small>
               )}
@@ -322,10 +397,18 @@ export default function PaperEditor({
         <div>
           <h3>
             {t("Page")} {index + 1} / {list.length} ·{" "}
-            {size(page.width, page.height)}
+            {page.original
+              ? page.width + " × " + page.height + " px"
+              : size(page.width, page.height)}
           </h3>
           {label ? (
-            <Frame sheet={page} update={update} l={l} />
+            <Frame
+              key={index}
+              screen={screen}
+              sheet={page}
+              update={update}
+              l={l}
+            />
           ) : (
             <div className={s.viewport}>
               <div

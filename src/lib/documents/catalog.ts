@@ -1,3 +1,4 @@
+import { screenCopy } from "./screenCopy";
 import type { PdfTool } from "../pdfTools";
 import type { SupportedLocale } from "../localePaths";
 import { copy } from "./copy";
@@ -84,7 +85,11 @@ export function documentTool(
     priority: "0.8",
     related: related[task],
     steps: [
-      task === "compare" ? l.chooseTwo : t("Open your PDF on this device."),
+      task === "compare"
+        ? l.chooseTwo
+        : task === "markdown"
+          ? t("Open your PDF on this device.")
+          : screenCopy[locale].choose,
       action,
       task === "label"
         ? l.print
@@ -96,6 +101,14 @@ export function documentTool(
     ],
     faqs: [
       { question, answer },
+      ...(task === "label"
+        ? [
+            {
+              question: copy[locale].label.screenQuestion,
+              answer: copy[locale].label.screenAnswer,
+            },
+          ]
+        : []),
       {
         question: t("Is this tool free?"),
         answer: t(

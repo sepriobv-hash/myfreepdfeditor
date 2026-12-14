@@ -19,6 +19,7 @@ export function getSampleLabels(locale: SupportedLocale) {
 }
 
 const formats = {
+  "label-screen.png": "image/png",
   "chart-1.jpg": "image/jpeg",
   "chart-2.jpg": "image/jpeg",
   "chart-1.png": "image/png",

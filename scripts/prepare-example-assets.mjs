@@ -208,6 +208,10 @@ await practice("sizes", (doc, font) => {
     page.drawText("01  /  02  /  03",{x:52,y:60,size:18,font,color:ink});
   }
 });
+const demoRuns = [
+  "2112141123131321131131231331211221321231221232211143112331112",
+  "2112141123131321131131231331211221321231222232112122222331112",
+];
 await practice("labels", (doc,font) => {
   for(let i=1;i<=2;i++){
     const page=doc.addPage([595,842]);
@@ -215,8 +219,7 @@ await practice("labels", (doc,font) => {
     page.drawText("DEMO  /  0"+i,{x:70,y:738,size:28,font,color:ink});
     page.drawText("A-104   >   B-20"+i,{x:70,y:640,size:20,font,color:ink});
     // Code 128-B. Fixed demo symbols with a checksum, never a carrier tracking ID.
-    const runs=i===1 ? "2112141123131321131131231331211221321231221232211143112331112"
-                    : "2112141123131321131131231331211221321231222232112122222331112";
+    const runs=demoRuns[i-1];
     let x=77;
     for(const [n,run] of Array.from(runs).entries()){
       const width=Number(run)*2;
@@ -279,3 +282,32 @@ for (const [locale, words] of Object.entries(vocabulary)) {
     });
   }
 }
+
+// Wholly synthetic phone viewer. Two distinct symbols belong together on the
+// left of a perforation. The square and receipt lines on the right are decoys.
+const phoneBars = demoRuns.map((runs, i) => {
+  let x=128;
+  return Array.from(runs, (n,j) => {
+    const width=Number(n)*2;
+    const rect=j%2===0 ? `<rect x="${x}" y="${i?1150:950}" width="${width}" height="${i?38:108}"/>` : "";
+    x+=width;
+    return rect;
+  }).join("");
+}).join("");
+const code = Array.from({length:441},(_,i) => {
+  const x=i%21,y=Math.floor(i/21);
+  return ((i*13+x*y)%17<8) ? `<rect x="${684+6*x}" y="${800+6*y}" width="6" height="6"/>` : "";
+}).join("");
+const screen = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1920">
+ <rect width="960" height="1920" fill="#141414"/>
+ <g fill="#555"><circle cx="60" cy="85" r="31"/><rect x="330" y="69" width="300" height="28" rx="14"/><rect x="236" y="1790" width="488" height="82" rx="41"/></g>
+ <rect x="4" y="575" width="952" height="670" fill="white"/>
+ <path d="M488 599V1220M518 599V1220" stroke="#272727" stroke-width="2" stroke-dasharray="6 6"/>
+ <g fill="#222">
+  <path d="M78 647H407M78 779H407M78 855H407" stroke="#303030" stroke-width="3"/>
+  <path d="M83 679H242M83 710H359M83 741H314M83 812H301M83 887H324M134 1107H346" stroke="#555" stroke-width="13"/>
+  ${phoneBars}
+ </g>
+ <g fill="#8f3025">${code}<path d="M610 696H878M592 1006H892M592 1041H879M592 1076H817" stroke="#8f3025" stroke-width="14"/></g>
+</svg>`;
+await writeFile(directory+"label-screen.png",await sharp(Buffer.from(screen)).png().toBuffer());

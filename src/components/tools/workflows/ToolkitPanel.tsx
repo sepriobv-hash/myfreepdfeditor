@@ -1,4 +1,7 @@
 "use client";
+import {PasteScreenshot} from "../PasteScreenshot";
+import {documentAccept,isScreenshot} from "@/lib/documents/screenshots";
+import type {ScreenCopy} from "@/lib/documents/screenCopy";
 import { displayFileSize } from "@/lib/fileSize";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -64,7 +67,9 @@ const input =
 export function ToolkitPanel({
   workflow,
   slug,
+  screen,
 }: {
+  screen: ScreenCopy;
   workflow: ToolkitWorkflow;
   slug: string;
 }) {
@@ -132,7 +137,8 @@ export function ToolkitPanel({
   const images = workflow === "images-to-pdf",
     wordInput = workflow === "word-to-pdf",
     editingArea = workflow === "crop" || workflow === "redact";
-  const accept = pngInput ? "image/png,.png" : images
+  const screenshots = editingArea || workflow === "rotate" || workflow === "ocr" || plainText;
+  const accept = screenshots ? documentAccept : pngInput ? "image/png,.png" : images
     ? "image/jpeg,image/png,.jpg,.jpeg,.png"
     : wordInput
       ? ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -192,6 +198,13 @@ export function ToolkitPanel({
         if (!/\.docx$/i.test(incoming[0].name)) throw new Error("INVALID_DOCX");
         if (incoming[0].size > 30 * 1024 * 1024) throw new Error("LIMIT");
       } else {
+        const screenshot=screenshots && isScreenshot(incoming[0]);
+        if (screenshot) {
+          const {imageDocument}=await import("@/lib/documents/imagePages");
+          incoming=[await imageDocument(incoming,{signal:new AbortController().signal,progress:()=>{}})];
+          if (id !== generation.current || !mounted.current) return;
+          if(plainText)setReadScans(true);
+        }
         const b = await pdfBytes(incoming[0]);
         const source = await openPdf(
           b,
@@ -399,7 +412,7 @@ export function ToolkitPanel({
         >
           <FileUp aria-hidden="true" className="size-8 text-brand-700" />
           <h2 className="mt-4 text-xl font-semibold">
-            {t(
+            {screenshots ? screen.choose : t(
               pngInput ? "Choose PNG images" : images
                 ? "Choose JPG or PNG images"
                 : wordInput
@@ -424,8 +437,12 @@ export function ToolkitPanel({
             ) : (
               <FileUp className="h-4 w-4" />
             )}
-            {t(reading ? "Reading document…" : images || wordInput ? "Choose files" : "Choose PDF")}
+            {t(reading ? "Reading document…" : images || wordInput || screenshots ? "Choose files" : "Choose PDF")}
           </button>
+          {!reading && screenshots && <div className="mt-2 space-y-3">
+            <p className="text-sm text-muted">PDF · PNG · JPG · WebP</p>
+            <PasteScreenshot copy={screen} onFiles={incoming=>void choose(incoming)}/>
+          </div>}
           {!reading && <SampleFiles slug={slug} onReady={samples => void choose(samples, "sample")} />}
         </div>
       )}

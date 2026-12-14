@@ -23,7 +23,7 @@ const ToolkitPanel = dynamic(
   () => import("./workflows/ToolkitPanel").then(module => module.ToolkitPanel),
 );
 
-export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "slug" | "workflow" | "uploadTitle">) {
+export function ToolWorkspace({ slug, workflow, uploadTitle, screen }: Pick<PdfTool, "slug" | "workflow" | "uploadTitle"> & {screen:import("@/lib/documents/screenCopy").ScreenCopy}) {
   const t = useTranslation();
   const locale = useLocale();
   const { notify } = useToast();
@@ -60,7 +60,7 @@ export function ToolWorkspace({ slug, workflow, uploadTitle }: Pick<PdfTool, "sl
     <div className="min-w-0 rounded-xl border border-[#d6cbbd] bg-white p-2.5 shadow-panel sm:p-3">
       {workflow === "merge" ? <MergePdfPanel />
         : workflow === "compress" ? <CompressPdfPanel />
-        : workflow && workflow !== "editor" ? <ToolkitPanel workflow={workflow} slug={slug} />
+        : workflow && workflow !== "editor" ? <ToolkitPanel workflow={workflow} slug={slug} screen={screen} />
         : (
           <>
             <UploadDropzone

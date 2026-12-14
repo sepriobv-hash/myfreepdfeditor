@@ -346,3 +346,18 @@
     max-height: 22rem;
   }
 }
+
+.cols .suggested {
+  color: #15533e;
+  background: #eaf5ee;
+  border-left: 3px solid #347055;
+  border-radius: 0.2rem;
+  padding: 0.6rem 0.8rem;
+}
+.adjust {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.frameBox {
+  outline-offset: -2px;
+}

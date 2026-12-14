@@ -21,6 +21,8 @@ export type Sheet = {
   excluded: boolean;
   annotations: boolean;
   detail?: string;
+  original?: File;
+  suggestion?: {box:Box;paper:Box};
 };
 export const mm = 72 / 25.4;
 export const papers = {

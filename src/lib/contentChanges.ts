@@ -13,7 +13,7 @@ const releases: readonly Release[] = [
   {
     date: "2026-12-14",
     locales: ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"],
-    paths: ["/", "/all-tools", "/remove-blank-pdf-pages", "/resize-pdf-pages", "/crop-shipping-label", "/compare-pdf", "/pdf-to-markdown"],
+    paths: ["/", "/all-tools", "/remove-blank-pdf-pages", "/resize-pdf-pages", "/crop-shipping-label", "/compare-pdf", "/pdf-to-markdown", "/crop-pdf", "/rotate-pdf", "/redact-pdf", "/ocr-pdf", "/scanned-pdf-to-text", "/pdf-to-text"],
   },
   {
     date: "2026-12-13",

@@ -51,9 +51,10 @@ test("the practice page fits every language and needs no PDF engine, upload or d
 test("drawing and signing stay inside the example", async ({ page }) => {
   await page.goto("/nl");
   const demo = page.locator("[data-practice]");
+  await page.locator('button[aria-haspopup="dialog"]').click();
   for (const name of ["Tekenen", "Ondertekenen"]) {
     await demo.getByRole("button", { name, exact: true }).click();
-    const pad = name === "Tekenen" ? demo.locator("svg[role=img]").first() : page.locator("dialog[open] svg[role=img]");
+    const pad = name === "Tekenen" ? demo.locator("svg[role=img]").first() : page.getByRole("dialog", { name: "Teken een voorbeeldhandtekening" }).getByRole("img");
     await pad.scrollIntoViewIfNeeded();
     const box = (await pad.boundingBox())!;
     await page.mouse.move(box.x + 20, box.y + 20);
@@ -64,6 +65,7 @@ test("drawing and signing stay inside the example", async ({ page }) => {
     await expect(demo.getByRole("button", { name: "Ongedaan maken" })).toBeEnabled();
     await expect(demo.locator("svg[role=img] path[d^=M]")).toHaveCount(name === "Tekenen" ? 1 : 2);
   }
+  await expect(page.getByRole("dialog", { name: "Probeer demo" })).toBeVisible();
   await expect(page).toHaveURL(/\/nl$/);
 });
 

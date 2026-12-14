@@ -20,3 +20,17 @@ export function clientMessages(locale: Exclude<SupportedLocale, "en">) {
     Object.entries(dictionaries[locale]).filter(([key]) => !serverCopy.has(key)),
   );
 }
+
+// The shared layout renders consent and the home page. Load the complete
+// editor/tool dictionary only in the two child routes that actually use it.
+const homeKeys = [
+  "Analytics preference", "Privacy details", "Decline", "Allow analytics",
+  "We use optional Google Analytics to understand which pages help users. PDF files and document contents are never sent to analytics.",
+  "Please choose a valid PDF file.", "Could not prepare this PDF.", "Choose PDF", "Opening PDF…",
+  "Drop your PDF here", "Text", "Highlight", "Sign", "Draw", "Undo", "Redo", "Signature",
+  "Page", "Close", "Clear", "Add Signature",
+];
+
+export function homeMessages(locale: Exclude<SupportedLocale, "en">) {
+  return Object.fromEntries(homeKeys.map(key => [key, dictionaries[locale][key]]));
+}

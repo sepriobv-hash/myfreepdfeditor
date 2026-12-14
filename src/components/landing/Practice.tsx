@@ -137,7 +137,7 @@ export function Practice({ labels, expanded, onExpand, onClose }: {
         </div>
       </div>
       <p className={s.caption} aria-live="polite"><MousePointer2 />{drawing ? drawHint : hint}</p>
-      <dialog ref={pad} aria-label={signHint} className={s.pad} onClose={() => setSignature("")}>
+      <dialog ref={pad} aria-label={signHint} className={s.pad} onClose={event => { event.stopPropagation(); setSignature(""); }}>
         <div><strong>{signHint}</strong><button aria-label={t("Close")} onClick={() => pad.current?.close()}><X /></button></div>
         <Ink label={signHint} value={signature} onStroke={line => setSignature(prev => prev + line)} />
         <div><button onClick={() => setSignature("")}>{t("Clear")}</button>
@@ -149,7 +149,7 @@ export function Practice({ labels, expanded, onExpand, onClose }: {
   );
 
   return expanded ? (
-    <dialog ref={dialog} className={s.expanded} aria-label={demo} onClose={onClose}>
+    <dialog ref={dialog} className={s.expanded} aria-label={demo} onClose={() => { setEditing(false); onClose(); }}>
       <button className={s.exit} aria-label={t("Close")} onClick={() => dialog.current?.close()}><X /></button>
       {view}
     </dialog>

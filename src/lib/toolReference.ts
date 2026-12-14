@@ -7,7 +7,7 @@ import { getToolGuide } from "./toolGuides";
 /** Public discovery files use the same facts, examples and limits as the tool pages. */
 export function toolReference(full: boolean) {
   const locales = indexableLocaleOptions.map(({ code, label }) =>
-    `- [${label} tools](${getAbsoluteLocalizedUrl(code, "/all-tools")})`);
+    `- [${label} editor](${getAbsoluteLocalizedUrl(code)}) · [${label} tools](${getAbsoluteLocalizedUrl(code, "/all-tools")})`);
   const pages = activePdfTools.map(original => {
     const tool = localizeTool(original, "en");
     const link = `[${tool.title}](${getAbsoluteLocalizedUrl("en", "/" + tool.slug)})`;
@@ -26,6 +26,8 @@ export function toolReference(full: boolean) {
   const body = [
     `# ${siteName}${full ? " tool reference" : ""}`,
     `> ${siteDescription}`,
+    "## Editing a PDF",
+    "Choose a PDF on the homepage to open the editor. Select text, add a signature or rearrange pages, then download a copy without an account or watermark. The Amalfi preview is for practice only. Use the sample PDF below the tools to try the full editor and export a file.",
     "## Choosing a tool",
     [
       "- Split makes one file per page or group. Extract puts the selected pages in one PDF. Merge combines documents or parts of documents.",

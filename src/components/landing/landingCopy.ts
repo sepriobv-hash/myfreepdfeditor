@@ -2,8 +2,8 @@ import type { SupportedLocale } from "@/lib/i18n";
 import { extraLocalePacks, type AddedLocale } from "@/lib/extraLocalePacks";
 
 const titles = {
-  en: "Free PDF Editor Online",
-  nl: "Gratis PDF bewerken en downloaden",
+  en: "Free online PDF editor",
+  nl: "Gratis online PDF-editor",
   de: "Kostenloser PDF-Editor online",
   fr: "Éditeur PDF gratuit en ligne",
   es: "Editor PDF gratis online",
@@ -11,7 +11,10 @@ const titles = {
 } as const;
 
 const searchTitles: Partial<Record<SupportedLocale, string>> = {
-  en: "Free PDF Editor Online – No Sign-Up or Watermark",
+  en: "Free online PDF editor – No Sign-Up or Watermark",
+  nl: "Gratis online PDF-editor – PDF bewerken zonder watermerk",
+  fr: "Éditeur PDF gratuit en ligne, sans inscription",
+  es: "Editor PDF gratis online sin registro ni marca de agua",
   de: "PDF online bearbeiten – kostenlos ohne Anmeldung",
   it: "Modificare PDF online gratis, senza registrazione",
 };

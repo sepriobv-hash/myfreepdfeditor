@@ -32,7 +32,7 @@ test("usage and CSP endpoints reject unsafe payloads", async ({ request }) => {
 test("homepage and localized metadata are accessible and index-safe", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.headers()["content-security-policy-report-only"]).toContain("default-src 'self'");
-  await expect(page.getByRole("heading", { level: 1, name: /Free PDF Editor Online/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Free online PDF editor/i })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /Drop your PDF here/i })).toBeVisible();
   await expect(page.locator("nav a").first()).toHaveAttribute("href", "/");
 

@@ -54,7 +54,7 @@ test("drawing and signing stay inside the example", async ({ page }) => {
   await page.locator('button[aria-haspopup="dialog"]').click();
   for (const name of ["Tekenen", "Ondertekenen"]) {
     await demo.getByRole("button", { name, exact: true }).click();
-    const pad = name === "Tekenen" ? demo.locator("svg[role=img]").first() : page.getByRole("dialog", { name: "Teken een voorbeeldhandtekening" }).getByRole("img");
+    const pad = name === "Tekenen" ? demo.locator("svg[role=img]").first() : page.getByRole("img", { name: "Teken een voorbeeldhandtekening", exact: true });
     await pad.scrollIntoViewIfNeeded();
     const box = (await pad.boundingBox())!;
     await page.mouse.move(box.x + 20, box.y + 20);

@@ -22,12 +22,13 @@ test('visible translation keys exist in every completed catalog', () => {
    const client = source.text.includes('"use client"') || source.text.includes("'use client'")
      || file.includes(path.join('lib', 'pdf', 'toolkit'));
    function visit(node: ts.Node) {
-    if (client && ts.isStringLiteral(node) && node.text in dictionaries.nl) {
-      clientKeys.add(node.text);
-      if (file.includes(path.join('components', 'landing')) || file.endsWith('GoogleAnalytics.tsx')) homeKeys.add(node.text);
-    }
+    if (client && ts.isStringLiteral(node) && node.text in dictionaries.nl) clientKeys.add(node.text);
     if (ts.isCallExpression(node) && node.expression.getText(source) === 't'
-        && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) keys.add(node.arguments[0].text);
+        && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
+      const key = node.arguments[0].text;
+      keys.add(key);
+      if (client && (file.includes(path.join('components', 'landing')) || file.endsWith('GoogleAnalytics.tsx'))) homeKeys.add(key);
+    }
     ts.forEachChild(node, visit);
    }
    visit(source);

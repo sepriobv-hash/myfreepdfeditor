@@ -236,10 +236,12 @@ export function DocumentWorkspace({
           <small>
             {text ? "PDF" : "PDF · PNG · JPG · WebP"} · 100 MB · {l.pages} ≤{" "}
             {task === "label" ? 40 : 100}
+            {!text && task !== "label" && (" · " + t("Images") + " ≤ 50")}
           </small>
           {!text && <PasteScreenshot copy={screen} onFiles={open} />}
           {!files.length && (
             <SampleFiles
+              folded={task === "label" ? screen.fold : undefined}
               screenshot={task === "label" ? screen.sample : undefined}
               slug={slug}
               onReady={(batch) => open(batch, true)}

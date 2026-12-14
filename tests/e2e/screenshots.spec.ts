@@ -235,3 +235,54 @@ test("all eleven editions announce screenshot support before hydration", async (
     expect(body).toContain("image/webp");
   }
 });
+
+test("batch screenshot workflows preserve image order and reject mixed PDF selections", async ({
+  page,
+}) => {
+  const files = ["public/examples/chart-1.png", "public/examples/chart-2.jpg"];
+  for (const slug of [
+    "rotate-pdf",
+    "redact-pdf",
+    "crop-pdf",
+    "ocr-pdf",
+    "scanned-pdf-to-text",
+    "pdf-to-text",
+    "remove-blank-pdf-pages",
+    "resize-pdf-pages",
+  ]) {
+    await page.goto("/" + slug);
+    await expect(input(page)).toHaveAttribute("multiple", "");
+    await input(page).setInputFiles(files);
+    await expect(page.locator("main fieldset").first(), slug).toBeVisible();
+    if (slug === "rotate-pdf") {
+      await page
+        .getByRole("button", { name: "Create file", exact: true })
+        .click();
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page
+          .getByRole("button", { name: "Download file", exact: true })
+          .click(),
+      ]);
+      const doc = await PDFDocument.load(await readFile((await file.path())!));
+      expect(doc.getPageCount()).toBe(2);
+      for (const [i, p] of doc.getPages().entries()) {
+        const { width, height } = await sharp(files[i]).metadata();
+        expect(p.getRotation().angle).toBe(90);
+        expect(p.getSize()).toEqual({
+          width: width! * 0.75,
+          height: height! * 0.75,
+        });
+      }
+    }
+  }
+  await page.goto("/nl/rotate-pdf");
+  await input(page).setInputFiles([
+    files[0],
+    "public/examples/pages-sample.pdf",
+  ]);
+  await expect(
+    page.getByText(screenCopy.nl.batch, { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("main fieldset")).toHaveCount(0);
+});

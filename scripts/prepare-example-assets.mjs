@@ -311,3 +311,29 @@ const screen = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1920
  <g fill="#8f3025">${code}<path d="M610 696H878M592 1006H892M592 1041H879M592 1076H817" stroke="#8f3025" stroke-width="14"/></g>
 </svg>`;
 await writeFile(directory+"label-screen.png",await sharp(Buffer.from(screen)).png().toBuffer());
+
+// A rotated three-symbol label above the fold, below a fragment of another sheet.
+const sideways = [0,1,0].map((id,i)=>{
+  let x=80;
+  return Array.from(demoRuns[id],(n,j)=>{
+    const width=Number(n)*(i?3:2);
+    const bar=j%2===0 ? `<rect x="${x}" y="${335+i*108}" width="${width}" height="${i?76:40}"/>`:"";
+    x+=width;
+    return bar;
+  }).join("");
+}).join("");
+const fold = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1600">
+  <rect width="760" height="1600" fill="#121212"/>
+  <rect width="760" height="168" fill="#797979"/>
+  <rect x="7" y="168" width="746" height="218" fill="white"/>
+  <rect x="15" y="400" width="730" height="1032" fill="white"/>
+  <g transform="translate(15 916) rotate(-90)" fill="#191919">
+    <path d="M75 48H230M75 98H415M75 126H395M75 150H274M75 216H360" stroke="#444" stroke-width="12"/>
+    <path d="M62 183H454M62 304H454" stroke="#555" stroke-width="2"/>
+    <path d="M75 264H414" stroke="#222" stroke-width="32"/>
+    ${sideways}
+  </g>
+  <path d="M25 916H734" stroke="#222" stroke-width="3"/>
+  <path d="M250 924H510M85 1008H160M445 1008H508M85 1102H650M85 1125H635M85 1148H661M85 1171H467M85 1290H315M384 1290H621" stroke="#963322" stroke-width="7"/>
+</svg>`;
+await writeFile(directory+"fold-screen.png",await sharp(Buffer.from(fold)).png().toBuffer());

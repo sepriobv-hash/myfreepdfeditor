@@ -12,6 +12,7 @@ import {
 } from "../pdf/toolkit/core";
 import {
   fit,
+  labelFrames,
   full,
   mm,
   paperSize,
@@ -108,7 +109,7 @@ async function inspectPage(page: PDFPageProxy, task: string): Promise<Sheet> {
       box,
       annotations,
       excluded: false,
-      angle: suggestion && box.w * width > box.h * height ? 90 : 0,
+      angle: suggestion?.angle ?? 0,
     };
   } finally {
     releaseCanvas(canvas);
@@ -189,6 +190,13 @@ export async function exportPages(
     .map((s, i) => (s.excluded ? -1 : i))
     .filter((i) => i >= 0);
   if (!selected.length) throw new Error("INVALID_PAGES");
+  const output = selected.flatMap((i) => {
+    const sheet = sheets[i];
+    const frames =
+      task === "label" && sheet.allLabels ? labelFrames(sheet) : [sheet];
+    return frames.map((frame) => ({ i, sheet: { ...sheet, ...frame } }));
+  });
+  if (task === "label" && output.length > 40) throw new Error("LIMIT");
   const bytes = sheets[0]?.original ? null : await pdfBytes(file);
   const [W, H] = paperSize(sheets[0], options);
   const source =
@@ -204,9 +212,8 @@ export async function exportPages(
       const kept = await out.copyPages(source, selected);
       for (const p of kept) out.addPage(p);
     } else
-      for (const [n, i] of selected.entries()) {
+      for (const [n, { i, sheet: s }] of output.entries()) {
         checkCancelled(job.signal);
-        const s = sheets[i];
         const target = out.addPage([W, H]);
         const pad = options.margin * mm;
         if (task === "label" && s.original) {
@@ -252,7 +259,7 @@ export async function exportPages(
             });
           }
         }
-        job.progress(Math.round(((n + 1) * 95) / selected.length));
+        job.progress(Math.round(((n + 1) * 95) / output.length));
       }
     checkCancelled(job.signal);
     const suffix =

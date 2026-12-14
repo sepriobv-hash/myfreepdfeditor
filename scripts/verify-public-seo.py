@@ -13,15 +13,12 @@ import xml.etree.ElementTree as ET
 BASE = 'https://www.myfreepdfeditor.com'
 ORIGIN = BASE
 LOCALES = ['en','nl','de','fr','es','it','pt-BR','id','tr','pl','hi']
-EDITORIAL_LOCALES = LOCALES[:6]
-LIMITED = {'about','privacy','terms'}
-INFORMATION = LIMITED | {'security','how-it-works'}
+INFORMATION = {'about','privacy','terms','security','how-it-works'}
 def expected_alternates(url):
     segments = url[len(BASE):].strip('/').split('/')
     locale = segments.pop(0) if segments[0] in LOCALES[1:] else 'en'
     suffix = '/' + '/'.join(segments) if any(segments) else ''
-    editions = EDITORIAL_LOCALES if suffix.lstrip('/') in LIMITED else LOCALES
-    targets = {lang: BASE + ('' if lang == 'en' else '/' + lang) + suffix for lang in editions}
+    targets = {lang: BASE + ('' if lang == 'en' else '/' + lang) + suffix for lang in LOCALES}
     targets['x-default'] = targets['en']
     return locale, suffix, targets
 
@@ -172,7 +169,7 @@ def main():
     assert slugs, 'Expected tool routes in source checkout'
     locales=LOCALES
     paths=slugs | {'','all-tools','about','security','how-it-works','privacy','terms'}
-    expected={BASE+('' if lang=='en' else '/'+lang)+('/'+path if path else '') for lang in locales for path in paths if path not in LIMITED or lang in EDITORIAL_LOCALES}
+    expected={BASE+('' if lang=='en' else '/'+lang)+('/'+path if path else '') for lang in locales for path in paths}
     status,xml,_,_=fetch(BASE+'/sitemaps/pages.xml')
     root = ET.fromstring(xml)
     urls=[n.text for n in root.findall('{*}url/{*}loc')]

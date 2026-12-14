@@ -51,9 +51,9 @@ export const copy = {
       useCase:
         "A USPS return sheet has a label above the receipt. Leave a white border around the barcode and keep the receipt on the original sheet for your records.",
       action:
-        "Adjust the frame around one label per page. Check the paper size and print a test at actual size.",
+        "Check the frame and orientation. If several labels are detected, choose one or print each on a separate page.",
       limitation:
-        "Exports a print image. Check every code and address. A suggested crop can miss parts of a label.",
+        "The tool looks for barcodes, QR patterns, fold lines and page edges. It can miss a label or group codes incorrectly. Check each crop before you print.",
       question: "Are 4 × 6 inches and 100 × 150 mm identical?",
       answer:
         "A 4 × 6 inch roll is 101.6 × 152.4 mm. Match both the PDF size and the print driver to the stock in your printer.",
@@ -131,9 +131,9 @@ export const copy = {
       useCase:
         "Je PostNL-retourlabel staat samen met de retourinstructies op één A4. Laat de instructies buiten het kader en neem de witte ruimte rond de barcode mee.",
       action:
-        "Controleer het kader op elke pagina, kies de maat van je rol en print één testlabel op ware grootte.",
+        "Controleer het kader en de draairichting. Bij meerdere herkende labels kun je er één kiezen of elk label op een eigen pagina afdrukken.",
       limitation:
-        "Je krijgt één afbeelding per gekozen pagina in een nieuwe pdf. De voorgestelde uitsnede kan een deel van het adres missen.",
+        "De tool zoekt streepjescodes, QR-patronen, vouwlijnen en paginaranden. Hij kan een label missen of codes verkeerd groeperen. Controleer elke uitsnede voor het afdrukken.",
       question: "Is A6 hetzelfde als 10 bij 15 cm?",
       answer:
         "A6 meet 105 × 148 mm. Voor een rol van 10 bij 15 cm kies je 100 × 150 mm in de tool én in het afdrukvenster.",
@@ -211,9 +211,9 @@ export const copy = {
       useCase:
         "Auf dem DHL-Retourenschein steht unter dem Etikett ein Abschnitt für deine Unterlagen. Rahme das komplette Label ein und lasse rund um den Strichcode etwas Weißraum.",
       action:
-        "Prüfe pro Seite ein Etikett, wähle das Rollenformat und drucke ein Probeetikett in tatsächlicher Größe.",
+        "Prüfe Ausschnitt und Ausrichtung. Bei mehreren erkannten Etiketten kannst du eines auswählen oder jedes auf einer eigenen Seite drucken.",
       limitation:
-        "Der Ausschnitt wird als Bild gespeichert. Prüfe Adresse und Codes, da der Vorschlag Teile abschneiden kann.",
+        "Die Erkennung nutzt Barcodes, QR-Muster, Falzlinien und Seitenränder. Sie kann Etiketten übersehen oder Codes falsch zuordnen. Prüfe jeden Ausschnitt vor dem Druck.",
       question: "Passt DIN A6 auf eine Rolle mit 100 × 150 mm?",
       answer:
         "DIN A6 misst 105 × 148 mm. Wähle die tatsächliche Etikettengröße auch im Druckertreiber.",
@@ -291,9 +291,9 @@ export const copy = {
       useCase:
         "Votre bordereau Colissimo inclut un justificatif à conserver. Encadrez uniquement la partie à coller sur le colis, avec une zone blanche autour du code-barres.",
       action:
-        "Vérifiez une étiquette par page et choisissez la taille du rouleau. Imprimez un essai à taille réelle.",
+        "Vérifiez le cadre et le sens de lecture. Si plusieurs étiquettes sont détectées, sélectionnez-en une ou imprimez chacune sur une page distincte.",
       limitation:
-        "Le PDF contient des images des zones retenues. Vérifiez l’adresse et chaque code, car le cadre proposé peut être incomplet.",
+        "La détection utilise les codes-barres, les motifs QR, les plis et les bords de page. Elle peut oublier une étiquette ou mal regrouper les codes. Vérifiez le cadrage avant impression.",
       question: "Le format A6 correspond-il à 10 × 15 cm ?",
       answer:
         "Le format A6 mesure 105 × 148 mm. Pour un rouleau de 10 × 15 cm, réglez également le pilote sur 100 × 150 mm.",
@@ -371,9 +371,9 @@ export const copy = {
       useCase:
         "Tu devolución de Correos incluye instrucciones debajo de la etiqueta. Conserva el justificante aparte y deja un margen blanco alrededor del código de barras.",
       action:
-        "Encuadra una etiqueta por página y elige el tamaño del rollo. Imprime una prueba a tamaño real.",
+        "Comprueba el recorte y la orientación. Si se detectan varias etiquetas, elige una o imprime cada una en una página aparte.",
       limitation:
-        "El recorte se guarda como imagen. Revisa la dirección y los códigos porque el marco sugerido puede cortar algún dato.",
+        "La herramienta busca códigos de barras, patrones QR, pliegues y bordes de página. Puede omitir una etiqueta o agrupar mal los códigos. Revisa cada recorte antes de imprimir.",
       question: "¿Es igual A6 que 10 × 15 cm?",
       answer:
         "A6 mide 105 × 148 mm. Si el rollo es de 10 × 15 cm, selecciona 100 × 150 mm también en el controlador.",
@@ -451,9 +451,9 @@ export const copy = {
       useCase:
         "Un reso con Poste Italiane include una sezione da conservare. Racchiudi nel riquadro solo la parte da incollare sul pacco, lasciando spazio bianco attorno al codice a barre.",
       action:
-        "Controlla un’etichetta per pagina e scegli la misura del rotolo. Fai una stampa di prova al 100%.",
+        "Controlla il riquadro e l’orientamento. Se vengono rilevate più etichette, scegline una o stampale su pagine separate.",
       limitation:
-        "Il ritaglio viene salvato come immagine. Verifica indirizzo e codici perché il riquadro proposto può tagliare alcuni dati.",
+        "Il riconoscimento usa codici a barre, motivi QR, pieghe e bordi della pagina. Può saltare un’etichetta o raggruppare male i codici. Verifica ogni ritaglio prima di stampare.",
       question: "A6 equivale a 10 × 15 cm?",
       answer:
         "Il formato A6 misura 105 × 148 mm. Per un rotolo da 10 × 15 cm scegli 100 × 150 mm anche nel driver.",
@@ -531,9 +531,9 @@ export const copy = {
       useCase:
         "A folha da sua loja traz a etiqueta dos Correios junto com a declaração de conteúdo. Guarde a declaração separadamente e preserve a borda branca ao redor do código de barras.",
       action:
-        "Enquadre uma etiqueta por página, escolha a medida do rolo e imprima um teste em tamanho real.",
+        "Confira o recorte e a orientação. Se houver várias etiquetas detectadas, escolha uma ou imprima cada uma em uma página separada.",
       limitation:
-        "Cada recorte vira uma imagem no PDF. Confira endereço e códigos porque a sugestão de corte pode deixar dados de fora.",
+        "A ferramenta procura códigos de barras, padrões de QR Code, dobras e bordas da página. Pode ignorar uma etiqueta ou agrupar códigos de forma incorreta. Confira os recortes antes de imprimir.",
       question: "A6 é igual a 10 × 15 cm?",
       answer:
         "O papel A6 mede 105 × 148 mm. Para uma etiqueta de 10 × 15 cm, selecione 100 × 150 mm também no driver.",
@@ -611,9 +611,9 @@ export const copy = {
       useCase:
         "Hasil cetak pesanan Shopee memuat resi dan daftar barang dalam satu lembar. Sisakan ruang putih di sekeliling kode batang dan simpan daftar barang untuk pengepakan.",
       action:
-        "Bingkai satu resi per halaman. Pilih ukuran gulungan dan uji cetak pada skala 100%.",
+        "Periksa bingkai dan arah label. Jika ada beberapa label yang terdeteksi, pilih satu atau cetak masing-masing di halaman terpisah.",
       limitation:
-        "Potongan disimpan sebagai gambar dalam PDF. Pastikan alamat dan kode lengkap karena bingkai awal bisa meleset.",
+        "Alat ini mencari kode batang, pola QR, garis lipatan, dan tepi halaman. Ada label yang mungkin terlewat atau kode yang salah dikelompokkan. Periksa hasil potongan sebelum mencetak.",
       question: "Apakah A6 sama dengan 10 × 15 cm?",
       answer:
         "A6 berukuran 105 × 148 mm. Untuk gulungan 10 × 15 cm, pilih 100 × 150 mm juga di pengaturan printer.",
@@ -691,9 +691,9 @@ export const copy = {
       useCase:
         "Trendyol sipariş çıktısında ürün listesiyle kargo barkodu aynı sayfadaysa listeyi paketleme için saklayın. Barkodun çevresinde beyaz pay bırakın.",
       action:
-        "Her sayfada bir etiketi çerçeveye alın. Rulo ölçüsünü seçip gerçek boyutta deneme baskısı yapın.",
+        "Çerçeveyi ve yönü kontrol edin. Birden fazla etiket algılanırsa birini seçin veya her birini ayrı bir sayfaya yazdırın.",
       limitation:
-        "Kırpılan alan PDF içinde resim olarak kaydedilir. Önerilen çerçeve eksik kalabileceğinden adresi ve kodları kontrol edin.",
+        "Araç barkodları, QR desenlerini, katlama çizgilerini ve sayfa kenarlarını arar. Bazı etiketleri atlayabilir veya kodları yanlış gruplandırabilir. Yazdırmadan önce her kesiti kontrol edin.",
       question: "A6 ile 10 × 15 cm aynı mı?",
       answer:
         "A6 ölçüsü 105 × 148 mm’dir. Rulo 10 × 15 cm ise yazıcı ayarlarında da 100 × 150 mm seçin.",
@@ -771,9 +771,9 @@ export const copy = {
       useCase:
         "Na wydruku z Allegro etykiecie InPost towarzyszą dane zamówienia. Zachowaj je do pakowania, a wokół kodu kreskowego zostaw biały margines.",
       action:
-        "Zaznacz jedną etykietę na stronie, wybierz rozmiar rolki i wykonaj próbny wydruk w skali 100%.",
+        "Sprawdź ramkę i orientację. Jeśli narzędzie wykryje kilka etykiet, wybierz jedną lub wydrukuj każdą na osobnej stronie.",
       limitation:
-        "Każdy wycinek trafia do PDF jako obraz. Sprawdź adres i kody, bo proponowany kadr może pominąć część etykiety.",
+        "Narzędzie szuka kodów kreskowych, wzorów QR, linii zgięcia i krawędzi stron. Może pominąć etykietę lub błędnie połączyć kody. Sprawdź każdy wycinek przed wydrukiem.",
       question: "Czy A6 to dokładnie 10 × 15 cm?",
       answer:
         "A6 ma wymiary 105 × 148 mm. Do rolki 10 × 15 cm wybierz 100 × 150 mm również w sterowniku drukarki.",
@@ -851,9 +851,9 @@ export const copy = {
       useCase:
         "Meesho के ऑर्डर में एक ही शीट पर लेबल और इनवॉइस हैं। इनवॉइस अलग रखें और बारकोड के चारों तरफ़ सफ़ेद जगह छोड़कर लेबल चुनें।",
       action:
-        "हर पन्ने पर एक लेबल घेरें। रोल का आकार चुनकर पहले 100% पर एक टेस्ट प्रिंट निकालें।",
+        "फ़्रेम और दिशा जाँचें। कई लेबल मिलने पर कोई एक चुनें या हर लेबल अलग पेज पर प्रिंट करें।",
       limitation:
-        "हर कटे हुए हिस्से को चित्र के रूप में सहेजा जाता है। सुझाए गए फ़्रेम से पता या कोड कट सकता है, इसलिए जाँच लें।",
+        "यह टूल बारकोड, QR पैटर्न, मोड़ की रेखाएँ और पेज के किनारे ढूँढता है। कोई लेबल छूट सकता है या अलग-अलग लेबल के कोड एक साथ चुने जा सकते हैं। प्रिंट करने से पहले हर कटाव जाँचें।",
       question: "क्या 4 × 6 इंच और 100 × 150 मिमी बराबर हैं?",
       answer:
         "4 × 6 इंच का माप 101.6 × 152.4 मिमी है। प्रिंटर की सेटिंग में भी अपने रोल का सही आकार चुनें।",

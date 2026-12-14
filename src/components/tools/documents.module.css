@@ -361,3 +361,26 @@
 .frameBox {
   outline-offset: -2px;
 }
+
+.labels {
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d6cbbd;
+  border-radius: 0.7rem;
+  margin: 0.5rem 0 0.9rem;
+}
+.labels legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+.labels [aria-pressed="true"] {
+  border-color: #ad3628;
+  background: #fff3ef;
+  color: #96261d;
+}
+.miniature {
+  height: 2.5rem;
+  max-width: 3.25rem;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px #e6dbcf;
+}

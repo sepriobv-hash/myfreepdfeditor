@@ -72,7 +72,7 @@ export function localizeTool(tool: PdfTool, locale: SupportedLocale): PdfTool {
 
   const faqs: PdfTool["faqs"] = [];
   if (added && "faq" in added) faqs.push({ question: t(added.faq.question), answer: t(added.faq.answer) });
-  if (education && !entry) faqs.push({ question: t(education.question), answer: t(education.answer) });
+  if (education) faqs.push({ question: t(education.question), answer: t(education.answer) });
   faqs.push(
     { question: t("Is this tool free?"), answer: t("Yes. No account is needed and no watermark is added to your PDF.") },
     { question: t("Are my PDF files uploaded to a server?"), answer: t("PDF processing happens on your device. Temporary browser storage may be used to open a selected PDF in the editor.") },
@@ -85,6 +85,6 @@ export function localizeTool(tool: PdfTool, locale: SupportedLocale): PdfTool {
     intro, steps, limitation, faqs,
     uploadTitle: added || entry ? title : t("Drop your PDF here"),
     uploadDescription: intro,
-    useCase: entry ? entry.description : t(added ? added.example : education.useCase),
+    useCase: t(added ? added.example : education.useCase),
   }, locale);
 }

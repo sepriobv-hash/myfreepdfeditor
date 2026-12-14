@@ -1,7 +1,7 @@
 "use client";
-import {PasteScreenshot} from "../PasteScreenshot";
-import {documentAccept,isScreenshot} from "@/lib/documents/screenshots";
-import type {ScreenCopy} from "@/lib/documents/screenCopy";
+import { PasteScreenshot } from "../PasteScreenshot";
+import { documentAccept, isScreenshot } from "@/lib/documents/screenshots";
+import type { ScreenCopy } from "@/lib/documents/screenCopy";
 import { displayFileSize } from "@/lib/fileSize";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -138,6 +138,7 @@ export function ToolkitPanel({
     wordInput = workflow === "word-to-pdf",
     editingArea = workflow === "crop" || workflow === "redact";
   const screenshots = editingArea || workflow === "rotate" || workflow === "ocr" || plainText;
+  const imageLimit = workflow === "ocr" || plainText ? 20 : 50;
   const accept = screenshots ? documentAccept : pngInput ? "image/png,.png" : images
     ? "image/jpeg,image/png,.jpg,.jpeg,.png"
     : wordInput
@@ -178,9 +179,14 @@ export function ToolkitPanel({
         source,
         fileSizeBucket: fileSizeBucket(incoming[0].size),
       });
+      const screenshot = screenshots && incoming.every(isScreenshot);
+      if (screenshots && incoming.length > 1 && !screenshot) {
+        setError(screen.batch);
+        return;
+      }
       if (
         incoming.reduce((n, f) => n + f.size, 0) > 100 * 1024 * 1024 ||
-        incoming.length > (images ? 50 : 1)
+        incoming.length > (images ? 50 : screenshot ? imageLimit : 1)
       )
         throw new Error("LIMIT");
       if (images) {
@@ -198,12 +204,14 @@ export function ToolkitPanel({
         if (!/\.docx$/i.test(incoming[0].name)) throw new Error("INVALID_DOCX");
         if (incoming[0].size > 30 * 1024 * 1024) throw new Error("LIMIT");
       } else {
-        const screenshot=screenshots && isScreenshot(incoming[0]);
         if (screenshot) {
-          const {imageDocument}=await import("@/lib/documents/imagePages");
-          incoming=[await imageDocument(incoming,{signal:new AbortController().signal,progress:()=>{}})];
+          const { imageDocument } = await import("@/lib/documents/imagePages");
+          incoming = [await imageDocument(incoming, {
+            signal: new AbortController().signal,
+            progress: () => {},
+          })];
           if (id !== generation.current || !mounted.current) return;
-          if(plainText)setReadScans(true);
+          if (plainText) setReadScans(true);
         }
         const b = await pdfBytes(incoming[0]);
         const source = await openPdf(
@@ -440,7 +448,7 @@ export function ToolkitPanel({
             {t(reading ? "Reading document…" : images || wordInput || screenshots ? "Choose files" : "Choose PDF")}
           </button>
           {!reading && screenshots && <div className="mt-2 space-y-3">
-            <p className="text-sm text-muted">PDF · PNG · JPG · WebP</p>
+            <p className="text-sm text-muted">1 PDF · {t("Images")} ≤ {imageLimit} · PNG · JPG · WebP</p>
             <PasteScreenshot copy={screen} onFiles={incoming=>void choose(incoming)}/>
           </div>}
           {!reading && <SampleFiles slug={slug} onReady={samples => void choose(samples, "sample")} />}
@@ -450,7 +458,7 @@ export function ToolkitPanel({
         ref={picker.ref}
         type="file"
         accept={accept}
-        multiple={images}
+        multiple={images || screenshots}
         aria-label={t("Choose files")}
         className="sr-only"
         disabled={busy || reading}

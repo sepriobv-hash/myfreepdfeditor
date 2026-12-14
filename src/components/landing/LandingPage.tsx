@@ -1,3 +1,5 @@
+import { taskSlugs } from "@/lib/documents/tasks";
+import { DocumentExamples } from "./DocumentExamples";
 import { ArrowRight, Check, FilePenLine, FileType, Files, Minimize2, Scissors, ShieldCheck, Signature } from "lucide-react";
 import { ProductData } from "@/components/brand/StructuredData";
 import { siteName } from "@/lib/site";
@@ -37,7 +39,7 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
   return (
     <main className={s.home}>
       <ProductData locale={locale} name={siteName} description={copy.description} faqs={faqs}
-        features={shortcuts.map(([slug]) => name(slug))} />
+        features={[...shortcuts.map(([slug]) => name(slug)), ...Object.values(taskSlugs).map(name)]} />
       <SiteHeader locale={locale} path="/" t={t} homeAction={open} />
 
       <LandingUpload locale={locale} labels={demo} checks={
@@ -80,6 +82,7 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
           <ol>{steps.map((step, i) => <li key={step}><span aria-hidden="true">{i + 1}</span>{step}</li>)}</ol>
         </div>
       </section>
+      <DocumentExamples locale={locale} />
       <TaskGuide locale={locale} />
       <section id="faq" className="site-wrap grid gap-4 border-t border-line py-9 sm:py-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <h2 className="site-title text-3xl sm:text-4xl">{t("FAQ")}</h2>

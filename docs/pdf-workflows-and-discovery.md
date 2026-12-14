@@ -18,7 +18,22 @@ The changes address three different jobs. Split produces separate documents. Ext
 | /flatten-pdf-form | Flatten the same form sample directly | ABC-104 stays visible on the page, with no interactive fields |
 | /word-to-pdf | Create a PDF from the example DOCX | The text ABC-104 remains selectable |
 | /jpg-to-pdf and /png-to-pdf | Use the two charts and reverse their order | The decreasing chart precedes the increasing chart in one two-page PDF |
+| /remove-blank-pdf-pages | Select detected blanks, examine page 4 and confirm | Page 2 is removed. Pages 1, 3 and the faint oval on page 4 remain |
+| /resize-pdf-pages | Choose A4 and 8 mm margins | Three A4 pages in source order. The Letter, A4 and landscape A5 captions remain selectable |
+| /crop-shipping-label | Verify both frames and choose a paper size matching the roll | Two raster labels with synthetic Code 128 symbols DEMO-01 and DEMO-02. The red receipt should be absent |
+| /compare-pdf | Open both practice documents | Amount 120 becomes 145 and the term changes from 3 to 5 days. The report lists both changes |
+| /pdf-to-markdown | Review both source pages and switch off repeated lines | Two headings, two lists and simple tables in an editable UTF-8 Markdown file |
 | /all-tools | Search for `join pdf`, then clear the filter | Merge is discoverable by intent. Clearing restores the full directory |
+
+## Document tools
+
+Use `tests/e2e/document-tools.spec.ts` with a production build and Poppler. Practice PDFs are generated at build time. The text examples follow the selected language. Only use synthetic documents in tests, screenshots and reports.
+
+- A blank suggestion requires a white rendered page without text or annotations. Dust or a faint signature can trigger review. Inspect the enlarged detail and the full page. Only the visitor confirms deletion.
+- Resize fits by default. Filling paper can clip the edges. Inspect the preview. Interactive annotations can become image content. Keep the signed original.
+- Frame one label per source page. Rotate and skip individually. A bulk frame uses relative coordinates. Check each resulting page. Print at actual size on the corresponding stock and scan a physical proof before a batch.
+- The text tools read selectable text in PDF content order. Image-only pages are listed. Compare ignores layout and normalizes whitespace. Check column order, table headers, formulas and inferred headings against the source. Keep a copy of the original file.
+- Limits per input are 100 MB and 100 pages, or 40 pages for labels. Text extraction is capped at 500,000 characters per document. Comparison is bounded to 60,000 tokens per document and a limited edit distance and runtime.
 
 ## What to check with real documents
 

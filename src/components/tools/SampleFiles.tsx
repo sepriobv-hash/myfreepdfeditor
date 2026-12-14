@@ -10,6 +10,11 @@ import { filePractice, practiceCopy } from "@/lib/practiceCopy";
 import { fetchSample, getSampleLabels, type SampleName } from "@/lib/samplePdf";
 
 const examples: Record<string, SampleName[]> = {
+  "remove-blank-pdf-pages": ["blanks"],
+  "resize-pdf-pages": ["sizes"],
+  "crop-shipping-label": ["labels"],
+  "compare-pdf": ["old", "new"],
+  "pdf-to-markdown": ["notes"],
   "edit-pdf": ["editing"],
   "edit-pdf-text": ["editing"],
   "add-text-to-pdf": ["editing"],
@@ -62,7 +67,7 @@ export function SampleFiles({ slug, onReady }: { slug: string; onReady: (files: 
     controller.current = task;
     setLoading(names[0]);
     try {
-      const files = await Promise.all(names.map(name => fetchSample(name, task.signal)));
+      const files = await Promise.all(names.map(name => fetchSample(name, task.signal, locale)));
       if (!task.signal.aborted) onReady(files);
     } catch {
       if (!task.signal.aborted) notify(formatLabel ? fileError : error, "error");

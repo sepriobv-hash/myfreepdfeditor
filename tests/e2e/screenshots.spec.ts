@@ -189,6 +189,38 @@ test("a screenshot can be resized, cropped, rotated, redacted, reviewed or sent 
     await expect(input(page)).not.toHaveAttribute("accept", /image\/png/);
   }
 });
+test("visitors can find the screenshot workflows by their local names", async ({
+  page,
+}) => {
+  for (const [locale, term] of [
+    ["nl", "schermafbeelding"],
+    ["fr", "capture d’écran"],
+    ["es", "captura de pantalla"],
+    ["pl", "zrzut ekranu"],
+  ]) {
+    await page.goto("/" + locale + "/all-tools");
+    await page.getByRole("searchbox").fill(term);
+    const cards = page.locator("a[data-tool-slug]");
+    await expect(cards.first()).toBeVisible();
+    const found = await cards.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("data-tool-slug")),
+    );
+    expect(found).toEqual(
+      expect.arrayContaining([
+        "crop-shipping-label",
+        "resize-pdf-pages",
+        "remove-blank-pdf-pages",
+        "rotate-pdf",
+        "crop-pdf",
+        "redact-pdf",
+        "ocr-pdf",
+        "scanned-pdf-to-text",
+        "pdf-to-text",
+      ]),
+    );
+    expect(found).not.toContain("pdf-to-markdown");
+  }
+});
 test("all eleven editions announce screenshot support before hydration", async ({
   request,
 }) => {

@@ -1,3 +1,4 @@
+import { englishDocumentTools } from "./documents/catalog";
 import { additionalPdfTools } from "./additionalPdfTools";
 export type ToolCategory = "Edit" | "Sign" | "Annotate" | "Organize" | "Optimize" | "Convert" | "Protect";
 
@@ -507,6 +508,7 @@ export const activePdfTools: PdfTool[] = [
       },
     ],
   },
+  ...englishDocumentTools,
 ];
 
 export const plannedPdfTools = [

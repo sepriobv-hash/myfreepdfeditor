@@ -26,12 +26,13 @@ const formats = {
   "document-sample.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 } as const;
 
-type PdfExample = "editing" | "pages" | "compression" | "mixed" | "form";
+type PdfExample = "blanks" | "sizes" | "labels" | "old" | "new" | "notes" | "editing" | "pages" | "compression" | "mixed" | "form";
 export type SampleName = PdfExample | keyof typeof formats;
 
-export async function fetchSample(sample: SampleName, signal?: AbortSignal) {
+export async function fetchSample(sample: SampleName, signal?: AbortSignal, locale: SupportedLocale = "en") {
   const externalFormat = Object.hasOwn(formats, sample);
-  const name = externalFormat ? sample : `${sample}-sample.pdf`;
+  const prefix = ["old", "new", "notes"].includes(sample) ? locale + "-" : "";
+  const name = externalFormat ? sample : `${prefix}${sample}-sample.pdf`;
   const type = externalFormat ? formats[sample as keyof typeof formats] : "application/pdf";
   const response = await fetch(`/examples/${name}`, { signal });
   if (!response.ok) throw new Error("Sample file unavailable");

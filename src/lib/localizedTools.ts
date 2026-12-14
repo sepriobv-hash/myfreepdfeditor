@@ -1,3 +1,5 @@
+import { documentTool } from "./documents/catalog";
+import { taskFor } from "./documents/tasks";
 import { reviewCopy } from "./textReviewCopy";
 import { applySearchCopy } from "./toolSearchCopy";
 import { additionalToolContent } from "./additionalPdfTools";
@@ -39,6 +41,8 @@ function toolLimit(tool: PdfTool) {
 
 export function localizeTool(tool: PdfTool, locale: SupportedLocale): PdfTool {
   const t = translators[locale];
+  const task = taskFor(tool.slug);
+  if (task) return documentTool(task, locale, t);
   const entry = extraToolCopy[locale as AddedLocale]?.[tool.slug];
   const added = additionalToolContent.find(item => item.slug === tool.slug);
   const title = entry?.title ?? (added ? t(added.name) :

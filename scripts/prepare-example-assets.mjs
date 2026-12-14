@@ -1,3 +1,4 @@
+import "regenerator-runtime/runtime.js";
 // Build deterministic, synthetic practice documents without any user files.
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import sharp from 'sharp';
@@ -177,3 +178,104 @@ part("word/document.xml", `<w:document xmlns:w="http://schemas.openxmlformats.or
   </w:body>
 </w:document>`);
 await writeFile(directory + "document-sample.docx", await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+
+// Neutral page samples and local-language text for the five document tools.
+async function practice(name, draw) {
+  const doc = await PDFDocument.create();
+  doc.setCreationDate(new Date("2026-01-01T00:00:00Z"));
+  doc.setModificationDate(new Date("2026-01-01T00:00:00Z"));
+  doc.registerFontkit(fontkit);
+  const latin = await doc.embedFont(StandardFonts.Helvetica);
+  await draw(doc, latin);
+  await writeFile(directory + name + "-sample.pdf", await doc.save());
+}
+
+await practice("blanks", (doc, font) => {
+  for (let i=1;i<=4;i++) {
+    const page=doc.addPage([595,842]);
+    if (i%2) {
+      page.drawText("PDF / 0"+i, {x:62,y:700,font,size:38,color:ink});
+      for(let n=0;n<6;n++)page.drawRectangle({x:62,y:620-36*n,width:n%3===2?260:450,height:7,color:line});
+    }
+    if(i===4)page.drawEllipse({x:440,y:120,xScale:52,yScale:27,borderColor:rgb(.8,.8,.8),borderWidth:2});
+  }
+});
+await practice("sizes", (doc, font) => {
+  for (const [w,h,title] of [[612,792,"Letter"],[595,842,"A4"],[595,420,"A5"]]){
+    const page=doc.addPage([w,h]);
+    page.drawRectangle({x:24,y:24,width:w-48,height:h-48,borderColor:red,borderWidth:3});
+    page.drawText(title,{x:52,y:h-110,size:38,font,color:ink});
+    page.drawText("01  /  02  /  03",{x:52,y:60,size:18,font,color:ink});
+  }
+});
+await practice("labels", (doc,font) => {
+  for(let i=1;i<=2;i++){
+    const page=doc.addPage([595,842]);
+    page.drawRectangle({x:48,y:370,width:282,height:423,borderColor:ink,borderWidth:2});
+    page.drawText("DEMO  /  0"+i,{x:70,y:738,size:28,font,color:ink});
+    page.drawText("A-104   >   B-20"+i,{x:70,y:640,size:20,font,color:ink});
+    // Code 128-B. Fixed demo symbols with a checksum, never a carrier tracking ID.
+    const runs=i===1 ? "2112141123131321131131231331211221321231221232211143112331112"
+                    : "2112141123131321131131231331211221321231222232112122222331112";
+    let x=77;
+    for(const [n,run] of Array.from(runs).entries()){
+      const width=Number(run)*2;
+      if(n%2===0)page.drawRectangle({x,y:430,width,height:88,color:ink});
+      x+=width;
+    }
+    page.drawText("DEMO-0"+i,{x:160,y:400,size:12,font,color:ink});
+    page.drawText("00   /   0000",{x:48,y:187,size:22,font,color:red});
+  }
+});
+const vocabulary = {
+  en:["Estimate","Amount","Delivery","days","Review","Check the amount against the order","Confirm the delivery date","Item","Price"],
+  nl:["Offerte","Bedrag","Levering","dagen","Controle","Vergelijk het bedrag met de bestelling","Bevestig de leverdatum","Artikel","Prijs"],
+  de:["Angebot","Betrag","Lieferzeit","Tage","Prüfung","Betrag mit Bestellung abgleichen","Liefertermin bestätigen","Artikel","Preis"],
+  fr:["Devis","Montant","Livraison","jours","Vérification","Vérifier le montant de la commande","Confirmer la date de livraison","Article","Prix"],
+  es:["Presupuesto","Importe","Entrega","días","Revisión","Comprobar el importe del pedido","Confirmar la fecha de entrega","Artículo","Precio"],
+  it:["Preventivo","Importo","Consegna","giorni","Verifica","Controllare il totale dell’ordine","Confermare la data di consegna","Articolo","Prezzo"],
+  "pt-BR":["Orçamento","Valor","Entrega","dias","Revisão","Conferir o valor do pedido","Confirmar a data de entrega","Item","Preço"],
+  id:["Penawaran","Jumlah","Pengiriman","hari","Pemeriksaan","Periksa jumlah pesanan","Konfirmasi tanggal pengiriman","Barang","Harga"],
+  tr:["Teklif","Tutar","Teslimat","gün","Kontrol","Sipariş bedelini kontrol edin","Teslim tarihini teyit edin","Ürün","Fiyat"],
+  pl:["Oferta","Kwota","Dostawa","dni","Kontrola","Sprawdź kwotę zamówienia","Potwierdź termin dostawy","Produkt","Cena"],
+  hi:["भाव","रकम","समय","रोज","जाँच","कुल रकम जाँचें","तारीख तय करें","सामान","दाम"]
+};
+for (const [locale, words] of Object.entries(vocabulary)) {
+  for (const name of ["old","new","notes"]) {
+    await practice(locale+"-"+name,async (doc,latin)=>{
+      const extra = ["tr","pl","hi"].includes(locale) ? await doc.embedFont(await readFile(new URL(
+        "../node_modules/@fontsource/noto-sans/files/noto-sans-"+(locale==="hi"?"devanagari":"latin-ext")+"-400-normal.woff",import.meta.url)),{subset:true}) : null;
+      const supported=new Set(latin.getCharacterSet());
+      for(let i=1;i<=(name==="notes"?2:1);i++){
+        const page=doc.addPage([595,842]);
+        function row(text,y,size=14,x=60){
+          const runs=[];
+          for (const char of text) {
+            const font=supported.has(char.codePointAt(0))?latin:extra;
+            if(!font)throw Error("Missing practice font for "+locale);
+            if(runs.at(-1)?.font===font)runs.at(-1).text+=char;
+            else runs.push({text:char,font});
+          }
+          for(const run of runs){
+            page.drawText(run.text,{x,y,size,font:run.font,color:ink});
+            x+=run.font.widthOfTextAtSize(run.text,size);
+          }
+        }
+        row("DEMO / 104",806,10);
+        if(name==="notes"){
+          row(words[4]+" "+i,685,30);
+          row("- "+words[5],610);
+          row("- "+words[6],580);
+          row(words[7],510);row(words[8],510,14,310);
+          row("A-0"+i,482);row("120",482,14,310);
+          row("B-0"+i,454);row("145",454,14,310);
+        } else {
+          row(words[0]+" 104",685,30);
+          row(words[1]+" "+(name==="old"?120:145),610);
+          row(words[2]+" "+(name==="old"?3:5)+" "+words[3],578);
+        }
+        row(i+" / "+(name==="notes"?2:1),40,10);
+      }
+    });
+  }
+}

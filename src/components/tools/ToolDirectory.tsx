@@ -11,6 +11,8 @@ type DirectoryGroup = {
 };
 
 const icons = {
+  "remove-blank-pdf-pages": FileMinus2, "resize-pdf-pages": Minimize2, "crop-shipping-label": Crop,
+  "compare-pdf": Files, "pdf-to-markdown": FileOutput,
   "edit-pdf": FilePenLine, "edit-pdf-text": Replace, "add-text-to-pdf": Type, "add-image-to-pdf": Image,
   "sign-pdf": Signature, "merge-pdf": Files, "compress-pdf": Minimize2, "annotate-pdf": PenLine,
   "highlight-pdf": Highlighter, "draw-on-pdf": Pencil, "reorder-pdf-pages": ArrowUpDown, "delete-pdf-pages": FileMinus2,

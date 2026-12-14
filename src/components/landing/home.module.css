@@ -198,3 +198,17 @@
   .checks { font-size:.71rem }
   .cards a { flex-direction:column; text-align:center }
 }
+
+.examples { width:var(--width); margin:auto; padding:clamp(2rem,4vw,4rem) 0 }
+.examples h2 { font-size:clamp(2rem,4vw,3rem); margin-bottom:1.55rem }
+.examples>div { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1rem }
+.examples article { position:relative; border-radius:1rem; border:1px solid var(--line); grid-column:span 2; background:#fcfaf6; padding:clamp(1rem,2vw,1.65rem); display:flex; flex-direction:column; gap:1.15rem }
+.examples article:nth-child(n+4) { grid-column:span 3 }
+.examples article>svg { height:7.25rem }
+.examples article:focus-within,.examples article:hover { border-color:#bc8673; background:#fff8f1 }
+.examples h3 a { display:flex; align-items:center; justify-content:space-between; gap:.75rem; font-size:1.17rem; letter-spacing:-.02em; line-height:1.28; font-weight:650 }
+.examples h3 svg { color:var(--red) }
+.examples a::after { position:absolute; inset:0; content:"" }
+.examples p { color:var(--muted); line-height:1.55; margin-top:.6rem; font-size:.96rem; text-wrap:pretty }
+@media (max-width:900px) { .examples>div { grid-template-columns:1fr } .examples article,.examples article:nth-child(n+4) { grid-column:auto; flex-direction:row; align-items:center } .examples article>svg { width:30% } }
+@media (max-width:590px) { .examples article,.examples article:nth-child(n+4) { flex-direction:column; align-items:stretch } .examples article>svg { width:100%; height:5.7rem } }

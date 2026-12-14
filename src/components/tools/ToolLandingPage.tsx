@@ -1,3 +1,8 @@
+import { DocumentWorkspace } from "./DocumentWorkspace";
+import { labels } from "@/lib/documents/labels";
+import { documentTool, related } from "@/lib/documents/catalog";
+import { taskFor, tasks } from "@/lib/documents/tasks";
+import { TaskDiagram } from "./TaskDiagram";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { SiteHeader } from "@/components/brand/SiteHeader";
@@ -37,11 +42,19 @@ export function ToolLandingPage({
 }) {
   const t = translators[locale];
   const guide = getToolGuide(locale, tool.slug);
-  const relatedLinks = guide?.links ?? relatedTools.map(item => ({
+  const task = taskFor(tool.slug);
+  const relatedLinks = guide?.links?.slice() ?? relatedTools.map(item => ({
     slug: item.slug,
     label: item.shortTitle,
     description: item.intro,
   }));
+
+  if (!task) {
+    for (const key of tasks.filter(key => related[key].includes(tool.slug))) {
+      const item = documentTool(key, locale, t);
+      relatedLinks.push({slug: item.slug, label: item.shortTitle, description: item.intro});
+    }
+  }
 
   return (
     <main className="min-h-screen bg-paper text-ink">
@@ -54,10 +67,10 @@ export function ToolLandingPage({
           <ArrowLeft aria-hidden="true" size={16} />
           {t("All PDF tools")}
         </a>
-        <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-start lg:gap-14">
+        <div className={task ? "mx-auto grid max-w-5xl grid-cols-1 gap-4 [overflow-wrap:anywhere]" : "grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-start lg:gap-14"}>
           <div className="min-w-0">
             <h1 className="site-title text-[clamp(2.35rem,5vw,4rem)]">{tool.h1}</h1>
-            <p className="mt-3 max-w-[49ch] text-base leading-relaxed text-muted sm:mt-4 sm:text-lg">
+            <p className={task ? "mt-3 max-w-[78ch] text-base leading-relaxed text-muted sm:text-lg" : "mt-3 max-w-[49ch] text-base leading-relaxed text-muted sm:mt-4 sm:text-lg"}>
               {tool.intro}
             </p>
             <a
@@ -70,10 +83,21 @@ export function ToolLandingPage({
           </div>
           <div className="min-w-0">
             <noscript><p className="mb-3 text-sm text-ink">{scriptNotice[locale]}</p></noscript>
-            <ToolWorkspace slug={tool.slug} workflow={tool.workflow} uploadTitle={tool.uploadTitle} />
+            {task ? <DocumentWorkspace key={locale + task} task={task} l={labels[locale]} />
+              : <ToolWorkspace slug={tool.slug} workflow={tool.workflow} uploadTitle={tool.uploadTitle} />}
           </div>
         </div>
       </section>
+
+      {task && <section className="site-wrap pb-9">
+        <div className="mx-auto grid max-w-5xl items-center gap-5 rounded-xl border border-line bg-white p-5 sm:grid-cols-[14rem_1fr] sm:p-7">
+          <TaskDiagram task={task} />
+          <div>
+            <h2 className="site-title text-2xl">{labels[locale].example}</h2>
+            <p className="mt-2 leading-relaxed text-muted">{tool.useCase}</p>
+          </div>
+        </div>
+      </section>}
 
       <section className="border-y border-line bg-white">
         <div className="site-wrap grid gap-8 py-8 sm:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">

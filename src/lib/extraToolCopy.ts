@@ -1,3 +1,5 @@
+import { copy } from "./documents/copy";
+import { taskSlugs, tasks } from "./documents/tasks";
 import type { AddedLocale } from "./extraLocalePacks";
 
 type ExtraToolCopy = {
@@ -628,3 +630,10 @@ export const extraToolCopy: Record<AddedLocale, Record<string, ExtraToolCopy>> =
     }
   }
 };
+
+for (const locale of Object.keys(extraToolCopy) as AddedLocale[]) {
+  for (const task of tasks) {
+    const {title, description} = copy[locale][task];
+    extraToolCopy[locale][taskSlugs[task]] = {title, description};
+  }
+}

@@ -14,9 +14,11 @@ export function SiteHeader({
   locale,
   path,
   t,
+  homeAction,
 }: {
   locale: SupportedLocale;
   path: string;
+  homeAction?: string;
   t: (text: string) => string;
 }) {
   return (
@@ -46,6 +48,11 @@ export function SiteHeader({
           <LayoutGrid aria-hidden="true" size={18} />
         </a>
         <SiteLanguageMenu locale={locale} path={path} label={t("Language")} />
+        {homeAction && (
+          <a href={getLocalizedPath(locale, "/edit-pdf")} className="hidden min-h-11 shrink-0 items-center rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-brand-700 lg:inline-flex">
+            {homeAction}
+          </a>
+        )}
       </nav>
     </header>
   );

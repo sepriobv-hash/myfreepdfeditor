@@ -7,7 +7,7 @@ const localizedFaqs: Record<Exclude<SupportedLocale, AddedLocale>, LandingFaq[]>
   en: [
     {
       question: "Can I edit existing text in a PDF?",
-      answer: "Yes. The editor detects text on the PDF page and lets you create a matching editable replacement layer. You can then change the text content, font size, boldness, spacing, color, and alignment in the properties panel.",
+      answer: "Yes. Select the text and type your replacement. The editor places a new text layer over the original, which may remain accessible. Use Redact PDF to remove sensitive information.",
     },
     {
       question: "Can I sign a PDF online?",
@@ -25,7 +25,7 @@ const localizedFaqs: Record<Exclude<SupportedLocale, AddedLocale>, LandingFaq[]>
   nl: [
     {
       question: "Kan ik bestaande tekst in een PDF aanpassen?",
-      answer: "Ja. De editor herkent tekst en voegt een visuele vervanging toe. Je kunt de tekst, lettergrootte, dikte, tekenafstand, kleur en uitlijning aanpassen. De oorspronkelijke tekst blijft in de onderliggende PDF aanwezig; gebruik dit niet om vertrouwelijke gegevens definitief te verwijderen.",
+      answer: "Ja. De editor plaatst je wijziging over de bestaande tekst. Je kunt het lettertype, de grootte en de kleur aanpassen. De oorspronkelijke tekst kan leesbaar blijven. Gebruik voor gevoelige gegevens de tool voor anonimiseren.",
     },
     {
       question: "Worden mijn PDF-bestanden op een server opgeslagen?",
@@ -42,12 +42,8 @@ const localizedFaqs: Record<Exclude<SupportedLocale, AddedLocale>, LandingFaq[]>
   ],
   de: [
     {
-      question: "Ist MyFreePDFEditor ein kostenloser PDF-Editor?",
-      answer: "Ja. MyFreePDFEditor ist ein kostenloser Online-PDF-Editor. Du kannst eine PDF hochladen, im Browser bearbeiten und die bearbeitete PDF herunterladen.",
-    },
-    {
       question: "Kann ich vorhandenen Text in einer PDF bearbeiten?",
-      answer: "Ja. Der Editor erkennt Text auf der PDF-Seite und erstellt eine bearbeitbare Ersatzebene. Text, Schriftgröße, Stärke, Abstand, Farbe und Ausrichtung lassen sich anpassen.",
+      answer: "Ja. Wähle die Textstelle aus und gib den Ersatz ein. Die neue Textebene überdeckt den ursprünglichen Inhalt. Dieser kann lesbar bleiben. Nutze zum Entfernen vertraulicher Angaben das Werkzeug zum Schwärzen.",
     },
     {
       question: "Kann ich eine PDF online unterschreiben?",
@@ -55,53 +51,41 @@ const localizedFaqs: Record<Exclude<SupportedLocale, AddedLocale>, LandingFaq[]>
     },
     {
       question: "Werden meine PDF-Dateien auf einem Server gespeichert?",
-      answer: "Der Editor ist auf die Verarbeitung im Browser ausgelegt. Dateien werden möglichst lokal verarbeitet und standardmäßig nicht dauerhaft gespeichert. Der Homepage-Upload nutzt temporären Browserspeicher auf deinem Gerät.",
+      answer: "Nein. MyFreePDFEditor verarbeitet den Inhalt deiner PDF auf deinem Gerät. Beim Wechsel von der Startseite zum Editor liegt eine Kopie vorübergehend im lokalen Browserspeicher.",
     },
   ],
   fr: [
     {
-      question: "MyFreePDFEditor est-il un éditeur PDF gratuit?",
-      answer: "Oui. MyFreePDFEditor est un éditeur PDF en ligne gratuit. Vous pouvez importer, modifier dans le navigateur et télécharger le PDF modifié.",
+      question: "Puis-je modifier le texte existant d'un PDF ?",
+      answer: "Oui. Sélectionnez le texte et saisissez le remplacement. L’éditeur superpose le nouveau texte à l’ancien, qui peut rester accessible. Pour supprimer des informations confidentielles, utilisez l’outil de caviardage.",
     },
     {
-      question: "Puis-je modifier le texte existant d'un PDF?",
-      answer: "Oui. L'éditeur détecté le texte sur la page PDF et crée une couche de remplacement modifiable. Vous pouvez modifier le texte, la taille, l'épaisseur, l'espacement, la couleur et l'alignement.",
-    },
-    {
-      question: "Puis-je signer un PDF en ligne?",
+      question: "Puis-je signer un PDF en ligne ?",
       answer: "Oui. Vous pouvez dessiner une signature dans le navigateur ou importer une image de signature, la placer, la redimensionner et l'exporter dans le PDF final.",
     },
     {
-      question: "Mes fichiers PDF sont-ils stockés sur un serveur?",
-      answer: "L'éditeur est browser-first. Les fichiers sont traités localement lorsque possible et ne sont pas stockés de façon permanente par défaut. L'import depuis la page d'accueil utilise un stockage temporaire du navigateur.",
+      question: "Mes fichiers PDF sont-ils stockés sur un serveur ?",
+      answer: "Non. MyFreePDFEditor traite le contenu du PDF sur votre appareil. Une copie est conservée temporairement dans le navigateur lors du passage de la page d’accueil à l’éditeur.",
     },
   ],
   es: [
     {
-      question: "MyFreePDFEditor es un editor PDF gratis?",
-      answer: "Sí. MyFreePDFEditor es un editor PDF online gratis. Puedes subir un PDF, editarlo en el navegador y descargar el PDF editado.",
+      question: "¿Puedo editar texto existente en un PDF?",
+      answer: "Sí. Selecciona el texto y escribe el nuevo contenido. La nueva capa cubre el texto original, que puede seguir siendo accesible. Para eliminar datos confidenciales, usa la herramienta de censura.",
     },
     {
-      question: "Puedo editar texto existente en un PDF?",
-      answer: "Sí. El editor detecta texto en la página PDF y crea una capa editable de reemplazo. Puedes cambiar texto, tamaño, grosor, espaciado, color y alineación.",
-    },
-    {
-      question: "Puedo firmar un PDF online?",
+      question: "¿Puedo firmar un PDF online?",
       answer: "Sí. Puedes dibujar una firma en el navegador o subir una imagen de firma, colocarla, redimensionarla y exportarla dentro del PDF final.",
     },
     {
-      question: "Mis archivos PDF se guardan en un servidor?",
-      answer: "El editor es browser-first. Los archivos se procesan localmente cuando es posible y no se almacenan permanentemente por defecto. La subida desde la página inicial usa almacenamiento temporal del navegador.",
+      question: "¿Mis archivos PDF se guardan en un servidor?",
+      answer: "No. MyFreePDFEditor procesa el contenido del PDF en tu dispositivo. El navegador guarda una copia temporal al pasar de la página de inicio al editor.",
     },
   ],
   it: [
     {
-      question: "MyFreePDFEditor è un editor PDF gratuito?",
-      answer: "Sì. MyFreePDFEditor è un editor PDF online gratuito. Puoi caricare un PDF, modificarlo nel browser e scaricare il PDF modificato.",
-    },
-    {
       question: "Posso modificare il testo esistente in un PDF?",
-      answer: "Sì. L'editor rileva il testo nella pagina PDF e crea un livello modificabile di sostituzione. Puoi cambiare testo, dimensione, spessore, spaziatura, colore e allineamento.",
+      answer: "Sì. Seleziona il testo e scrivi la sostituzione. Il nuovo testo copre quello originale, che può rimanere accessibile. Per rimuovere dati riservati usa lo strumento di oscuramento.",
     },
     {
       question: "Posso firmare un PDF online?",
@@ -109,7 +93,7 @@ const localizedFaqs: Record<Exclude<SupportedLocale, AddedLocale>, LandingFaq[]>
     },
     {
       question: "I miei file PDF vengono salvati su un server?",
-      answer: "L’editor elabora i file nel browser. I file vengono gestiti localmente quando possibile e non sono salvati permanentemente per impostazione predefinita. Il caricamento dalla homepage usa archiviazione temporanea del browser.",
+      answer: "No. MyFreePDFEditor elabora il contenuto del PDF sul dispositivo. Quando passi dalla pagina iniziale all’editor, il browser conserva una copia temporanea.",
     },
   ],
 };

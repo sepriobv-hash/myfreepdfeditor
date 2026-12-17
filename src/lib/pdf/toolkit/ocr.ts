@@ -47,6 +47,7 @@ export async function recognizePdf(
   selection: string,
   job: Job,
   textOnly = false,
+  onLayout?: (index: number, blocks: import("tesseract.js").Block[], width: number, height: number) => void,
 ) {
   const source = await openPdf(bytes, 20);
   let worker:
@@ -104,7 +105,7 @@ export async function recognizePdf(
           active.recognize(
             canvas,
             { pdfTitle: "", pdfTextOnly: false },
-            { text: true, pdf: !textOnly },
+            { text: true, pdf: !textOnly, blocks: !!onLayout },
           ),
           job.signal,
         );
@@ -119,6 +120,7 @@ export async function recognizePdf(
           );
           out.addPage(page);
         }
+        onLayout?.(pages[pageIndex], result.data.blocks ?? [], canvas.width, canvas.height);
         pageTexts.push(result.data.text);
       } finally {
         releaseCanvas(canvas);

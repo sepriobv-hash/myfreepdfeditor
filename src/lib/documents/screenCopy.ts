@@ -1,6 +1,10 @@
 import type { SupportedLocale } from "../localePaths";
 export const screenCopy = {
   en: {
+    trim: "Remove white margins",
+    padding: "Keep margin",
+    perPage: "Check each frame. Adjustments apply to this page only. Cropping hides content without erasing it.",
+    manualCrop: "Use one manual frame",
     low: "Limited detail. Use the original PDF if you can and test the printed barcode.",
     test: "Try a margin for 300 dpi",
     choose: "Choose a PDF or screenshot",
@@ -18,6 +22,10 @@ export const screenCopy = {
     fold: "Try a sideways label with a fold line",
   },
   nl: {
+    trim: "Witte randen verwijderen",
+    padding: "Marge behouden",
+    perPage: "Controleer elk kader. Aanpassingen gelden alleen voor deze pagina. Bijsnijden verbergt inhoud, die in het bestand blijft staan.",
+    manualCrop: "Eén handmatig kader gebruiken",
     low: "Weinig detail. Gebruik liefst de originele pdf en test de afgedrukte streepjescode.",
     test: "Probeer een marge voor 300 dpi",
     choose: "Kies een pdf of screenshot",
@@ -35,6 +43,10 @@ export const screenCopy = {
     fold: "Probeer een gedraaid label met vouwlijn",
   },
   de: {
+    trim: "Weiße Ränder entfernen",
+    padding: "Rand behalten",
+    perPage: "Prüfe jeden Rahmen. Änderungen gelten nur für diese Seite. Ausgeblendete Inhalte bleiben in der Datei.",
+    manualCrop: "Einen Rahmen von Hand festlegen",
     low: "Geringe Auflösung. Nutze möglichst die Original-PDF und teste den gedruckten Barcode.",
     test: "Rand für 300 dpi testen",
     choose: "PDF oder Screenshot auswählen",
@@ -52,6 +64,10 @@ export const screenCopy = {
     fold: "Gedrehtes Etikett mit Falzlinie testen",
   },
   fr: {
+    trim: "Supprimer les marges blanches",
+    padding: "Marge à conserver",
+    perPage: "Vérifiez chaque cadre. Les retouches ne concernent que cette page. Le contenu masqué reste dans le fichier.",
+    manualCrop: "Tracer un cadre commun",
     low: "Résolution limitée. Si possible, utilisez le PDF d’origine et testez le code-barres imprimé.",
     test: "Essayer une marge pour 300 ppp",
     choose: "Choisir un PDF ou une capture d’écran",
@@ -69,6 +85,10 @@ export const screenCopy = {
     fold: "Essayer une étiquette tournée avec un pli",
   },
   es: {
+    trim: "Quitar márgenes blancos",
+    padding: "Margen que se conserva",
+    perPage: "Revisa cada marco. Los ajustes solo afectan a esta página. El recorte oculta el contenido, que sigue en el archivo.",
+    manualCrop: "Dibujar un marco común",
     low: "Resolución baja. Si puedes, usa el PDF original y prueba el código de barras impreso.",
     test: "Probar margen para 300 ppp",
     choose: "Elige un PDF o una captura",
@@ -86,6 +106,10 @@ export const screenCopy = {
     fold: "Probar una etiqueta girada con línea de pliegue",
   },
   it: {
+    trim: "Rimuovi i margini bianchi",
+    padding: "Margine da mantenere",
+    perPage: "Controlla ogni riquadro. Le modifiche valgono solo per questa pagina. Il contenuto nascosto resta nel file.",
+    manualCrop: "Usa un unico riquadro manuale",
     low: "Risoluzione bassa. Se possibile usa il PDF originale e prova a leggere il codice a barre stampato.",
     test: "Prova il margine per 300 dpi",
     choose: "Scegli un PDF o uno screenshot",
@@ -104,6 +128,10 @@ export const screenCopy = {
     fold: "Prova un’etichetta ruotata con linea di piega",
   },
   "pt-BR": {
+    trim: "Remover margens brancas",
+    padding: "Margem a manter",
+    perPage: "Confira cada recorte. Os ajustes valem só para esta página. O conteúdo oculto permanece no arquivo.",
+    manualCrop: "Usar um único recorte manual",
     low: "Resolução baixa. Se puder, use o PDF original e teste o código de barras impresso.",
     test: "Testar margem para 300 dpi",
     choose: "Escolha um PDF ou print",
@@ -122,6 +150,10 @@ export const screenCopy = {
     fold: "Testar uma etiqueta de lado com linha de dobra",
   },
   id: {
+    trim: "Hapus tepi putih",
+    padding: "Sisa margin",
+    perPage: "Periksa tiap bingkai. Perubahan hanya berlaku untuk halaman ini. Bagian tersembunyi tetap ada di file.",
+    manualCrop: "Gunakan satu bingkai manual",
     low: "Resolusi rendah. Sebaiknya gunakan PDF asli dan uji kode batang setelah dicetak.",
     test: "Coba margin untuk 300 dpi",
     choose: "Pilih PDF atau tangkapan layar",
@@ -139,6 +171,10 @@ export const screenCopy = {
     fold: "Coba label menyamping dengan garis lipatan",
   },
   tr: {
+    trim: "Beyaz kenarları kaldır",
+    padding: "Kalan kenar boşluğu",
+    perPage: "Her çerçeveyi kontrol edin. Değişiklikler yalnızca bu sayfaya uygulanır. Gizlenen içerik dosyada kalır.",
+    manualCrop: "Tek bir çerçeve çiz",
     low: "Çözünürlük düşük. Mümkünse orijinal PDF’yi kullanın ve basılı barkodu test edin.",
     test: "300 dpi için kenar boşluğunu dene",
     choose: "PDF veya ekran görüntüsü seçin",
@@ -156,6 +192,10 @@ export const screenCopy = {
     fold: "Katlama çizgili, yan duran etiketi deneyin",
   },
   pl: {
+    trim: "Usuń białe marginesy",
+    padding: "Zostaw margines",
+    perPage: "Sprawdź każdą ramkę. Poprawki dotyczą tylko tej strony. Ukryta treść pozostaje w pliku.",
+    manualCrop: "Narysuj jedną wspólną ramkę",
     low: "Niska rozdzielczość. Jeśli możesz, użyj oryginalnego PDF i sprawdź wydrukowany kod kreskowy.",
     test: "Wypróbuj margines dla 300 dpi",
     choose: "Wybierz PDF lub zrzut ekranu",
@@ -173,6 +213,10 @@ export const screenCopy = {
     fold: "Wypróbuj obróconą etykietę z linią zgięcia",
   },
   hi: {
+    trim: "सफ़ेद किनारे हटाएँ",
+    padding: "इतना हाशिया रखें",
+    perPage: "हर फ़्रेम जाँचें। बदलाव सिर्फ़ इस पेज पर लागू होंगे। छिपी सामग्री फ़ाइल में रहती है।",
+    manualCrop: "सभी पेज के लिए एक फ़्रेम बनाएँ",
     low: "रिज़ॉल्यूशन कम है। हो सके तो मूल PDF का इस्तेमाल करें और प्रिंट किया हुआ बारकोड जाँचें।",
     test: "300 dpi के लिए मार्जिन आज़माएँ",
     choose: "PDF या स्क्रीनशॉट चुनें",

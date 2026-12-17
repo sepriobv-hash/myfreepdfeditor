@@ -384,3 +384,70 @@
   background-repeat: no-repeat;
   box-shadow: 0 0 0 1px #e6dbcf;
 }
+
+.scanOptions {
+  display: grid;
+  max-width: 100%;
+  gap: .45rem;
+  font-size: .88rem;
+  text-align: left;
+}
+.scanOptions label {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.scanOptions input { width: 1.15rem; height: 1.15rem; }
+.scanOptions select, .parts select {
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: .5rem;
+  border: 1px solid #d6cbbd;
+  background: white;
+  padding: .5rem;
+}
+.scanOptions small { max-width: 44ch; }
+.text .btn[aria-pressed=true] {
+  background: #fff3ef;
+  border-color: #ad3628;
+  color: #96261d;
+}
+.context, .parts {
+  border-radius: .6rem;
+  padding: .85rem;
+  line-height: 1.7;
+  background: #faf8f3;
+}
+.context {max-height: 9rem; overflow: auto}
+.deleted { background: #ffdfd6; color: #892817; text-decoration: line-through; }
+.inserted { background: #d3f0e2; color: #10563f; text-decoration: underline; }
+.diff [aria-current] { background: #faf8f3; box-shadow: inset 3px 0 #b93629; }
+.diff button { min-height: 2.5rem; font-size: .875rem; }
+.tables, .parts { margin: 1rem 0; }
+.tables { max-height: 22rem; overflow: auto; }
+.tables table { width: 100%; margin: .5rem 0 1rem; text-align: left; }
+.tables td, .tables th { border: 1px solid #e6ddd3; padding: .45rem .65rem; min-width: 7rem; }
+.tables th { background: #faf8f3; }
+.parts pre { overflow: auto; max-height: 12rem; white-space: pre-wrap; font-size: .875rem; margin-bottom: .7rem; }
+@media (max-width: 700px) {
+  .scanOptions label { flex-wrap: nowrap; }
+  .scanOptions input { flex-shrink: 0; }
+  .text .row { align-items: center; }
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.compactOnly { display: none; }
+@media (max-width: 700px) {
+  .wideOnly { display: none; }
+  .compactOnly { display: inline; }
+  .stepper { flex-wrap: nowrap; }
+  .text [data-sources] .viewport { max-height: 12rem; }
+}

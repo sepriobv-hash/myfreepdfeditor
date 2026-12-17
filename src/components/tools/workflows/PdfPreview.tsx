@@ -13,10 +13,11 @@ type Props = {
   bytes: ArrayBuffer;
   page: number;
   rects?: Rect[];
+  highlight?: "older" | "newer";
   mode?: "crop" | "redact";
   onRect?: (rect: Rect) => void;
 };
-export function PdfPreview({ bytes, page, rects = [], mode, onRect }: Props) {
+export function PdfPreview({ bytes, page, rects = [], mode, onRect, highlight }: Props) {
   const t = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -148,7 +149,10 @@ export function PdfPreview({ bytes, page, rects = [], mode, onRect }: Props) {
         {[...rects, ...(draft ? [draft] : [])].map((r, i) => (
           <div
             key={i}
-            className={`pointer-events-none absolute ${mode === "redact" ? "bg-black" : "border-2 border-rose-600 bg-rose-500/15"}`}
+            data-highlight={highlight}
+            className={`pointer-events-none absolute ${mode === "redact" ? "bg-black" : highlight === "older"
+              ? "border-b-2 border-red-700 bg-red-500/20" : highlight === "newer"
+              ? "border-b-2 border-emerald-700 bg-emerald-500/20" : "border-2 border-rose-600 bg-rose-500/15"}`}
             style={{
               left: `${r.x * 100}%`,
               top: `${r.y * 100}%`,

@@ -6,7 +6,7 @@ import { useFilePicker } from "@/hooks/useFilePicker";
 import { useFileDrop } from "@/hooks/useFileDrop";
 import { usePendingToolUpload } from "@/hooks/usePendingToolUpload";
 import { useLocale, useTranslation } from "@/components/i18n/LocaleProvider";
-import { getLocalizedPath } from "@/lib/localePaths";
+import { getLocalizedPath, localeOptions } from "@/lib/localePaths";
 import type { Labels } from "@/lib/documents/labels";
 import { taskSlugs, type Task, type Sheet } from "@/lib/documents/tasks";
 import type { DocumentText } from "@/lib/documents/text";
@@ -38,6 +38,9 @@ export function DocumentWorkspace({
   const slug = taskSlugs[task];
   const t = useTranslation(),
     locale = useLocale();
+  const [scanMode, setScanMode] = useState<"off" | "mixed" | "all">("off");
+  const [language, setLanguage] = useState(locale);
+  const [retry, setRetry] = useState<File>();
   const [files, setFiles] = useState<File[]>([]);
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [docs, setDocs] = useState<DocumentText[]>([]);
@@ -61,6 +64,7 @@ export function DocumentWorkspace({
     controller.current = null;
     setLoading(null);
     setFiles([]);
+    setRetry(undefined);
     setSheets([]);
     setDocs([]);
     setError("");
@@ -131,6 +135,7 @@ export function DocumentWorkspace({
       return;
     }
     setError("");
+    setRetry(undefined);
     if (pair && batch.length === 1) {
       setFiles(batch);
       return;
@@ -141,13 +146,34 @@ export function DocumentWorkspace({
         const { readDocument } = await import("@/lib/documents/text");
         const parsed: DocumentText[] = [];
         for (const [i, file] of batch.entries()) {
-          parsed.push(
-            await readDocument(file, {
-              signal: job.signal,
-              progress: (n) =>
-                job.progress(Math.round((100 * i + n) / batch.length)),
-            }),
-          );
+          const options =
+            !pair && scanMode !== "off"
+              ? { language, all: scanMode === "all" }
+              : undefined;
+          try {
+            parsed.push(
+              await readDocument(
+                file,
+                {
+                  signal: job.signal,
+                  progress: (n) =>
+                    job.progress(Math.round((100 * i + n) / batch.length)),
+                },
+                options,
+              ),
+            );
+          } catch (e) {
+            if (
+              !pair &&
+              !job.signal.aborted &&
+              e instanceof Error &&
+              ["NO_SELECTABLE_TEXT", "NO_OCR_TEXT"].includes(e.message)
+            ) {
+              setRetry(file);
+              if (!options) setScanMode("mixed");
+            }
+            throw e;
+          }
         }
         if (!job.signal.aborted) setDocs(parsed);
       } else if (screenshots && task === "label") {
@@ -190,6 +216,7 @@ export function DocumentWorkspace({
     });
   }
   const picker = useFilePicker(open);
+  const recognize = task === "markdown" && scanMode !== "off";
   const { dragging, dropProps } = useFileDrop(open, loading !== null);
   usePendingToolUpload(
     (file) => open([file]),
@@ -200,7 +227,12 @@ export function DocumentWorkspace({
     error ===
     "These pages have no selectable text. Use scan-to-text for page images.";
   return (
-    <div id="workspace" className={s.panel} aria-busy={loading !== null}>
+    <div
+      id="workspace"
+      tabIndex={-1}
+      className={s.panel}
+      aria-busy={loading !== null}
+    >
       {!complete && loading === null && (
         <div {...dropProps} className={s.drop} data-active={dragging}>
           <FileUp size={32} color="#b93629" aria-hidden />
@@ -221,6 +253,63 @@ export function DocumentWorkspace({
                 ? t("Drop your PDF here")
                 : screen.choose}
           </strong>
+          {task === "markdown" && (
+            <div className={s.scanOptions}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={recognize}
+                  onChange={(e) =>
+                    setScanMode(e.target.checked ? "mixed" : "off")
+                  }
+                />
+                {t("Use OCR on pages without selectable text")}
+              </label>
+              {recognize && (
+                <>
+                  <label>
+                    {t("Document language")}
+                    <select
+                      value={language}
+                      onChange={(e) =>
+                        setLanguage(e.target.value as typeof locale)
+                      }
+                    >
+                      {localeOptions.map(({ code, nativeLabel }) => (
+                        <option key={code} value={code}>
+                          {nativeLabel}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={scanMode === "all"}
+                      onChange={(e) =>
+                        setScanMode(e.target.checked ? "all" : "mixed")
+                      }
+                    />
+                    {l.allOcr}
+                  </label>
+                  <small>
+                    {t(
+                      "Up to 20 pages. The language engine is downloaded from this site when needed. Recognition runs in a worker on your device.",
+                    )}
+                  </small>
+                  {retry && (
+                    <button
+                      className={s.btn}
+                      data-ocr-retry
+                      onClick={() => open([retry], sample.current)}
+                    >
+                      OCR · {retry.name}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           <label className={s.primary}>
             {t(
               !text || (pair && !files.length) ? "Choose files" : "Choose PDF",
@@ -235,12 +324,13 @@ export function DocumentWorkspace({
           </label>
           <small>
             {text ? "PDF" : "PDF · PNG · JPG · WebP"} · 100 MB · {l.pages} ≤{" "}
-            {task === "label" ? 40 : 100}
-            {!text && task !== "label" && (" · " + t("Images") + " ≤ 50")}
+            {task === "label" ? 40 : recognize ? 20 : 100}
+            {!text && task !== "label" && " · " + t("Images") + " ≤ 50"}
           </small>
           {!text && <PasteScreenshot copy={screen} onFiles={open} />}
           {!files.length && (
             <SampleFiles
+              scanExample={task === "markdown" && recognize}
               folded={task === "label" ? screen.fold : undefined}
               screenshot={task === "label" ? screen.sample : undefined}
               slug={slug}
@@ -265,7 +355,23 @@ export function DocumentWorkspace({
       {complete && (
         <fieldset disabled={loading !== null} className={s.field}>
           {text ? (
-            <TextEditor l={l} files={files} docs={docs} save={save} />
+            <TextEditor
+              l={l}
+              files={files}
+              docs={docs}
+              save={save}
+              prepareOcr={
+                task === "markdown" && !recognize
+                  ? () => {
+                      setRetry(files[0]);
+                      setFiles([]);
+                      setDocs([]);
+                      setScanMode("mixed");
+                      setError("");
+                    }
+                  : undefined
+              }
+            />
           ) : (
             <PaperEditor
               file={files[0]}

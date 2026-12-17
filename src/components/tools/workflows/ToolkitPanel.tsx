@@ -35,6 +35,7 @@ import {
   type Output,
   type Rect,
 } from "@/lib/pdf/toolkit/core";
+import type { PageFrames } from "@/lib/pdf/toolkit/autoCrop";
 import type { FormField } from "@/lib/pdf/toolkit/forms";
 import type { OcrLanguage } from "@/lib/pdf/toolkit/ocr";
 import { defaultSplit, type SplitOptions } from "@/lib/pdf/toolkit/selection";
@@ -113,7 +114,20 @@ export function ToolkitPanel({
   const [outputPage, setOutputPage] = useState(1),
     [outputCount, setOutputCount] = useState(0),
     [continuing, setContinuing] = useState(false);
+  const [frames, setFrames] = useState<PageFrames>();
+  const [padding, setPadding] = useState(3);
+  const currentFrame = frames ? frames[page] : rect;
   const [manual, setManual] = useState({ x: 10, y: 10, width: 40, height: 15 });
+  useEffect(() => {
+    if (workflow !== "crop") return;
+    if (!currentFrame) {
+      setManual({ x: 10, y: 10, width: 40, height: 15 });
+      return;
+    }
+    const percent = (n: number) => Math.round(n * 10000) / 100;
+    setManual({ x: percent(currentFrame.x), y: percent(currentFrame.y),
+      width: percent(currentFrame.width), height: percent(currentFrame.height) });
+  }, [currentFrame, workflow]);
   const abort = useRef<AbortController | null>(null),
     generation = useRef(0),
     mounted = useRef(true);
@@ -170,6 +184,7 @@ export function ToolkitPanel({
     setPractice(source === "sample");
     setLabelPages(false);
     setRect(undefined);
+    setFrames(undefined);
     setMasks({});
     setConfirmed(false);
     setFields([]);
@@ -263,12 +278,40 @@ export function ToolkitPanel({
   function addRect(r: Rect) {
     invalidate();
     setConfirmed(false);
-    if (workflow === "crop") setRect(r);
+    if (workflow === "crop") {
+      if (frames && frames[page]) setFrames({ ...frames, [page]: r });
+      else if (!frames) setRect(r);
+    }
     else
       setMasks((current) => ({
         ...current,
         [page]: [...(current[page] ?? []), r],
       }));
+  }
+  async function trim() {
+    if (!bytes || abort.current) return;
+    invalidate();
+    setBusy(true);
+    setProgress(0);
+    const controller = new AbortController();
+    abort.current = controller;
+    try {
+      const { detectPageFrames } = await import("@/lib/pdf/toolkit/autoCrop");
+      const next = await detectPageFrames(bytes, selection, padding, {
+        signal: controller.signal,
+        progress: value => { if (!controller.signal.aborted) setProgress(value); },
+      });
+      checkCancelled(controller.signal);
+      setFrames(next.frames);
+      setRect(undefined);
+      setPage(next.first);
+    } catch (e) {
+      if (mounted.current) setError(controller.signal.aborted
+        ? t("Processing cancelled. Your original file is unchanged.") : t(errorKey(e)));
+    } finally {
+      if (mounted.current) setBusy(false);
+      abort.current = null;
+    }
   }
   async function run() {
     if (!files.length || abort.current || !canReplaceText()) return;
@@ -309,6 +352,7 @@ export function ToolkitPanel({
             rect,
             job,
             split,
+            frames,
           );
         } else if (workflow === "pdf-to-images") {
           const { pdfToImages } = await import("@/lib/pdf/toolkit/pages");
@@ -399,7 +443,7 @@ export function ToolkitPanel({
   }
   const hasArea =
     workflow === "crop"
-      ? !!rect
+      ? !!rect || !!frames
       : workflow === "redact"
         ? Object.values(masks).some((r) => r.length) && confirmed
         : true;
@@ -583,6 +627,7 @@ export function ToolkitPanel({
                   onChange={(e) => {
                     if (!canReplaceText()) return;
                     setSelection(e.target.value);
+                    setFrames(undefined);
                     invalidate();
                   }}
                 />
@@ -719,6 +764,33 @@ export function ToolkitPanel({
           )}
           {editingArea && bytes && (
             <div className="space-y-3">
+              {workflow === "crop" && (
+                <div className="space-y-2 rounded-lg border border-line bg-paper p-3">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="text-sm font-semibold">
+                      {screen.padding} (mm)
+                      <select className={input + " mt-1"} value={padding}
+                        onChange={event => {
+                          setPadding(Number(event.target.value));
+                          setFrames(undefined);
+                          invalidate();
+                        }}>
+                        {[0, 2, 3, 5, 10, 15].map(mm => <option key={mm}>{mm}</option>)}
+                      </select>
+                    </label>
+                    <button className={button} data-trim onClick={() => void trim()}>
+                      {screen.trim}
+                    </button>
+                  </div>
+                  {frames && <div role="status" className="space-y-2 text-sm leading-5">
+                    <p>{screen.perPage} ({Object.keys(frames).length})</p>
+                    <button className="min-h-10 font-semibold text-brand-700 underline" onClick={()=>{
+                      setFrames(undefined);
+                      invalidate();
+                    }}>{screen.manualCrop}</button>
+                  </div>}
+                </div>
+              )}
               <label className="flex items-center gap-3 text-sm font-semibold">
                 {t("Preview page")}
                 <select
@@ -727,7 +799,7 @@ export function ToolkitPanel({
                   onChange={(e) => setPage(Number(e.target.value))}
                 >
                   {Array.from({ length: count }, (_, i) => (
-                    <option value={i + 1} key={i}>
+                    <option value={i + 1} key={i} disabled={!!frames && !frames[i + 1]}>
                       {i + 1}
                     </option>
                   ))}
@@ -739,8 +811,8 @@ export function ToolkitPanel({
                 mode={workflow as "crop" | "redact"}
                 rects={
                   workflow === "crop"
-                    ? rect
-                      ? [rect]
+                    ? currentFrame
+                      ? [currentFrame]
                       : []
                     : (masks[page] ?? [])
                 }
@@ -762,6 +834,7 @@ export function ToolkitPanel({
                       type="number"
                       min={0}
                       max={100}
+                      step="any"
                       value={manual[key]}
                       onChange={(e) =>
                         setManual({ ...manual, [key]: Number(e.target.value) })
@@ -791,7 +864,10 @@ export function ToolkitPanel({
                   className={button}
                   onClick={() => {
                     setConfirmed(false);
-                    if (workflow === "crop") setRect(undefined);
+                    if (workflow === "crop") {
+                      if (frames) setFrames({ ...frames, [page]: { x: 0, y: 0, width: 1, height: 1 } });
+                      else setRect(undefined);
+                    }
                     else setMasks((current) => ({ ...current, [page]: [] }));
                     invalidate();
                   }}
@@ -828,7 +904,7 @@ export function ToolkitPanel({
                   </div>
                 </>
               )}
-              {workflow === "crop" && (
+              {workflow === "crop" && !frames && (
                 <p className="text-xs leading-5 text-slate-600">
                   {t(
                     "The selected proportions apply to every chosen page. Cropping hides margins; it does not securely remove their contents.",

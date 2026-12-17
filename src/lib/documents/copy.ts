@@ -63,13 +63,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Compare PDFs",
-      title: "Compare two PDF files for text changes",
+      title: "Compare PDF files side by side",
       description:
-        "Find words and numbers added or removed between two PDF versions. Review changes in context with page references and download a text report.",
+        "Compare two PDF files online. Jump to highlighted lines, check changed words or amounts and download a printable HTML report or a TXT file.",
       useCase:
         "A contractor sends a revised estimate. Check whether a line item rose from $120 to $145 and whether the delivery window changed too.",
       action:
-        "Choose the original first, then the revision. Read the marked passages and save the TXT report.",
+        "Choose the original first. Step through the changes and check both pages before saving the report.",
       limitation:
         "Only selectable text is compared. Image changes, handwritten notes and layout changes are outside the comparison.",
       question: "Will an extra line break count as a change?",
@@ -78,15 +78,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF to Markdown",
-      title: "Convert PDF to Markdown (.md)",
+      title: "PDF to Markdown with OCR and tables",
       description:
-        "Turn selectable PDF text into editable Markdown. Check inferred headings, lists and simple tables, then copy the result or download a .md file.",
+        "Convert a PDF or scan to Markdown. Review tables, copy sections for ChatGPT or Claude, or save a linked .md note for Obsidian.",
       useCase:
         "A campus lab manual repeats the department name on each page. Hide the repeated lines and check the numbered steps before pasting them into a project README.",
       action:
-        "Check the heading levels and table separators. Edit the text in the preview before downloading.",
+        "For scans, enable OCR and choose the document language. Select an output format and check the table cells before editing.",
       limitation:
-        "Images and equations are not reconstructed. Image-only scans need OCR first.",
+        "OCR can misread numbers and columns. Check the original. Images and equations are not reconstructed.",
       question: "How are headings identified?",
       answer:
         "Larger type relative to the body suggests a heading. Add or remove # symbols where an emphasized line was misread.",
@@ -143,13 +143,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Pdf’s vergelijken",
-      title: "Twee pdf’s vergelijken op tekstverschillen",
+      title: "Pdf’s vergelijken en verschillen naast elkaar zien",
       description:
-        "Vergelijk de tekst van twee pdf-bestanden. Zie welke woorden en bedragen zijn gewijzigd en download de verschillen met paginanummers.",
+        "Vergelijk twee pdf-bestanden online. Spring naar de gemarkeerde regels, controleer bedragen en tekst en download een rapport als HTML of TXT.",
       useCase:
         "De aannemer stuurt een nieuwe offerte voor je uitbouw. Kijk of de stelpost is verhoogd en of de regel over afvoer van puin nog in de prijs zit.",
       action:
-        "Kies eerst de oude en daarna de nieuwe versie. Lees de gemarkeerde verschillen in hun context en bewaar het tekstverslag.",
+        "Kies eerst het origineel. Loop de wijzigingen langs en controleer beide pagina’s voordat je het rapport opslaat.",
       limitation:
         "Alleen selecteerbare tekst telt mee. Foto’s, handgeschreven opmerkingen en de opmaak worden overgeslagen.",
       question: "Telt een nieuwe regel als verschil?",
@@ -158,15 +158,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "Pdf naar Markdown",
-      title: "Pdf omzetten naar Markdown (.md)",
+      title: "Pdf naar Markdown met OCR en tabellen",
       description:
-        "Maak bewerkbare Markdown van een pdf met selecteerbare tekst. Controleer koppen, lijsten en eenvoudige tabellen en download een md-bestand.",
+        "Zet een pdf of scan om naar Markdown. Controleer tabellen, kopieer tekst voor ChatGPT of Claude of bewaar een .md-bestand met paginalinks voor Obsidian.",
       useCase:
         "In de notulen van je VvE staat op elke pagina dezelfde adresregel. Verberg de terugkerende kop en controleer de actiepunten voordat je ze in je notities plakt.",
       action:
-        "Bekijk de kopniveaus en de kolommen, pas de tekst aan en kopieer of download het resultaat.",
+        "Zet bij scans OCR aan en kies de documenttaal. Kies de uitvoer en controleer de tabelcellen voordat je de tekst bewerkt.",
       limitation:
-        "Afbeeldingen en formules worden niet gereconstrueerd. Een scan zonder tekstlaag heeft eerst tekstherkenning nodig.",
+        "OCR kan cijfers en kolommen verkeerd lezen. Vergelijk met het origineel. Afbeeldingen en formules worden niet gereconstrueerd.",
       question: "Hoe herkent de tool tussenkoppen?",
       answer:
         "Grotere letters dan de lopende tekst wijzen op een kop. Voeg zelf een # toe of haal er een weg als de indeling afwijkt.",
@@ -223,13 +223,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "PDFs vergleichen",
-      title: "Zwei PDF-Dateien auf Textänderungen vergleichen",
+      title: "PDF vergleichen und Änderungen nebeneinander sehen",
       description:
-        "Geänderte Wörter, Beträge und gestrichene Passagen mit Seitenangaben finden. Den Textvergleich als TXT-Datei herunterladen.",
+        "Zwei PDF-Dateien online vergleichen. Springe zu den markierten Zeilen, prüfe Beträge und Text und lade den Bericht als HTML oder TXT herunter.",
       useCase:
         "Das neue Handwerkerangebot enthält eine andere Anfahrtspauschale. Prüfe auch, ob die Entsorgung noch unter den enthaltenen Leistungen steht.",
       action:
-        "Wähle zuerst die alte und dann die neue Fassung. Lies die markierten Stellen im Zusammenhang und sichere den Bericht.",
+        "Wähle zuerst das Original. Gehe die Änderungen der Reihe nach durch und prüfe beide Seiten vor dem Speichern.",
       limitation:
         "Nur auswählbarer Text wird verglichen. Bilder, Unterschriften als Grafik und das Layout bleiben außen vor.",
       question: "Wird ein neuer Zeilenumbruch markiert?",
@@ -238,15 +238,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF in Markdown",
-      title: "PDF in Markdown umwandeln und als .md speichern",
+      title: "PDF in Markdown umwandeln mit OCR und Tabellen",
       description:
-        "Auswählbaren PDF-Text mit Überschriften, Listen und einfachen Tabellen als Markdown bearbeiten, kopieren oder als MD-Datei sichern.",
+        "PDF oder Scan in Markdown umwandeln. Tabellen prüfen, Abschnitte für ChatGPT oder Claude kopieren oder eine verlinkte .md-Notiz für Obsidian speichern.",
       useCase:
         "Die Sitzungsprotokolle deines Vereins enthalten auf jeder Seite den Vereinsnamen. Blende wiederkehrende Kopfzeilen aus und prüfe die Nummern der Beschlüsse fürs Vereinswiki.",
       action:
-        "Prüfe die Gliederung und die Tabellenspalten im Textfeld. Korrigiere das Ergebnis vor dem Download.",
+        "Aktiviere für Scans die OCR und wähle die Dokumentsprache. Wähle das Ausgabeformat und kontrolliere vor dem Bearbeiten die Tabellenzellen.",
       limitation:
-        "Bilder und Formeln werden nicht rekonstruiert. Reine Bildscans brauchen zuerst eine Texterkennung.",
+        "Die OCR kann Ziffern und Spalten verwechseln. Vergleiche sie mit dem Original. Bilder und Formeln werden nicht rekonstruiert.",
       question: "Wie entstehen die Überschriften?",
       answer:
         "Größere Schrift als im Fließtext deutet auf eine Überschrift hin. Mit # kannst du die Ebene im Textfeld anpassen.",
@@ -303,13 +303,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Comparer deux PDF",
-      title: "Comparer deux fichiers PDF et repérer les différences",
+      title: "Comparer deux PDF côte à côte",
       description:
-        "Retrouvez les ajouts, suppressions et changements de montant dans deux PDF. Téléchargez un rapport texte avec les numéros de page.",
+        "Comparez deux fichiers PDF en ligne. Passez aux lignes surlignées, vérifiez les mots et les montants modifiés et téléchargez le rapport en HTML ou TXT.",
       useCase:
         "Sur un devis de rénovation, le total TTC change après une révision. Retrouvez la ligne concernée et vérifiez si la dépose est toujours comprise.",
       action:
-        "Ouvrez d’abord le devis initial puis la nouvelle version. Relisez les passages signalés et enregistrez le rapport TXT.",
+        "Ouvrez d’abord la version originale. Parcourez les modifications et vérifiez les deux pages avant d’enregistrer le rapport.",
       limitation:
         "La comparaison porte sur le texte sélectionnable. Images, annotations manuscrites et mise en page sont exclues.",
       question: "Un retour à la ligne crée-t-il une différence ?",
@@ -318,15 +318,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF en Markdown",
-      title: "Convertir un PDF en Markdown (.md)",
+      title: "Convertir un PDF en Markdown avec OCR et tableaux",
       description:
-        "Transformez le texte sélectionnable en Markdown modifiable. Relisez les titres, listes et tableaux simples puis copiez ou téléchargez le fichier .md.",
+        "Convertissez un PDF ou un scan en Markdown. Vérifiez les tableaux, copiez des extraits pour ChatGPT ou Claude ou créez une note .md avec des liens pour Obsidian.",
       useCase:
         "Le compte rendu du conseil municipal répète le nom de la commune en haut de chaque feuille. Masquez ces lignes et vérifiez les listes avant de publier vos notes.",
       action:
-        "Corrigez les niveaux de titre et les colonnes dans la zone de texte avant l’export.",
+        "Pour un scan, activez l’OCR et choisissez la langue du document. Sélectionnez le format puis vérifiez les cellules avant toute correction.",
       limitation:
-        "Les images et formules ne sont pas reconstituées. Un scan sans texte nécessite une reconnaissance optique préalable.",
+        "L’OCR peut confondre des chiffres ou des colonnes. Comparez avec l’original. Les images et les équations ne sont pas reconstituées.",
       question: "Comment les titres sont-ils repérés ?",
       answer:
         "Une police plus grande que celle du corps du texte suggère un titre. Ajustez son niveau avec les signes #.",
@@ -383,13 +383,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Comparar PDF",
-      title: "Comparar dos PDF y ver los cambios de texto",
+      title: "Comparar PDF y ver los cambios en paralelo",
       description:
-        "Encuentra palabras y cifras añadidas o eliminadas entre dos versiones. Descarga un informe de diferencias con las páginas de referencia.",
+        "Compara dos archivos PDF en línea. Salta a las líneas resaltadas, revisa palabras e importes y descarga un informe en HTML o TXT.",
       useCase:
         "En un presupuesto de reforma ha cambiado el importe con IVA. Localiza la partida modificada y comprueba si aún incluye la retirada de escombros.",
       action:
-        "Elige primero el original y luego la revisión. Lee los fragmentos marcados y descarga el informe TXT.",
+        "Elige primero el original. Recorre los cambios y comprueba ambas páginas antes de guardar el informe.",
       limitation:
         "Solo se compara el texto seleccionable. Los cambios de diseño, las imágenes y las notas manuscritas quedan fuera.",
       question: "¿Se marcan los saltos de línea?",
@@ -398,15 +398,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF a Markdown",
-      title: "Convertir un PDF a Markdown (.md)",
+      title: "Convertir PDF a Markdown con OCR y tablas",
       description:
-        "Pasa el texto seleccionable de un PDF a Markdown editable. Revisa los títulos, listas y tablas sencillas y copia o descarga el archivo .md.",
+        "Pasa un PDF o un escaneo a Markdown. Revisa las tablas, copia secciones para ChatGPT o Claude o guarda una nota .md con enlaces para Obsidian.",
       useCase:
         "Tus apuntes de la UNED repiten el nombre de la asignatura en cada página. Oculta las cabeceras repetidas y conserva la numeración de los temas en tus notas.",
       action:
-        "Corrige los niveles de título y los separadores de las tablas en el editor antes de descargar.",
+        "Si es un escaneo, activa el OCR y elige el idioma del documento. Selecciona el formato y revisa las celdas antes de editar.",
       limitation:
-        "No se reconstruyen imágenes ni fórmulas. Los escaneos sin capa de texto necesitan OCR previo.",
+        "El OCR puede confundir cifras y columnas. Comprueba el original. Las imágenes y las ecuaciones no se reconstruyen.",
       question: "¿Cómo se reconocen los títulos?",
       answer:
         "Un tamaño de letra mayor que el del cuerpo sugiere un título. Ajusta el nivel añadiendo o quitando signos #.",
@@ -463,13 +463,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Confronta PDF",
-      title: "Confrontare due PDF e trovare le differenze di testo",
+      title: "Confrontare due PDF affiancati",
       description:
-        "Individua parole e importi aggiunti o rimossi tra due versioni di un PDF. Scarica il confronto con i numeri delle pagine.",
+        "Confronta due file PDF online. Passa alle righe evidenziate, verifica le parole e gli importi modificati e scarica il rapporto in HTML o TXT.",
       useCase:
         "Nel nuovo preventivo condominiale è aumentato il totale. Verifica se è cambiata la voce del ponteggio e se lo smontaggio è ancora incluso.",
       action:
-        "Apri prima il documento originale e poi la revisione. Leggi i passaggi evidenziati e scarica il rapporto TXT.",
+        "Scegli prima il documento originale. Scorri le modifiche e controlla entrambe le pagine prima di salvare il rapporto.",
       limitation:
         "Si confronta solo il testo selezionabile. Immagini, note scritte a mano e impaginazione sono escluse.",
       question: "Gli a capo contano come modifiche?",
@@ -478,15 +478,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF in Markdown",
-      title: "Convertire PDF in Markdown (.md)",
+      title: "Convertire PDF in Markdown con OCR e tabelle",
       description:
-        "Trasforma il testo selezionabile in Markdown modificabile. Controlla titoli, elenchi e tabelle semplici, poi copia o scarica il file .md.",
+        "Converti un PDF o una scansione in Markdown. Controlla le tabelle, copia sezioni per ChatGPT o Claude o salva una nota .md con link per Obsidian.",
       useCase:
         "Una dispensa del corso di laurea ripete il nome del docente su ogni foglio. Nascondi le intestazioni ricorrenti e verifica i punti dell’elenco per i tuoi appunti.",
       action:
-        "Correggi i livelli dei titoli e le colonne delle tabelle nel riquadro prima di esportare.",
+        "Per le scansioni attiva l’OCR e scegli la lingua del documento. Seleziona il formato e controlla le celle prima di modificare il testo.",
       limitation:
-        "Immagini e formule non vengono ricostruite. Le scansioni senza testo richiedono prima il riconoscimento OCR.",
+        "L’OCR può confondere cifre e colonne. Verifica l’originale. Immagini ed equazioni non vengono ricostruite.",
       question: "Come vengono individuati i titoli?",
       answer:
         "Un carattere più grande del testo normale suggerisce un titolo. Puoi regolare il livello con i simboli #.",
@@ -543,13 +543,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Comparar PDFs",
-      title: "Comparar dois arquivos PDF e ver diferenças no texto",
+      title: "Comparar PDF lado a lado e ver diferenças",
       description:
-        "Identifique alterações em palavras, valores e trechos de duas versões do PDF. Baixe um relatório em texto com as páginas de referência.",
+        "Compare dois arquivos PDF online. Vá direto às linhas destacadas, confira palavras e valores alterados e baixe o relatório em HTML ou TXT.",
       useCase:
         "O fornecedor mudou o orçamento de R$ 120 para R$ 145. Confira em qual item houve reajuste e se o prazo para pagamento via Pix também mudou.",
       action:
-        "Abra o orçamento original e depois a revisão. Leia as alterações destacadas e baixe o relatório TXT.",
+        "Escolha o original primeiro. Percorra as alterações e confira as duas páginas antes de salvar o relatório.",
       limitation:
         "A comparação usa apenas texto selecionável. Imagens, anotações à mão e mudanças no layout ficam de fora.",
       question: "Quebras de linha aparecem como alterações?",
@@ -558,15 +558,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF para Markdown",
-      title: "Converter PDF em Markdown (.md)",
+      title: "Converter PDF em Markdown com OCR e tabelas",
       description:
-        "Transforme texto selecionável em Markdown editável. Confira títulos, listas e tabelas simples e copie o resultado ou baixe o arquivo .md.",
+        "Converta um PDF ou uma digitalização em Markdown. Revise tabelas, copie trechos para o ChatGPT ou Claude ou salve uma nota .md com links para o Obsidian.",
       useCase:
         "Uma apostila para concurso repete o nome do cursinho em cada página. Oculte os cabeçalhos repetidos e confira os tópicos antes de levar o resumo para o Obsidian.",
       action:
-        "Ajuste os níveis dos títulos e os separadores de coluna no editor antes de exportar.",
+        "Para digitalizações, ative o OCR e escolha o idioma do documento. Selecione o formato e confira as células antes de editar.",
       limitation:
-        "Imagens e fórmulas não são reconstruídas. Uma digitalização sem camada de texto precisa de OCR primeiro.",
+        "O OCR pode confundir números e colunas. Confira o original. Imagens e equações não são reconstruídas.",
       question: "Como os títulos são identificados?",
       answer:
         "Letras maiores que as do corpo do texto sugerem um título. Adicione ou remova sinais de # para corrigir o nível.",
@@ -623,13 +623,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Bandingkan PDF",
-      title: "Bandingkan dua PDF untuk melihat perbedaan teks",
+      title: "Bandingkan dua PDF secara berdampingan",
       description:
-        "Temukan perubahan kata, harga, dan bagian yang dihapus di dua versi PDF. Unduh laporan teks dengan nomor halaman.",
+        "Bandingkan dua file PDF online. Langsung buka baris yang disorot, periksa perubahan kata dan angka, lalu unduh laporan HTML atau TXT.",
       useCase:
         "Pemasok mengirim revisi penawaran dalam rupiah. Periksa perubahan ongkir antarpulau dan apakah harga satuan masih termasuk biaya kemasan.",
       action:
-        "Pilih berkas awal lalu versi revisi. Baca bagian yang ditandai dan simpan laporan TXT.",
+        "Pilih dokumen asli terlebih dahulu. Telusuri perubahan dan periksa kedua halaman sebelum menyimpan laporan.",
       limitation:
         "Hanya teks yang dapat dipilih yang dibandingkan. Gambar, catatan tangan, dan tata letak tidak diperiksa.",
       question: "Apakah pindah baris dihitung sebagai perubahan?",
@@ -638,15 +638,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF ke Markdown",
-      title: "Ubah PDF ke Markdown (.md)",
+      title: "Ubah PDF ke Markdown dengan OCR dan tabel",
       description:
-        "Ubah teks PDF yang bisa dipilih menjadi Markdown yang dapat diedit. Periksa judul, daftar, dan tabel sederhana lalu salin atau unduh berkas .md.",
+        "Ubah PDF atau hasil pindai ke Markdown. Periksa tabel, salin bagian untuk ChatGPT atau Claude, atau simpan catatan .md dengan tautan untuk Obsidian.",
       useCase:
         "Modul kuliah mengulang nama program studi di atas setiap halaman. Sembunyikan baris berulang dan periksa urutan langkah praktikum sebelum menyalin ke catatan.",
       action:
-        "Sunting tingkat judul dan pemisah kolom di pratinjau sebelum mengunduh.",
+        "Untuk hasil pindai, aktifkan OCR dan pilih bahasa dokumen. Pilih format dan periksa sel tabel sebelum menyunting teks.",
       limitation:
-        "Gambar dan rumus tidak dibuat ulang. Hasil pindai tanpa lapisan teks memerlukan OCR terlebih dahulu.",
+        "OCR bisa salah membaca angka dan kolom. Cocokkan dengan dokumen asli. Gambar dan persamaan tidak dibuat ulang.",
       question: "Bagaimana judul dikenali?",
       answer:
         "Huruf yang lebih besar dari teks utama dianggap sebagai calon judul. Sesuaikan tingkatnya dengan menambah atau mengurangi tanda #.",
@@ -703,13 +703,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "PDF karşılaştır",
-      title: "İki PDF dosyasındaki metin farklarını karşılaştırın",
+      title: "İki PDF dosyasını yan yana karşılaştırın",
       description:
-        "İki sürüm arasında değişen kelime ve tutarları bulun. Eklenen ve silinen bölümleri sayfa numaralarıyla birlikte TXT olarak indirin.",
+        "İki PDF dosyasını çevrimiçi karşılaştırın. Vurgulanan satırlara gidin, değişen kelime ve tutarları inceleyin. Raporu HTML veya TXT olarak indirin.",
       useCase:
         "Tedarikçiniz yeni bir fiyat teklifi gönderdi. TL cinsinden birim fiyatın yanında KDV dahil ifadesinin ve teslim süresinin değişip değişmediğine bakın.",
       action:
-        "Önce eski dosyayı, sonra yeni sürümü seçin. İşaretli bölümleri okuyup raporu indirin.",
+        "Önce özgün dosyayı seçin. Değişiklikleri sırayla inceleyin ve raporu kaydetmeden önce her iki sayfayı da kontrol edin.",
       limitation:
         "Yalnızca seçilebilir metin karşılaştırılır. Görseller, el yazısı ve sayfa düzeni kapsam dışındadır.",
       question: "Satır sonları fark olarak görünür mü?",
@@ -718,15 +718,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF’den Markdown’a",
-      title: "PDF dosyasını Markdown’a (.md) dönüştürün",
+      title: "OCR ve tablo desteğiyle PDF’yi Markdown’a çevirin",
       description:
-        "Seçilebilir metni düzenlenebilir Markdown’a aktarın. Başlıkları, listeleri ve basit tabloları inceleyip sonucu kopyalayın veya .md olarak indirin.",
+        "PDF veya taramayı Markdown’a çevirin. Tabloları kontrol edin, ChatGPT veya Claude için bölümleri kopyalayın ya da Obsidian için bağlantılı bir .md notu kaydedin.",
       useCase:
         "Açıköğretim ders notlarının her sayfasında aynı ünite adı var. Tekrarlanan üst bilgileri gizleyin ve çalışma notlarına taşımadan önce konu sırasını kontrol edin.",
       action:
-        "Başlık düzeylerini ve tablo sütunlarını metin alanında düzeltip dosyayı indirin.",
+        "Taramalarda OCR’ı açıp belge dilini seçin. Çıktı biçimini seçin ve düzenlemeden önce tablo hücrelerini kontrol edin.",
       limitation:
-        "Görseller ve formüller yeniden oluşturulmaz. Metin katmanı olmayan taramalarda önce OCR gerekir.",
+        "OCR sayıları ve sütunları karıştırabilir. Asıl belgeyle karşılaştırın. Görseller ve denklemler yeniden oluşturulmaz.",
       question: "Başlıklar nasıl bulunur?",
       answer:
         "Gövde metninden daha büyük yazılar başlık olarak yorumlanabilir. Düzeyi # işareti ekleyip çıkararak ayarlayın.",
@@ -783,13 +783,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "Porównaj PDF",
-      title: "Porównaj dwa pliki PDF i znajdź różnice w tekście",
+      title: "Porównaj dwa pliki PDF obok siebie",
       description:
-        "Znajdź zmienione słowa, kwoty i usunięte fragmenty w dwóch wersjach PDF. Pobierz raport tekstowy z numerami stron.",
+        "Porównaj pliki PDF online. Przejdź do wyróżnionych wierszy, sprawdź zmienione słowa i kwoty, a następnie pobierz raport HTML lub TXT.",
       useCase:
         "W nowym kosztorysie remontu zmieniła się cena brutto w złotych. Sprawdź stawkę za metr i zobacz, czy nadal uwzględniono wywóz gruzu.",
       action:
-        "Otwórz najpierw oryginał, a potem nową wersję. Przeczytaj wyróżnione fragmenty i pobierz raport TXT.",
+        "Najpierw wybierz oryginał. Przejrzyj kolejne zmiany i sprawdź obie strony przed zapisaniem raportu.",
       limitation:
         "Porównanie obejmuje tekst, który można zaznaczyć. Pomija obrazy, odręczne uwagi i układ graficzny.",
       question: "Czy zmiana wiersza jest różnicą?",
@@ -798,15 +798,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF na Markdown",
-      title: "Konwertuj PDF na Markdown (.md)",
+      title: "Konwertuj PDF na Markdown z OCR i tabelami",
       description:
-        "Zamień zaznaczalny tekst z PDF na edytowalny Markdown. Sprawdź nagłówki, listy i proste tabele, a potem skopiuj treść lub pobierz plik .md.",
+        "Zamień PDF lub skan na Markdown. Sprawdź tabele, skopiuj fragmenty do ChatGPT lub Claude albo zapisz notatkę .md z odnośnikami do programu Obsidian.",
       useCase:
         "W skrypcie z politechniki na każdej stronie powtarza się nazwa wydziału. Ukryj stałe nagłówki i sprawdź kolejność ćwiczeń przed wklejeniem do notatek.",
       action:
-        "Popraw poziomy nagłówków i separatory kolumn w polu tekstowym przed zapisaniem.",
+        "W przypadku skanu włącz OCR i wybierz język dokumentu. Wybierz format i sprawdź komórki tabeli przed edycją.",
       limitation:
-        "Obrazy i wzory nie są odtwarzane. Skany bez warstwy tekstowej wymagają wcześniejszego użycia OCR.",
+        "OCR może pomylić cyfry i kolumny. Porównaj je z oryginałem. Obrazy i równania nie są odtwarzane.",
       question: "Jak narzędzie rozpoznaje nagłówki?",
       answer:
         "Większa czcionka niż w tekście głównym sugeruje nagłówek. Zmień jego poziom, dodając lub usuwając znaki #.",
@@ -863,13 +863,13 @@ export const copy = {
     },
     compare: {
       shortTitle: "दो PDF की तुलना करें",
-      title: "दो PDF फ़ाइलों के टेक्स्ट में अंतर खोजें",
+      title: "दो PDF फ़ाइलों की साथ-साथ तुलना करें",
       description:
-        "दो संस्करणों में बदले शब्द, रकम और हटाई गई पंक्तियाँ खोजें। पेज नंबर के साथ अंतर की टेक्स्ट रिपोर्ट डाउनलोड करें।",
+        "दो PDF की ऑनलाइन तुलना करें। हाइलाइट की गई पंक्तियों पर जाएँ, बदले हुए शब्द और रकम जाँचें और HTML या TXT रिपोर्ट डाउनलोड करें।",
       useCase:
         "सप्लायर ने नया कोटेशन भेजा है। रुपये में यूनिट की कीमत के साथ यह भी जाँचें कि GST और डिलीवरी का खर्च पहले की तरह शामिल हैं या नहीं।",
       action:
-        "पहले पुरानी और फिर नई फ़ाइल चुनें। हाइलाइट किए गए अंश पढ़ें और TXT रिपोर्ट सहेजें।",
+        "पहले मूल फ़ाइल चुनें। हर बदलाव को देखें और रिपोर्ट सहेजने से पहले दोनों पेज जाँचें।",
       limitation:
         "केवल चुने जा सकने वाले टेक्स्ट की तुलना होती है। चित्र, हाथ से लिखे नोट और पेज की बनावट इसमें शामिल नहीं हैं।",
       question: "क्या लाइन बदलने पर भी अंतर दिखेगा?",
@@ -878,15 +878,15 @@ export const copy = {
     },
     markdown: {
       shortTitle: "PDF से Markdown",
-      title: "PDF को Markdown (.md) में बदलें",
+      title: "OCR और तालिकाओं के साथ PDF को Markdown में बदलें",
       description:
-        "PDF के चुने जा सकने वाले टेक्स्ट को Markdown में बदलें। शीर्षक, सूची और सरल टेबल जाँचें, फिर कॉपी करें या .md फ़ाइल डाउनलोड करें।",
+        "PDF या स्कैन को Markdown में बदलें। तालिकाएँ जाँचें, ChatGPT या Claude के लिए अंश कॉपी करें या Obsidian के लिए लिंक वाला .md नोट सहेजें।",
       useCase:
         "UPSC की तैयारी के नोट्स में हर पन्ने पर कोचिंग संस्थान का नाम है। बार-बार आने वाला शीर्षक छिपाकर विषयों और बिंदुओं का क्रम जाँचें।",
       action:
-        "डाउनलोड करने से पहले टेक्स्ट बॉक्स में शीर्षक का स्तर और टेबल के कॉलम ठीक करें।",
+        "स्कैन के लिए OCR चालू करके दस्तावेज़ की भाषा चुनें। आउटपुट फ़ॉर्मैट चुनें और बदलाव से पहले तालिका के सेल जाँचें।",
       limitation:
-        "चित्र और गणित के सूत्र दोबारा नहीं बनाए जाते। केवल चित्र वाले स्कैन के लिए पहले OCR चलाएँ।",
+        "OCR अंक और कॉलम गलत पढ़ सकता है। मूल दस्तावेज़ से मिलान करें। चित्र और समीकरण दोबारा नहीं बनाए जाते।",
       question: "शीर्षक की पहचान कैसे होती है?",
       answer:
         "सामान्य टेक्स्ट से बड़े अक्षर शीर्षक का संकेत देते हैं। स्तर बदलने के लिए # चिह्न जोड़ें या हटाएँ।",

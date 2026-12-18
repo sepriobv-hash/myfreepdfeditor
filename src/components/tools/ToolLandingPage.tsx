@@ -1,3 +1,4 @@
+import { ShippingGuides, ShippingLinks } from "./ShippingGuides";
 import {screenCopy} from "@/lib/documents/screenCopy";
 import { DocumentWorkspace } from "./DocumentWorkspace";
 import { labels } from "@/lib/documents/labels";
@@ -74,6 +75,7 @@ export function ToolLandingPage({
             <p className={task ? "mt-3 max-w-[78ch] text-base leading-relaxed text-muted sm:text-lg" : "mt-3 max-w-[49ch] text-base leading-relaxed text-muted sm:mt-4 sm:text-lg"}>
               {tool.intro}
             </p>
+            {task === "label" && <ShippingLinks locale={locale} />}
             <a
               href={getLocalizedPath(locale, "/security")}
               className="mt-4 inline-flex min-h-8 items-center gap-2 rounded-sm text-sm font-medium text-muted hover:text-ink hover:underline"
@@ -99,6 +101,8 @@ export function ToolLandingPage({
           </div>
         </div>
       </section>}
+
+      {task === "label" && <ShippingGuides locale={locale} />}
 
       <section className="border-y border-line bg-white">
         <div className="site-wrap grid gap-8 py-8 sm:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">

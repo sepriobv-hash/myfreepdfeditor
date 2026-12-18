@@ -5,6 +5,7 @@ import {
   openPdf,
   pdfBytes,
   type Job,
+  type Rect,
 } from "../pdf/toolkit/core";
 
 type Line = {
@@ -13,6 +14,8 @@ type Line = {
   y: number;
   cells: string[];
   edge?: boolean;
+  area?: Rect;
+  recognized?: boolean;
 };
 export type DocumentText = Line[][];
 type Fragment = {
@@ -25,6 +28,7 @@ type Fragment = {
 
 async function readLines(page: PDFPageProxy) {
   const viewport = page.getViewport({ scale: 1, rotation: 0 });
+  const visible = page.getViewport({ scale: 1 });
   const { items } = await page.getTextContent();
   const rows: Fragment[][] = [];
   // Keep content-stream order across columns. Merge runs on a shared baseline.
@@ -54,11 +58,26 @@ async function readLines(page: PDFPageProxy) {
       else cells[cells.length - 1] += (gap > f.size * 0.1 ? " " : "") + f.text;
       end = f.x + f.width;
     }
+    const size = row.reduce((max, f) => Math.max(max, f.size), 0);
+    // Keep an approximate line box in the displayed orientation. The text
+    // diff below identifies individual changed words even in a long line.
+    const corners = [
+      viewport.convertToPdfPoint(row[0].x, row[0].y - size),
+      viewport.convertToPdfPoint(end, row[0].y + size * 0.3),
+    ].map(([x, y]) => visible.convertToViewportPoint(x, y));
+    const [[x1, y1], [x2, y2]] = corners;
+    const area = {
+      x: Math.min(x1, x2) / visible.width,
+      y: Math.min(y1, y2) / visible.height,
+      width: Math.abs(x2 - x1) / visible.width,
+      height: Math.abs(y2 - y1) / visible.height,
+    };
     return {
+      area,
       text: cells.join(" "),
       cells,
       y: row[0].y / viewport.height,
-      size: row.reduce((max, f) => Math.max(max, f.size), 0),
+      size,
     };
   });
 }
@@ -71,8 +90,13 @@ function edgeKey(line: Line, page: number, total: number) {
     line.text.replace(/\s/g, "") === page + "/" + total;
   return (line.y <= 0.12 ? "top:" : "bottom:") + (numberOnly ? "#" : line.text);
 }
-export async function readDocument(file: File, job: Job) {
-  const doc = await openPdf(await pdfBytes(file));
+export type ScanOptions = {
+  language: import("../pdf/toolkit/ocr").OcrLanguage;
+  all: boolean;
+};
+export async function readDocument(file: File, job: Job, scan?: ScanOptions) {
+  const bytes = await pdfBytes(file);
+  const doc = await openPdf(bytes, scan ? 20 : 100);
   let length = 0;
   const pages: DocumentText = [];
   const seen = new Map<string, number>();
@@ -80,19 +104,62 @@ export async function readDocument(file: File, job: Job) {
     for (let i = 1; i <= doc.numPages; i++) {
       checkCancelled(job.signal);
       const page = await doc.getPage(i);
-      const lines = await readLines(page);
+      const lines = scan?.all ? [] : await readLines(page);
       page.cleanup();
       length += lines.reduce((n, l) => n + l.text.length, 0);
       if (length > 500000) throw new Error("LIMIT");
       pages.push(lines);
-      for (const key of new Set(lines.map((l) => edgeKey(l, i, doc.numPages))))
-        if (key) seen.set(key, (seen.get(key) ?? 0) + 1);
-      job.progress(Math.round((100 * i) / doc.numPages));
+      job.progress(Math.round(((scan ? 15 : 100) * i) / doc.numPages));
     }
   } finally {
     await doc.destroy();
   }
-  if (!length) throw new Error("NO_SELECTABLE_TEXT");
+  const missing = pages.flatMap((lines, i) => (lines.length ? [] : [i]));
+  if (scan && missing.length) {
+    checkCancelled(job.signal);
+    const { recognizePdf } = await import("../pdf/toolkit/ocr");
+    const { readScanLines } = await import("./scanLines");
+    const { pageTexts } = await recognizePdf(
+      bytes,
+      file.name,
+      scan.language,
+      missing.map((i) => i + 1).join(","),
+      {
+        signal: job.signal,
+        progress: (n) => job.progress(Math.round(15 + n * 0.85)),
+      },
+      true,
+      (i, blocks, w, h) => {
+        pages[i] = readScanLines(blocks, w, h);
+      },
+    );
+    checkCancelled(job.signal);
+    for (const [n, index] of missing.entries()) {
+      if (!pages[index].length) {
+        const lines = pageTexts[n]
+          .split(/\n/)
+          .map((x) => x.trim())
+          .filter(Boolean);
+        pages[index] = lines.map((text, i) => ({
+          text,
+          cells: [text],
+          y: (i + 1) / (lines.length + 1),
+          size: 12,
+          recognized: true,
+        }));
+      }
+      length += pages[index].reduce((sum, line) => sum + line.text.length, 0);
+      if (length > 500000) throw new Error("LIMIT");
+    }
+  }
+  if (!length) throw new Error(scan ? "NO_OCR_TEXT" : "NO_SELECTABLE_TEXT");
+  for (const [i, lines] of pages.entries()) {
+    for (const key of new Set(
+      lines.map((l) => edgeKey(l, i + 1, pages.length)),
+    ))
+      if (key) seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  job.progress(100);
   for (const [n, lines] of pages.entries())
     for (const l of lines) {
       l.edge =
@@ -110,7 +177,14 @@ const escape = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/^([#>+-])(?=\s)/, "\\$1");
 
-export function markdown(pages: DocumentText, strip: boolean) {
+export type NoteMode = "md" | "ai" | "obsidian";
+export function markdown(
+  pages: DocumentText,
+  strip: boolean,
+  mode: NoteMode = "md",
+  tables = true,
+  pageLabel = "",
+) {
   const sizes = new Map<number, number>();
   for (const lines of pages)
     for (const line of lines) {
@@ -124,13 +198,22 @@ export function markdown(pages: DocumentText, strip: boolean) {
   const headings = [...sizes.keys()]
     .filter((k) => k >= body * 1.18)
     .sort((a, b) => b - a);
-  return pages
-    .map((lines) => {
+  const links: string[] = [];
+  const bodyText = pages
+    .map((lines, pageIndex) => {
       const rows = lines.filter((line) => !(strip && line.edge));
+      if (!rows.length) return "";
       const result: string[] = [];
+      if (mode !== "md") {
+        const heading = pageLabel + " " + (pageIndex + 1);
+        result.push("## " + heading, "");
+        if (mode === "obsidian")
+          links.push("[[#" + heading + "|" + (pageIndex + 1) + "]]");
+      }
       for (let i = 0; i < rows.length; i++) {
         const { text, size, cells } = rows[i];
         if (
+          tables &&
           cells.length >= 2 &&
           cells.length <= 12 &&
           rows[i + 1]?.cells.length === cells.length
@@ -154,29 +237,41 @@ export function markdown(pages: DocumentText, strip: boolean) {
         else if (depth >= 0 && text.length < 140)
           result.push(
             "",
-            "#".repeat(Math.min(3, depth + 1)) + " " + escape(text),
+            "#".repeat(Math.min(5, depth + (mode === "md" ? 1 : 3))) +
+              " " +
+              escape(text),
             "",
           );
         else {
           if (i && rows[i - 1].y + 0.031 < rows[i].y) result.push("");
-          result.push(escape(text));
+          result.push(
+            !tables && cells.length > 1
+              ? cells.map(escape).join(" \t ")
+              : escape(text),
+          );
         }
       }
+      if (mode === "obsidian") result.push("", "^pdf-" + (pageIndex + 1));
       return result
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
     })
     .filter(Boolean)
-    .join("\n\n");
+    .join(mode === "ai" ? "\n\n---\n\n" : "\n\n");
+  return links.length
+    ? pageLabel + " · " + links.join(" · ") + "\n\n" + bodyText
+    : bodyText;
 }
 
-type Token = { value: string; page: number };
+type Token = { value: string; page: number; area?: Rect };
 export type Difference = {
   left: string;
   right: string;
   from: number;
   to: number;
+  olderAreas: { page: number; rect: Rect }[];
+  newerAreas: { page: number; rect: Rect }[];
   before: string;
   after: string;
 };
@@ -186,12 +281,17 @@ function tokens(doc: DocumentText, strip: boolean) {
     for (const line of lines) {
       if (strip && line.edge) continue;
       for (const value of line.text.split(/\s+/u)) {
-        result.push({ value, page: i + 1 });
+        result.push({ value, page: i + 1, area: line.area });
         if (result.length > 60000) throw new Error("LIMIT");
       }
     }
   });
   return result;
+}
+function regions(tokens: Token[]) {
+  return tokens.flatMap(({ page, area }, index) =>
+    area && area !== tokens[index - 1]?.area ? [{ page, rect: area }] : [],
+  );
 }
 const join = (list: Token[]) => list.map((t) => t.value).join(" ");
 export function compare(
@@ -211,7 +311,7 @@ export function compare(
   let a = 0,
     b = 0;
   const out: Difference[] = [];
-  for (let i = 0; i < changes.length; ) {
+  for (let i = 0; i < changes.length;) {
     const piece = changes[i];
     if (!piece.added && !piece.removed) {
       a += piece.count;
@@ -228,6 +328,8 @@ export function compare(
       i++;
     }
     out.push({
+      olderAreas: regions(old.slice(start, a)),
+      newerAreas: regions(next.slice(other, b)),
       left: join(old.slice(start, a)),
       right: join(next.slice(other, b)),
       from: old[Math.min(start, old.length - 1)].page,

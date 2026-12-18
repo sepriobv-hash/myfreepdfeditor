@@ -2,8 +2,15 @@ import type { SupportedLocale } from "./i18n";
 import type { PdfTool } from "./pdfTools";
 
 // One source for rendered copy, metadata and FAQ structured data.
-const copy: Record<SupportedLocale, Record<string, readonly [string, string, string, string]>> = {
+const copy: Record<SupportedLocale, Record<string, readonly [title: string, intro: string, question: string, answer: string, step?: string]>> = {
   "en": {
+    "crop-pdf": [
+      "Crop PDF online and remove white margins",
+      "Crop a PDF file page by page or trim white margins automatically across multiple pages. Keep a margin in millimeters and check the result before saving.",
+      "How can I crop several PDF pages with different margins?",
+      "Enter a range such as 2-5. Automatic cropping finds a separate frame on each page. Check faint notes and page numbers. Blank pages keep their size. Cropping hides content that can still be recovered.",
+      "Choose how much margin to keep and remove white margins, or draw one frame for the whole selection."
+    ],
     "redact-pdf": [
       "Redact PDF Online Free — Remove Sensitive Information",
       "Remove personal details from a PDF for free. Mark private areas, review each page and download a flattened copy without an account.",
@@ -70,12 +77,6 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Can I rotate just one page of a PDF?",
       "Yes. Enter the page number, choose the angle and create the file. Check the preview before downloading. Pages outside your selection keep their original orientation."
     ],
-    "crop-pdf": [
-      "Crop PDF Online – Trim Page Margins",
-      "Trim margins or scanner borders from selected PDF pages. Mark the area to keep on the preview and review your new PDF.",
-      "Does cropping permanently remove information from a PDF?",
-      "No. Cropping changes which area a reader displays. Someone can still recover hidden content. To remove an address or account number, mark it with Redact PDF and inspect the new copy."
-    ],
     "jpg-to-pdf": [
       "JPG to PDF – Combine Photos Online",
       "Turn JPG and PNG images into one PDF, with one photo per page. Put up to 50 images in order and choose A4 or a page fitted to each image.",
@@ -126,6 +127,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "nl": {
+    "crop-pdf": [
+      "Pdf bijsnijden en witte randen verwijderen",
+      "Snijd één of meerdere pdf-pagina’s bij. Laat de tool per pagina de witte randen bepalen of teken zelf een kader. Bepaal de marge in millimeters.",
+      "Hoe snijd ik meerdere pdf-pagina’s met verschillende marges bij?",
+      "Vul bijvoorbeeld 2-5 in. Laat de witte randen automatisch verwijderen en bekijk elk kader. Let op lichte aantekeningen en paginanummers. Lege pagina’s houden hun formaat. Verborgen tekst blijft terug te halen.",
+      "Kies de gewenste marge en verwijder witte randen, of teken één kader voor alle gekozen pagina’s."
+    ],
     "edit-pdf-text": [
       "Tekst in een PDF bewerken – gratis online",
       "Pas bestaande tekst in je PDF visueel aan. Corrigeer een typefout, wijzig lettergrootte of kleur en download je PDF zonder watermerk.",
@@ -176,6 +184,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "de": {
+    "crop-pdf": [
+      "PDF zuschneiden und weiße Ränder entfernen",
+      "Eine PDF online zuschneiden, auch bei unterschiedlichen Seitenrändern. Weiße Ränder automatisch erkennen oder den Ausschnitt selbst festlegen.",
+      "Wie schneide ich mehrere PDF-Seiten auf einmal zu?",
+      "Gib zum Beispiel 2-5 ein. Die Automatik setzt für jede Seite einen eigenen Rahmen. Prüfe blasse Notizen und Seitenzahlen. Leere Seiten behalten ihre Größe. Ausgeblendete Inhalte lassen sich wiederherstellen.",
+      "Lege den Rand in Millimetern fest und entferne weiße Ränder oder ziehe einen gemeinsamen Rahmen auf."
+    ],
     "reorder-pdf-pages": [
       "PDF-Seiten sortieren – kostenlos online",
       "Sortiere deine PDF-Seiten kostenlos im Browser. Verschiebe einzelne Seiten, prüfe die Reihenfolge und lade die neu sortierte PDF herunter.",
@@ -218,14 +233,15 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
       "Wie füge ich nur bestimmte Seiten aus mehreren PDFs zusammen?",
       "Lade zwei Dateien in das Werkzeug. Trage bei der ersten Datei 1,3 und bei der zweiten 2-4 ein. So erhältst du fünf Seiten in dieser Reihenfolge. Ein leeres Feld übernimmt alle Seiten einer Datei."
     ],
-    "crop-pdf": [
-      "PDF zuschneiden – Seitenränder entfernen",
-      "Entferne weiße Ränder oder dunkle Scanränder aus dem sichtbaren Bereich. Markiere in der Vorschau, was auf den ausgewählten Seiten bleiben soll.",
-      "Werden abgeschnittene Inhalte aus der PDF entfernt?",
-      "Der Zuschnitt ändert den sichtbaren Bereich. Verborgene Inhalte können in der Datei erhalten bleiben. Nutze zum Entfernen persönlicher Angaben PDF schwärzen und kontrolliere das Ergebnis."
-    ]
   },
   "fr": {
+    "crop-pdf": [
+      "Recadrer un PDF et rogner les marges blanches",
+      "Recadrez une ou plusieurs pages PDF en ligne. Détectez les marges blanches de chaque page ou tracez un cadre commun. Réglez la marge en millimètres.",
+      "Comment recadrer plusieurs pages aux marges différentes ?",
+      "Saisissez par exemple 2-5. Le recadrage automatique crée un cadre par page. Vérifiez les notes pâles et les numéros de page. Les pages vides gardent leur taille. Le contenu masqué reste récupérable.",
+      "Choisissez la marge à garder et retirez les bords blancs ou tracez le même cadre pour toute la sélection."
+    ],
     "reorder-pdf-pages": [
       "Réorganiser les Pages d’un PDF Gratuitement",
       "Changez l’ordre des pages PDF en ligne, vérifiez les miniatures et téléchargez une nouvelle copie sans modifier l’original.",
@@ -258,6 +274,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "es": {
+    "crop-pdf": [
+      "Recortar PDF y quitar márgenes blancos",
+      "Recorta una o varias páginas de un PDF. Detecta los bordes blancos de cada página o dibuja un marco común. Elige el margen en milímetros.",
+      "¿Cómo recortar varias páginas con márgenes distintos?",
+      "Escribe, por ejemplo, 2-5. El recorte automático ajusta un marco a cada página. Revisa las notas tenues y los números de página. Las páginas en blanco conservan su tamaño. Se puede recuperar el contenido oculto.",
+      "Elige cuánto margen conservar y quita los bordes blancos o dibuja un marco para toda la selección."
+    ],
     "redact-pdf": [
       "Censurar PDF Gratis — Eliminar Datos Personales",
       "Elimina datos personales de tu PDF gratis. Marca las zonas privadas, revisa cada página y descarga una copia aplanada sin crear una cuenta.",
@@ -284,6 +307,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "it": {
+    "crop-pdf": [
+      "Ritagliare PDF ed eliminare i margini bianchi",
+      "Ritaglia una o più pagine PDF online. Rileva i bordi bianchi di ogni pagina o traccia un riquadro comune. Imposta il margine in millimetri.",
+      "Come ritagliare insieme più pagine con margini diversi?",
+      "Inserisci ad esempio 2-5. Il ritaglio automatico crea un riquadro per ogni pagina. Controlla le note sbiadite e i numeri di pagina. Le pagine vuote mantengono le dimensioni originali. I contenuti nascosti restano recuperabili.",
+      "Scegli il margine da mantenere e rimuovi i bordi bianchi oppure disegna un riquadro per tutta la selezione."
+    ],
     "redact-pdf": [
       "Oscurare PDF Gratis — Rimuovere Dati Personali",
       "Rimuovi dati personali dal PDF gratis. Segna le aree private, controlla ogni pagina e scarica una copia appiattita senza account.",
@@ -322,6 +352,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "pt-BR": {
+    "crop-pdf": [
+      "Recortar PDF e remover margens brancas",
+      "Recorte uma ou várias páginas de um PDF. Detecte as bordas brancas de cada página ou desenhe um único quadro. Ajuste a margem em milímetros.",
+      "Como recortar várias páginas com margens diferentes?",
+      "Digite, por exemplo, 2-5. O recorte automático cria um quadro por página. Confira as anotações claras e a numeração. Páginas em branco mantêm o tamanho. O conteúdo oculto ainda pode ser recuperado.",
+      "Escolha a margem a manter e remova as bordas brancas ou desenhe um quadro para toda a seleção."
+    ],
     "split-pdf": [
       "Dividir PDF online grátis",
       "Separe um PDF por página, a cada duas ou mais páginas ou por intervalos personalizados. Baixe um PDF ou vários arquivos em um ZIP, sem cadastro.",
@@ -372,6 +409,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "id": {
+    "crop-pdf": [
+      "Crop PDF dan hapus margin putih",
+      "Potong satu atau beberapa halaman PDF secara online. Deteksi tepi putih tiap halaman secara otomatis atau buat satu bingkai. Atur margin dalam milimeter.",
+      "Bagaimana cara memotong beberapa halaman dengan margin berbeda?",
+      "Masukkan rentang seperti 2-5. Pemotongan otomatis membuat bingkai untuk tiap halaman. Periksa catatan samar dan nomor halaman. Ukuran halaman kosong tetap sama. Isi yang tersembunyi masih bisa dipulihkan.",
+      "Pilih lebar margin yang ingin dipertahankan lalu hapus tepi putih, atau gambar satu bingkai untuk semua halaman yang dipilih."
+    ],
     "redact-pdf": [
       "Sensor PDF Gratis — Hapus Data Pribadi",
       "Hapus data pribadi dari PDF gratis. Tandai bagian rahasia, periksa setiap halaman, lalu unduh salinan yang diratakan tanpa akun.",
@@ -398,6 +442,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "tr": {
+    "crop-pdf": [
+      "PDF kırpma ve beyaz kenarları kaldırma",
+      "Tek bir PDF sayfasını veya birden çok sayfayı kırpın. Beyaz kenarları sayfa bazında algılayın ya da ortak bir çerçeve çizin. Payı milimetre olarak ayarlayın.",
+      "Kenar boşlukları farklı olan sayfaları birlikte nasıl kırparım?",
+      "Örneğin 2-5 yazın. Otomatik kırpma her sayfaya ayrı bir çerçeve yerleştirir. Silik notları ve sayfa numaralarını kontrol edin. Boş sayfaların boyutu değişmez. Gizlenen içerik geri alınabilir.",
+      "Bırakılacak payı seçip beyaz kenarları kaldırın veya seçili sayfaların tümü için tek bir çerçeve çizin."
+    ],
     "redact-pdf": [
       "PDF Karartma Ücretsiz — Kişisel Verileri Kaldırın",
       "PDF dosyanızdaki kişisel verileri ücretsiz kaldırın. Özel alanları işaretleyin, sayfaları kontrol edin ve hesapsız birleştirilmiş kopyayı indirin.",
@@ -424,6 +475,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "pl": {
+    "crop-pdf": [
+      "Przycinanie PDF i usuwanie białych marginesów",
+      "Przytnij jedną lub kilka stron PDF. Wykryj białe marginesy osobno na każdej stronie lub narysuj wspólną ramkę. Ustaw margines w milimetrach.",
+      "Jak przyciąć jednocześnie strony z różnymi marginesami?",
+      "Wpisz na przykład 2-5. Narzędzie automatycznie ustawi osobną ramkę na każdej stronie. Sprawdź blade dopiski i numery stron. Puste strony zachowają rozmiar. Ukrytą treść można odzyskać.",
+      "Wybierz szerokość marginesu i usuń białe brzegi lub narysuj jedną ramkę dla wszystkich wybranych stron."
+    ],
     "redact-pdf": [
       "Zaczernianie PDF Za Darmo — Usuń Dane Osobowe",
       "Usuń dane osobowe z PDF za darmo. Zaznacz prywatne obszary, sprawdź każdą stronę i pobierz spłaszczoną kopię bez konta.",
@@ -450,6 +508,13 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
     ]
   },
   "hi": {
+    "crop-pdf": [
+      "PDF क्रॉप करें और सफ़ेद किनारे हटाएँ",
+      "PDF का एक पेज या कई पेज एक साथ काटें। हर पेज के सफ़ेद किनारे अपने आप पहचानें या एक ही फ़्रेम बनाएँ। मार्जिन मिलीमीटर में चुनें।",
+      "अलग-अलग मार्जिन वाले कई पेज एक साथ कैसे क्रॉप करें?",
+      "उदाहरण के लिए 2-5 लिखें। हर पेज पर अपने आप अलग फ़्रेम बनेगा। हल्के लिखे नोट और पेज नंबर जाँचें। खाली पेज का आकार वही रहता है। छिपी सामग्री वापस पाई जा सकती है।",
+      "जितना मार्जिन रखना है उसे चुनें और सफ़ेद किनारे हटाएँ या सभी चुने हुए पेज के लिए एक फ़्रेम बनाएँ।"
+    ],
     "redact-pdf": [
       "PDF में निजी जानकारी हटाएँ — मुफ़्त",
       "PDF में निजी जानकारी मुफ़्त हटाएँ। गोपनीय हिस्से चिह्नित करें, हर पेज जाँचें और बिना खाते के फ़्लैट की गई कॉपी डाउनलोड करें।",
@@ -480,10 +545,11 @@ const copy: Record<SupportedLocale, Record<string, readonly [string, string, str
 export function applySearchCopy(tool: PdfTool, locale: SupportedLocale): PdfTool {
  const entry = copy[locale][tool.slug];
  if (!entry) return tool;
- const [title, intro, question, answer] = entry;
+ const [title, intro, question, answer, step] = entry;
  // Keep the familiar localized merge heading and use the longer title for search.
  const h1 = tool.workflow === "merge" && locale !== "en" ? tool.h1 : title;
  return { ...tool, title, h1, intro, description: intro,
+  ...(step ? { steps: [tool.steps[0], step, tool.steps[2]], uploadDescription: intro } : {}),
   faqs: [{ question, answer }, ...tool.faqs],
  };
 }

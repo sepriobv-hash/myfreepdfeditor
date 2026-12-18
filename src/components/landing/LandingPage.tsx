@@ -34,7 +34,7 @@ export function LandingPage({ locale = defaultLocale }: { locale?: SupportedLoca
   const path = (slug: string) => getLocalizedPath(locale, "/" + slug);
   const name = (slug: string) => localizeTool(getToolBySlug(slug)!, locale).shortTitle;
   const [before, accent, after] = copy.title.split(/(online|en ligne|ऑनलाइन)/i);
-  const more = ["extract-pdf-pages", "pdf-to-text", "ocr-pdf", "redact-pdf"];
+  const more = ["crop-pdf", "extract-pdf-pages", "pdf-to-text", "ocr-pdf", "redact-pdf"];
 
   return (
     <main className={s.home}>

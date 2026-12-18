@@ -37,7 +37,7 @@ const examples: Record<string, SampleName[]> = {
   "split-pdf": ["pages"],
   "extract-pdf-pages": ["pages"],
   "rotate-pdf": ["pages"],
-  "crop-pdf": ["pages"],
+  "crop-pdf": ["margins"],
   "pdf-to-png": ["pages"],
   "pdf-to-jpg": ["pages"],
   "pdf-to-text": ["pages"],
@@ -47,11 +47,28 @@ const examples: Record<string, SampleName[]> = {
   "compress-pdf": ["compression"],
 };
 
-export function SampleFiles({ slug, onReady, screenshot, folded }: { folded?:string; screenshot?:string; slug: string; onReady: (files: File[]) => void }) {
+export function SampleFiles({
+  slug,
+  onReady,
+  screenshot,
+  folded,
+  scanExample,
+}: {
+  scanExample?: boolean;
+  folded?: string;
+  screenshot?: string;
+  slug: string;
+  onReady: (files: File[]) => void;
+}) {
   const locale = useLocale();
   const [label, error] = getSampleLabels(locale);
   const [images, word, fileError] = filePractice[locale];
-  const formatLabel = slug === "word-to-pdf" ? word : slug === "jpg-to-pdf" || slug === "png-to-pdf" ? images : undefined;
+  const formatLabel =
+    slug === "word-to-pdf"
+      ? word
+      : slug === "jpg-to-pdf" || slug === "png-to-pdf"
+        ? images
+        : undefined;
   const t = useTranslation();
   const ready = useBrowserReady();
   const { notify } = useToast();
@@ -67,10 +84,13 @@ export function SampleFiles({ slug, onReady, screenshot, folded }: { folded?:str
     controller.current = task;
     setLoading(names[0]);
     try {
-      const files = await Promise.all(names.map(name => fetchSample(name, task.signal, locale)));
+      const files = await Promise.all(
+        names.map((name) => fetchSample(name, task.signal, locale)),
+      );
       if (!task.signal.aborted) onReady(files);
     } catch {
-      if (!task.signal.aborted) notify(formatLabel ? fileError : error, "error");
+      if (!task.signal.aborted)
+        notify(formatLabel ? fileError : error, "error");
     } finally {
       if (!task.signal.aborted) setLoading(null);
       controller.current = null;
@@ -83,13 +103,35 @@ export function SampleFiles({ slug, onReady, screenshot, folded }: { folded?:str
     const fold = names[0] === "fold-screen.png";
     const Icon = scan ? ScanText : FileText;
     return (
-      <button type="button" disabled={!!loading || !ready} onClick={() => void load(names)}
-        data-fold-sample={fold ? slug : undefined} data-screen-sample={screen?slug:undefined} data-example={primary ? slug : undefined} data-scan-sample={scan ? slug : undefined}
-        className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-muted hover:text-brand-700 hover:underline">
-        {loading === names[0]
-          ? <Loader2 aria-hidden="true" size={16} className="shrink-0 animate-spin" />
-          : <Icon aria-hidden="true" size={16} className="shrink-0" />}
-        {fold ? folded : screen?screenshot:formatLabel ?? (scan ? practiceCopy[locale].scan : names.length > 1 ? t("Try two sample PDFs") : label)}
+      <button
+        type="button"
+        disabled={!!loading || !ready}
+        onClick={() => void load(names)}
+        data-fold-sample={fold ? slug : undefined}
+        data-screen-sample={screen ? slug : undefined}
+        data-example={primary ? slug : undefined}
+        data-scan-sample={scan ? slug : undefined}
+        className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-muted hover:text-brand-700 hover:underline"
+      >
+        {loading === names[0] ? (
+          <Loader2
+            aria-hidden="true"
+            size={16}
+            className="shrink-0 animate-spin"
+          />
+        ) : (
+          <Icon aria-hidden="true" size={16} className="shrink-0" />
+        )}
+        {fold
+          ? folded
+          : screen
+            ? screenshot
+            : (formatLabel ??
+              (scan
+                ? practiceCopy[locale].scan
+                : names.length > 1
+                  ? t("Try two sample PDFs")
+                  : label))}
       </button>
     );
   }
@@ -99,7 +141,7 @@ export function SampleFiles({ slug, onReady, screenshot, folded }: { folded?:str
       {screenshot && option(["label-screen.png"], false)}
       {folded && option(["fold-screen.png"], false)}
       {option(samples, true)}
-      {slug === "pdf-to-text" && option(["mixed"], false)}
+      {(slug === "pdf-to-text" || scanExample) && option(["mixed"], false)}
     </div>
   );
 }

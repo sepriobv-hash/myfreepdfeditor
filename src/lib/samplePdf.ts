@@ -28,7 +28,7 @@ const formats = {
   "document-sample.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 } as const;
 
-type PdfExample = "blanks" | "sizes" | "labels" | "old" | "new" | "notes" | "editing" | "pages" | "compression" | "mixed" | "form";
+type PdfExample = "margins" | "blanks" | "sizes" | "labels" | "old" | "new" | "notes" | "editing" | "pages" | "compression" | "mixed" | "form";
 export type SampleName = PdfExample | keyof typeof formats;
 
 export async function fetchSample(sample: SampleName, signal?: AbortSignal, locale: SupportedLocale = "en") {

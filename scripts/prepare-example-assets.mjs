@@ -190,6 +190,21 @@ async function practice(name, draw) {
   await writeFile(directory + name + "-sample.pdf", await doc.save());
 }
 
+// Separate frames show why a single crop can hide the second page number.
+await practice("margins", (doc, font) => {
+  for (const [i, [x, y, width, height]] of [[78, 175, 405, 555], [120, 78, 420, 510], [55, 330, 485, 420]].entries()) {
+    const page = doc.addPage([595, 842]);
+    const accent = accents[i];
+    page.drawRectangle({ x, y: y + height - 6, width, height: 6, color: accent });
+    page.drawText("PDF / 0" + (i + 1), { x, y: y + height - 70, font, size: 36, color: ink });
+    for (let k = 0; k < 5; k++) {
+      page.drawRectangle({ x, y: y + height - 120 - k * 22, width: k === 4 ? width * .65 : width, height: 7, color: line });
+      page.drawRectangle({ x: x + k * width / 5, y: y + 45, width: width / 6, height: (height - 285) * (.3 + k * .16), color: accent });
+    }
+    page.drawText("MyFreePDFEditor", { x, y, size: 11, font, color: ink });
+    page.drawText("0" + (i + 1) + " / 03", { x: x + width - 41, y, size: 12, font, color: ink });
+  }
+});
 await practice("blanks", (doc, font) => {
   for (let i=1;i<=4;i++) {
     const page=doc.addPage([595,842]);

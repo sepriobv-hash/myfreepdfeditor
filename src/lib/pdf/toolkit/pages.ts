@@ -24,6 +24,7 @@ export async function pageOperation(
   rect: Rect | undefined,
   job: Job,
   split: SplitOptions = defaultSplit,
+  frames?: import("./autoCrop").PageFrames,
 ): Promise<Output> {
   const { PDFDocument, degrees } = await import("pdf-lib");
   const source = await PDFDocument.load(bytes.slice(0));
@@ -63,20 +64,22 @@ export async function pageOperation(
       );
     }
   if (mode === "crop") {
-    if (!rect || rect.width < 0.005 || rect.height < 0.005)
-      throw new Error("Draw a crop area");
     const doc = await openPdf(bytes);
     try {
       for (const index of pages) {
         checkCancelled(job.signal);
+        const frame = frames ? frames[index + 1] : rect;
+        if (!frame || frame.width < 0.005 || frame.height < 0.005)
+          throw new Error("Draw a crop area");
+        if (frame.width === 1 && frame.height === 1) continue;
         const view = (await doc.getPage(index + 1)).getViewport({ scale: 1 });
         const [x1, y1] = view.convertToPdfPoint(
-          rect.x * view.width,
-          rect.y * view.height,
+          frame.x * view.width,
+          frame.y * view.height,
         );
         const [x2, y2] = view.convertToPdfPoint(
-          (rect.x + rect.width) * view.width,
-          (rect.y + rect.height) * view.height,
+          (frame.x + frame.width) * view.width,
+          (frame.y + frame.height) * view.height,
         );
         source
           .getPage(index)

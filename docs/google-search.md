@@ -39,9 +39,10 @@ Search Console can omit individual queries. Row sums from a dimensioned view can
 | Reduce file size | `/compress-pdf` | A requested size may be unachievable. Check both file size and features retained |
 | Check blank backs | `/remove-blank-pdf-pages` | Suggest blanks and review faint marks. Manual page removal stays separate |
 | Normalize paper | `/resize-pdf-pages` | Paper size and byte size serve different goals |
+| Trim white margins | `/crop-pdf` | Choose a shared frame or automatic bounds for each page. Hidden data can still be recovered |
 | Print a shipping label | `/crop-shipping-label` | Check the frame and physical roll dimensions before printing |
-| Check revised wording | `/compare-pdf` | Compares selectable text between two documents |
-| Move notes to Markdown | `/pdf-to-markdown` | Check heading levels and reading order before exporting |
+| Check revised wording | `/compare-pdf` | Highlights lines with changed selectable text. Export as HTML or TXT |
+| Move notes to Markdown | `/pdf-to-markdown` | Choose local OCR for scans. Review tables, headings and reading order before copying or saving notes |
 | Remove sensitive content | `/redact-pdf` | Check the actual masked output. Cropping or drawing is insufficient |
 
 ## Follow the files

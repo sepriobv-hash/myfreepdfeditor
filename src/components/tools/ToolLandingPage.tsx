@@ -111,6 +111,12 @@ export function ToolLandingPage({
             <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-muted marker:font-semibold marker:text-brand-700">
               {tool.steps.map(step => <li key={step} className="pl-1">{step}</li>)}
             </ol>
+            {!task && tool.useCase && (
+              <div className="mt-5 max-w-[65ch] border-l-2 border-brand-100 pl-4" data-use-case={tool.slug}>
+                <h3 className="font-semibold">{labels[locale].example}</h3>
+                <p className="mt-1 text-sm leading-6 text-muted">{tool.useCase}</p>
+              </div>
+            )}
           </div>
           {tool.limitation && (
             <div className="border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">

@@ -23,11 +23,12 @@ def expected_alternates(url):
     return locale, suffix, targets
 
 
-def check_sitemap(index, root):
+def check_sitemap(root, legacy):
     errors = []
-    child = index.findall('{*}sitemap')
-    if len(child) != 1 or child[0].findtext('{*}loc') != BASE + '/sitemaps/pages.xml':
-        errors.append('sitemap index target')
+    if root.tag != '{http://www.sitemaps.org/schemas/sitemap/0.9}urlset':
+        errors.append('expected URL set at /sitemap.xml')
+    if ET.tostring(root) != ET.tostring(legacy):
+        errors.append('legacy and root sitemap differ')
 
     def check_date(entry, label):
         values = entry.findall('{*}lastmod')
@@ -43,7 +44,6 @@ def check_sitemap(index, root):
             errors.append(f'invalid change date for {label}')
             return None
 
-    child_date = check_date(child[0], 'pages.xml') if child else None
     dated = 0
     for entry in root.findall('{*}url'):
         url = entry.findtext('{*}loc') or ''
@@ -54,9 +54,7 @@ def check_sitemap(index, root):
         date = check_date(entry, url)
         if date:
             dated += 1
-            if child_date and date > child_date:
-                errors.append(f'sitemap file date precedes {url}')
-    if not child_date or not dated:
+    if not dated:
         errors.append('missing published change dates')
     return dated, errors
 
@@ -170,11 +168,13 @@ def main():
     locales=LOCALES
     paths=slugs | {'','all-tools','about','security','how-it-works','privacy','terms'}
     expected={BASE+('' if lang=='en' else '/'+lang)+('/'+path if path else '') for lang in locales for path in paths}
-    status,xml,_,_=fetch(BASE+'/sitemaps/pages.xml')
+    status,xml,_,sitemap_url=fetch(BASE+'/sitemap.xml')
     root = ET.fromstring(xml)
     urls=[n.text for n in root.findall('{*}url/{*}loc')]
-    index = fetch(BASE + '/sitemap.xml')
-    dated, sitemap_errors = check_sitemap(ET.fromstring(index[1]), root)
+    legacy = fetch(BASE + '/sitemaps/pages.xml')
+    dated, sitemap_errors = check_sitemap(root, ET.fromstring(legacy[1]))
+    if sitemap_url != BASE + '/sitemap.xml' or legacy[3] != BASE + '/sitemaps/pages.xml':
+        sitemap_errors.append('redirected sitemap')
     print(f'Checking {len(urls)} published URLs',flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:pages=list(executor.map(inspect,urls))
     for page in pages:
@@ -202,7 +202,7 @@ def main():
     if 'Sitemap: ' + BASE + '/sitemap.xml' not in robots[1]:
         sitemap_errors.append('robots sitemap declaration')
     invalid={p:fetch(BASE+p)[0] for p in ['/nl/not-a-tool','/zz','/zz/merge-pdf']}
-    result={'sitemap_status':status,'sitemap_count':len(urls),'dated_count':dated,'sitemap_errors':sitemap_errors,'sitemap_index_status':index[0],'robots_status':robots[0],'robots_body':robots[1],'invalid_routes':invalid,'pages':[{k:v for k,v in page.items() if k not in ['title','description','alternates','tool_links','links','targets','practice']} | {'alternate_count':len(page['alternates'])} for page in pages]}
+    result={'sitemap_status':status,'sitemap_count':len(urls),'dated_count':dated,'sitemap_errors':sitemap_errors,'legacy_sitemap_status':legacy[0],'robots_status':robots[0],'robots_body':robots[1],'invalid_routes':invalid,'pages':[{k:v for k,v in page.items() if k not in ['title','description','alternates','tool_links','links','targets','practice']} | {'alternate_count':len(page['alternates'])} for page in pages]}
     result['duplicate_metadata']={field:[{'locale':lang,'value':value,'count':count} for (lang,value),count in Counter((page['lang'],page[field]) for page in pages).items() if count>1] for field in ['title','description']}
     result['practice_pages'] = sum(bool(page['practice']) for page in pages)
     result['missing_urls']=sorted(expected-set(urls))
@@ -211,7 +211,7 @@ def main():
     failed=[p for p in pages if p['errors']]
     print(json.dumps({'pages':len(pages),'practice':result['practice_pages'],'dates':dated,'sitemap_errors':sitemap_errors,'failed':[{'url':p['url'],'errors':p['errors']} for p in failed],'invalid_routes':invalid,'sitemap_status':status,'robots_status':robots[0]}))
     if (failed or sitemap_errors or len(urls)!=len(expected) or set(urls)!=expected or any(result['duplicate_metadata'].values())
-        or any(v!=404 for v in invalid.values()) or (status,index[0],robots[0])!=(200,200,200)):
+        or any(v!=404 for v in invalid.values()) or (status,legacy[0],robots[0])!=(200,200,200)):
         raise SystemExit(1)
 
 if __name__=='__main__':main()

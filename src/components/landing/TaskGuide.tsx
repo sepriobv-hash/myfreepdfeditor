@@ -111,23 +111,25 @@ export function TaskGuide({ locale }: { locale: SupportedLocale }) {
       <h2 id="task-guide" className="site-title max-w-[19ch] text-3xl sm:text-4xl">{copy.title}</h2>
       <div className="divide-y divide-line border-y border-line">
         {(Object.keys(groups) as (keyof typeof groups)[]).map(key => (
-          <details key={key} className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-medium [&::-webkit-details-marker]:hidden">
-              {copy[key][0]}
-              <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted group-open:rotate-180" />
-            </summary>
-            <p className="max-w-[65ch] text-sm leading-6 text-muted">{copy[key][1]}</p>
-            <ul className="mt-1 flex flex-wrap gap-x-5 pb-3">
+          <div key={key}>
+            <details className="group">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-medium [&::-webkit-details-marker]:hidden">
+                {copy[key][0]}
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted group-open:rotate-180" />
+              </summary>
+              <p className="max-w-[65ch] text-sm leading-6 text-muted">{copy[key][1]}</p>
+            </details>
+            <ul className="flex flex-wrap gap-x-5 pb-3">
               {groups[key].map(slug => (
                 <li className="max-w-full" key={slug}>
-                  <a className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-brand-700 underline decoration-brand-700/35 underline-offset-4 hover:decoration-current"
+                  <a className="inline-flex max-w-full min-h-11 items-center rounded-sm text-sm font-medium [overflow-wrap:anywhere] text-brand-700 underline decoration-brand-700/35 underline-offset-4 hover:decoration-current"
                     href={getLocalizedPath(locale, "/" + slug)}>
                     {localizeTool(getToolBySlug(slug)!, locale).shortTitle}
                   </a>
                 </li>
               ))}
             </ul>
-          </details>
+          </div>
         ))}
       </div>
     </section>

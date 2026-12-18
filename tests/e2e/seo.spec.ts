@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { contentLastModified, pagesSitemapModified } from '../../src/lib/contentChanges';
+import { contentLastModified } from '../../src/lib/contentChanges';
 import { publicRoutes, supportedLocales } from '../../src/lib/routeRegistry';
 import { getAbsoluteLocalizedUrl, getLanguageAlternates } from '../../src/lib/i18n';
 import { clientMessages, homeMessages } from '../../src/lib/translations/clientMessages';
@@ -50,7 +50,7 @@ test('visible translation keys exist in every completed catalog', () => {
 });
 
 test('sitemap exactly matches published routes with no private URLs or invented dates', async ({request}) => {
- const response = await request.get('/sitemaps/pages.xml');
+ const response = await request.get('/sitemap.xml');
  expect(response.status()).toBe(200);
  expect(response.headers()['content-type']).toContain('xml');
  const xml = await response.text();
@@ -69,7 +69,6 @@ test('sitemap exactly matches published routes with no private URLs or invented 
    expect(date, url).toBe(contentLastModified(route.path, locale));
    if (date) {
     expect(new Date(date).toISOString().slice(0, 10), url).toBe(date);
-    expect(date <= pagesSitemapModified, url).toBe(true);
     expect(date <= new Date().toISOString().slice(0, 10), url).toBe(true);
    }
   }
@@ -77,8 +76,11 @@ test('sitemap exactly matches published routes with no private URLs or invented 
  expect(contentLastModified('/new-content', 'en')).toBeUndefined();
  expect(dated.get(getAbsoluteLocalizedUrl('pt-BR', '/security'))).toBe('2026-12-12');
  expect(dated.has(getAbsoluteLocalizedUrl('en', '/terms'))).toBe(false);
- const index = await (await request.get('/sitemap.xml')).text();
- expect(index).toContain(`/sitemaps/pages.xml</loc><lastmod>${pagesSitemapModified}</lastmod>`);
+ expect(xml).toContain('<urlset ');
+ const legacy = await request.get('/sitemaps/pages.xml', { maxRedirects: 0 });
+ expect(legacy.status()).toBe(200);
+ expect(legacy.headers()['content-type']).toContain('xml');
+ expect(await legacy.text()).toBe(xml);
  expect(xml).not.toMatch(/uploadId|\/editor|\/pricing/);
  const robots = await request.get('/robots.txt');
  expect(await robots.text()).toContain('https://www.myfreepdfeditor.com/sitemap.xml');
@@ -105,6 +107,7 @@ test("each language directory links directly to every published tool without Jav
   for (const locale of supportedLocales) {
    const routePath = (path: string) => new URL(getAbsoluteLocalizedUrl(locale, path)).pathname;
    await page.goto(routePath("/all-tools"));
+   await expect(page.locator('section h2 a[href="' + routePath("/") + '"]')).toBeVisible();
    const links = await page.locator("a[data-tool-slug]").evaluateAll(links => links.map(a => a.getAttribute("href")));
    expect(links.sort()).toEqual(routes.map(route => routePath(route.path)).sort());
   }

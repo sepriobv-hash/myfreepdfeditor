@@ -1,3 +1,4 @@
+import { getLandingCopy } from "@/components/landing/landingCopy";
 import { StructuredData } from "@/components/brand/StructuredData";
 import { directoryTerms } from "@/lib/directoryTerms";
 import { activePdfTools } from "@/lib/pdfTools";
@@ -48,6 +49,7 @@ const directoryDescriptions: Record<string, string> = {
 
 export default function AllToolsContent({ locale = "en" }: { locale?: SupportedLocale }) {
   const t = translators[locale];
+  const editor = getLandingCopy(locale);
   const groups = categoryOrder.map(category => ({
     category,
     label: t(category),
@@ -80,6 +82,13 @@ export default function AllToolsContent({ locale = "en" }: { locale?: SupportedL
       <SiteHeader locale={locale} path="/all-tools" t={t} />
       <ToolDirectory groups={groups} heading={t("All PDF tools")} searchLabel={t("Search tools")} categoryLabel={t("Category")}
         allLabel={t("All tools")} emptyLabel={t("No matching tools")} clearLabel={t("Clear filters")} />
+      <section className="site-wrap border-t border-line py-7">
+        <h2 className="site-title text-2xl">
+          <a className="inline-flex min-h-11 items-center text-brand-700 underline decoration-brand-700/35 underline-offset-4 hover:decoration-current"
+            href={getLocalizedPath(locale)}>{editor.title}</a>
+        </h2>
+        <p className="max-w-[65ch] leading-relaxed text-muted">{editor.description}</p>
+      </section>
       <SiteFooter locale={locale} t={t} />
     </main>
   );

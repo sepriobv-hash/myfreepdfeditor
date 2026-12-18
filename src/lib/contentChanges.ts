@@ -11,7 +11,8 @@ type Release = {
 // Append a dated entry for substantial visible changes. Omit unknown dates.
 const releases: readonly Release[] = [
   {
-    date: "2026-12-17",
+    // The margin, comparison, label and Markdown changes went live on December 18.
+    date: "2026-12-18",
     locales: ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"],
     paths: ["/", "/all-tools", "/crop-pdf", "/pdf-to-markdown", "/compare-pdf", "/crop-shipping-label"],
   },
@@ -66,6 +67,3 @@ export function contentLastModified(path: string, locale: SupportedLocale) {
   }
   return latest;
 }
-
-// The index refers to the child XML file itself. Update when its contents change.
-export const pagesSitemapModified = "2026-12-17";

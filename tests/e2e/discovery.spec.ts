@@ -145,6 +145,9 @@ test("home task guidance works without scripts on a narrow phone in every langua
     for (const locale of supportedLocales) {
       await page.goto(getLocalizedPath(locale));
       const guide = page.locator('section[aria-labelledby="task-guide"]');
+      const visibleTools = await page.locator('main > section a:visible').evaluateAll(anchors => anchors.map(a => a.getAttribute("href")));
+      const missing = activePdfTools.filter(tool => !visibleTools.includes(getLocalizedPath(locale, "/" + tool.slug)));
+      expect(missing.map(tool => tool.slug), locale).toEqual([]);
       const groups = guide.locator("summary");
       await expect(groups).toHaveCount(5);
       for (const summary of await groups.all()) {

@@ -1,3 +1,5 @@
+import measurements from "../../../docs/compression-measurements.json";
+import { getSampleLabels } from "@/lib/samplePdf";
 import { displayFileSize } from "@/lib/fileSize";
 import type { SupportedLocale } from "@/lib/i18n";
 import { orderTip } from "./ExtractionExamples";
@@ -40,7 +42,7 @@ export function DocumentExample({ slug, locale }: { slug: string; locale: Suppor
   return (
     <figure className="site-wrap mt-8 max-w-3xl rounded-lg border border-line bg-white p-5 sm:p-6">
       <figcaption className="font-semibold">{t("Sample page order")}</figcaption>
-      {slug === "extract-pdf-pages" && <p className="mt-2 max-w-[65ch] text-sm leading-6 text-muted">{orderTip(locale)}</p>}
+      {slug === "extract-pdf-pages" && <p className="mt-2 max-w-[65ch] text-sm leading-6 text-muted"><span className="mb-1 block font-medium text-ink">{getSampleLabels(locale)[0]} · 5 {t("Pages")}</span>{orderTip(locale)}</p>}
       <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
         <div>
           <p className="mb-1 text-xs text-muted">{t("Before")}</p>
@@ -60,16 +62,6 @@ export function DocumentExample({ slug, locale }: { slug: string; locale: Suppor
   );
 }
 
-const measurements = [
-  { file: "Text sample", settings: "Strong", before: 1304, after: 888 },
-  { file: "Text sample", settings: "Balanced", before: 1304, after: 888 },
-  { file: "Text sample", settings: "High quality", before: 1304, after: 888 },
-  { file: "Generated image sample", settings: "Strong", before: 1205231, after: 44502 },
-  { file: "Generated image sample", settings: "Balanced", before: 1205231, after: 75116 },
-  { file: "Generated image sample", settings: "High quality", before: 1205231, after: 169061 },
-] as const;
-
-
 export function CompressionExamples({ locale }: { locale: SupportedLocale }) {
   const t = translators[locale];
   return (
@@ -84,11 +76,11 @@ export function CompressionExamples({ locale }: { locale: SupportedLocale }) {
             <tr>{["Sample", "Compression level", "File size"].map(label => <th key={label} scope="col" className="border-b border-line p-3">{t(label)}</th>)}</tr>
           </thead>
           <tbody>
-            {measurements.map(({ file, settings, before, after }) => (
-              <tr key={`${file}-${settings}`} className="border-b border-line last:border-b-0">
-                <td className="p-3">{t(file)}</td>
-                <td className="p-3">{t(settings)}</td>
-                <td className="whitespace-nowrap p-3 tabular-nums">{displayFileSize(before, locale)} → {displayFileSize(after, locale)}</td>
+            {measurements.map(({ sample, mode, inputBytes, outputBytes }) => (
+              <tr key={`${sample}-${mode}`} className="border-b border-line last:border-b-0">
+                <td className="p-3">{t(sample === "text" ? "Text sample" : "Generated image sample")}</td>
+                <td className="p-3">{t(mode)}</td>
+                <td className="whitespace-nowrap p-3 tabular-nums">{displayFileSize(inputBytes, locale)} → {displayFileSize(outputBytes, locale)}</td>
               </tr>
             ))}
           </tbody>

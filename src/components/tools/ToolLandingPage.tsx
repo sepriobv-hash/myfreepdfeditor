@@ -4,6 +4,7 @@ import { DocumentWorkspace } from "./DocumentWorkspace";
 import { labels } from "@/lib/documents/labels";
 import { documentTool, related } from "@/lib/documents/catalog";
 import { taskFor, tasks } from "@/lib/documents/tasks";
+import { TaskLink } from "./TaskLink";
 import { TaskDiagram } from "./TaskDiagram";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { SiteFooter } from "@/components/brand/SiteFooter";
@@ -122,6 +123,7 @@ export function ToolLandingPage({
             <div className="border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
               <h2 className="text-base font-semibold">{t("Important limits")}</h2>
               <p className="mt-2 text-sm leading-6 text-muted">{tool.limitation}</p>
+              <TaskLink slug={tool.slug} locale={locale} />
             </div>
           )}
         </div>

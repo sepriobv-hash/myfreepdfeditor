@@ -1,4 +1,5 @@
 import type { SupportedLocale } from "@/lib/i18n";
+import { getSampleLabels } from "@/lib/samplePdf";
 import { practiceCopy } from "@/lib/practiceCopy";
 import { translators } from "@/lib/translations";
 
@@ -88,7 +89,10 @@ export function TextExample({ locale }: { locale: SupportedLocale }) {
   return (
     <section className="site-wrap border-b border-line py-8 sm:py-11" aria-labelledby="text-sample">
       <h2 id="text-sample" className="site-title text-3xl">{guide.title}</h2>
-      <p className="mt-3 text-sm text-muted">{practiceCopy[locale].scan} · 2 {t("Pages")}</p>
+      <ul className="mt-3 space-y-1 text-sm leading-6 text-muted">
+        <li>{getSampleLabels(locale)[0]} · 5 {t("Pages")} · TXT</li>
+        <li>{practiceCopy[locale].scan} · 2 {t("Pages")} · TXT + OCR</li>
+      </ul>
       <ol className="mt-4 grid gap-4 sm:grid-cols-2">
         {[guide.direct, guide.scan].map((step, index) => (
           <li key={step} className="flex flex-col items-start rounded-lg border border-line bg-white p-4 sm:p-5">

@@ -11,6 +11,11 @@ type Release = {
 // Append a dated entry for substantial visible changes. Omit unknown dates.
 const releases: readonly Release[] = [
   {
+    date: "2026-12-25",
+    locales: ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"],
+    paths: ["/extract-pdf-pages", "/compress-pdf", "/pdf-to-text"],
+  },
+  {
     // The margin, comparison, label and Markdown changes went live on December 18.
     date: "2026-12-18",
     locales: ["en", "nl", "de", "fr", "es", "it", "pt-BR", "id", "tr", "pl", "hi"],

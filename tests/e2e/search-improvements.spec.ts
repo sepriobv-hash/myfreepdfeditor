@@ -8,7 +8,7 @@ import { getToolBySlug } from '../../src/lib/pdfTools';
 import { getLanguageAlternates, getLocalizedPath } from '../../src/lib/i18n';
 
 test('all focused language pages expose matching copy, canonical, reciprocal alternates and FAQs without JavaScript', async ({ request }) => {
- for (const locale of supportedLocales) for (const slug of ['redact-pdf','ocr-pdf','extract-pdf-pages','scanned-pdf-to-text']) {
+ for (const locale of supportedLocales) for (const slug of ['redact-pdf','ocr-pdf','extract-pdf-pages','scanned-pdf-to-text','compress-pdf','pdf-to-text']) {
   const response=await request.get(getLocalizedPath(locale,`/${slug}`));
   expect(response.status()).toBe(200);
   const html=await response.text();
@@ -73,4 +73,44 @@ test('priority SEO guides provide unique localized help and crawlable related-to
   expect(html).toContain(heading.replaceAll("'", '&#x27;'));
   expect(html).toContain(`href="${getLocalizedPath(locale, `/${next}`)}"`);
  }
+});
+
+test('tool decisions link directly to the right localized task in the initial response', async ({ request }) => {
+  for (const locale of supportedLocales) {
+    for (const [source, target] of [
+      ['compress-pdf', 'extract-pdf-pages'],
+      ['pdf-to-text', 'extract-pdf-pages'],
+      ['extract-pdf-pages', 'pdf-to-text'],
+    ]) {
+      const url = getLocalizedPath(locale, '/' + source);
+      const html = await (await request.get(url)).text();
+      const limits = html.split('data-use-case="' + source + '"')[1]?.split('</section>')[0];
+      expect(limits, url).toContain('href="' + getLocalizedPath(locale, '/' + target) + '"');
+    }
+  }
+});
+
+test('lossless compression removes irrelevant quality controls and keeps the size check', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/compress-pdf');
+  await page.locator('[data-example="compress-pdf"]').click();
+  const target = page.getByLabel('Target file size');
+  const lossless = page.getByLabel('Preserve selectable text and forms (lossless only)');
+  const slider = page.getByRole('slider');
+  const hint = page.getByText(/The tool tries progressively stronger compression/);
+  await target.selectOption('500000');
+  await expect(hint).toBeVisible();
+  await lossless.check();
+  await expect(slider).toBeDisabled();
+  await expect(hint).toHaveCount(0);
+  await expect(target).toHaveValue('500000');
+  await lossless.uncheck();
+  await expect(slider).toBeEnabled();
+  await expect(hint).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Compress PDF', exact: true }).click();
+  const bytes = await readFile((await (await download).path())!);
+  expect(bytes.length).toBeLessThanOrEqual(500000);
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  await expect(page.getByRole('status').filter({ hasText: 'Target reached' })).toBeVisible();
 });

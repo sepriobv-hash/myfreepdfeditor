@@ -199,7 +199,7 @@ export function CompressPdfPanel() {
               max="3"
               step="1"
               value={level}
-              disabled={isCompressing}
+              disabled={isCompressing || preserve}
               className="mt-3 w-full accent-rose-600"
               onChange={(event) => {
                 setLevel(Number(event.target.value) as CompressionLevel);
@@ -220,12 +220,12 @@ export function CompressPdfPanel() {
               </select>
             </label>
             <label className="flex items-start gap-2 text-sm"><input className="mt-0.5 h-5 w-5" type="checkbox" disabled={isCompressing} checked={preserve} onChange={event => { setPreserve(event.target.checked); setResult(null); }} />{t("Preserve selectable text and forms (lossless only)")}</label>
-            {target > 0 && <p className="text-xs leading-5 text-slate-600">{t("The tool tries progressively stronger compression. If the target cannot be reached, it reports this and offers the smallest result. Review readability before sharing.")}</p>}
+            {target > 0 && !preserve && <p className="text-xs leading-5 text-slate-600">{t("The tool tries progressively stronger compression. If the target cannot be reached, it reports this and offers the smallest result. Review readability before sharing.")}</p>}
           </div>
-          <div className="mt-5 flex gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+          {!preserve && <div className="mt-5 flex gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>{t("Strong compression may flatten pages into images. That can remove selectable text, links, and form fields from the compressed copy.")}</p>
-          </div>
+          </div>}
 
           {isCompressing && (
             <div className="mt-5" aria-live="polite">

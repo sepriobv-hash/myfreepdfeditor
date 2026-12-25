@@ -65,10 +65,10 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
       heading: "Save selected pages together in one PDF",
       paragraphs: [
         "Use the thumbnail picker to identify pages by their contents. The number under each thumbnail is its position in the file. A cover or introduction can make the printed numbers different.",
-        "Enter the order you want in the finished document. Consecutive pages can be written as a range. You can combine a range with a single page."
+        "To save pages in reverse order, enter 4,3,2 individually. Write ranges in ascending order, such as 2-4. Each page can appear only once in the selection."
       ],
       exampleHeading: "Put a summary before its source pages",
-      example: "On the five-page sample, enter 5,1-2. The exported PDF starts with page 5 and continues with pages 1 and 2. Check the three pages in the downloaded file before sharing.",
+      example: "Choose Try a sample PDF, then Example · 5,1-2. The exported PDF starts with page 5 and continues with pages 1 and 2. Check the three pages in the downloaded file before sharing.",
       tipsHeading: "Choose the right output",
       tips: [
         "Odd pages keeps 1, 3 and 5 together in the sample.",
@@ -91,7 +91,7 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
         "A digital page number or header can make a scanned page count as selectable. Use the dedicated scanned PDF tool when the same page contains both a text layer and an image of the words you need."
       ],
       exampleHeading: "Keep page references for a quotation",
-      example: "Use the five-page sample and enter 5,1-2. Include original page numbers and create the file. The first label is page 5, followed by pages 1 and 2. These are positions in the PDF, independent of printed page numbers.",
+      example: "Choose Try a sample PDF for five pages of selectable text. Enter 5,1-2, include original page numbers and choose Create file. Use Compare with PDF to check the quotation on its source page. For the two-page OCR exercise above, choose Try a PDF with a scanned page instead.",
       tipsHeading: "Check the text before reusing it",
       tips: [
         "Open Compare with PDF and pick a page. Correct the text in the box. Both TXT and Word use your corrections and line breaks. Neither recreates the page layout.",
@@ -111,15 +111,15 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
     "pdf-to-text": {
       heading: "Como extrair texto de um PDF com páginas digitalizadas",
       paragraphs: [
-        "Faça um teste na página que deseja copiar. Se conseguir selecionar uma palavra no leitor de PDF, comece com a extração normal. Para páginas que são imagens, ative o OCR e escolha Português, mesmo que a interface esteja em outro idioma.",
+        "Para converter uma imagem de PDF em texto, ative o OCR e escolha o idioma impresso no documento. Se já consegue selecionar o trecho no leitor de PDF, extraia o texto diretamente.",
         "O reconhecimento automático desta ferramenta só lê páginas inteiras sem texto selecionável. Uma página com um número de rodapé digital e uma foto de um recibo pode parecer preenchida. Nesse caso, abra Extrair texto de PDF digitalizado e selecione a página do recibo."
       ],
-      exampleHeading: "Um contrato e um recibo no mesmo PDF",
-      example: "Em um contrato de quatro páginas, as três primeiras têm texto selecionável e a última é uma foto. Com o OCR ativado, as três primeiras mantêm o texto original. Apenas a quarta passa pelo reconhecimento. Confira valores e datas na foto antes de usar a transcrição.",
+      exampleHeading: "Como testar a transcrição de uma página digitalizada",
+      example: "Clique em Testar um PDF com uma página digitalizada. Digite 2,1 e ative o OCR. Confira se PDF 205 aparece antes de PDF 104. A primeira referência vem da imagem da página 2 e a segunda vem do texto da página 1.",
       tipsHeading: "Quando escolher TXT, DOCX ou PDF",
       tips: [
         "TXT serve para copiar o conteúdo sem a diagramação. Revise a ordem das colunas em tabelas.",
-        "Clique em Comparar com o PDF e escolha a página do recibo. Corrija o valor no campo de texto. O botão Word salva a transcrição corrigida em DOCX, sem a diagramação do recibo.",
+        "Clique em Comparar com o PDF e selecione a página digitalizada. Confira os números e corrija a transcrição antes de salvar em DOCX.",
         "Se o arquivo tiver mais de 20 páginas, extraia primeiro um grupo de até 20 para usar o OCR."
       ],
       relatedHeading: "Escolha o formato de que precisa",
@@ -177,12 +177,12 @@ const guides: Partial<Record<SupportedLocale, Record<string, ToolGuide>>> = {
         "Para enviar só parte de um contrato ou relatório, reúna as páginas que interessam em um PDF separado. Confira os números das páginas no leitor de PDF. Use a posição de cada página no arquivo, pois a numeração impressa pode começar depois da capa.",
         "Digite 1,3,7 para selecionar páginas avulsas ou 2-5 para selecionar um intervalo. Se quiser baixar um PDF por página, use a ferramenta Dividir PDF."
       ],
-      exampleHeading: "Exemplo prático: extrair páginas de um contrato",
-      example: "Você tem um contrato de 12 páginas e só precisa enviar as páginas 2, 4 e 11. Selecione o documento, informe 2,4,11 e crie um novo PDF de três páginas. O contrato original continua intacto.",
+      exampleHeading: "Como extrair páginas em outra ordem",
+      example: "Abra o PDF de exemplo e digite 5,1-2. Clique em Criar arquivo. O novo PDF começa com a página 5, seguida das páginas 1 e 2. Para inverter a ordem de um trecho, digite cada número separadamente, como 4,3,2.",
       tipsHeading: "Antes de baixar",
       tips: [
         "Use uma vírgula para combinar páginas e intervalos, como 2,5-7.",
-        "Deixe o campo em branco para incluir todas as páginas.",
+        "Evite repetir páginas. Em 2-4,4 a página 4 aparece duas vezes.",
         "Abra o arquivo baixado para conferir a seleção e a sequência."
       ],
       relatedHeading: "Outras formas de organizar páginas",

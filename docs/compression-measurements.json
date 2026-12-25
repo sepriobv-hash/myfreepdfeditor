@@ -3,25 +3,25 @@
     "sample": "text",
     "mode": "Strong",
     "inputBytes": 1304,
-    "outputBytes": 888
+    "outputBytes": 889
   },
   {
     "sample": "text",
     "mode": "Balanced",
     "inputBytes": 1304,
-    "outputBytes": 888
+    "outputBytes": 889
   },
   {
     "sample": "text",
     "mode": "High quality",
     "inputBytes": 1304,
-    "outputBytes": 888
+    "outputBytes": 889
   },
   {
     "sample": "image",
     "mode": "Strong",
     "inputBytes": 1205231,
-    "outputBytes": 44502
+    "outputBytes": 44501
   },
   {
     "sample": "image",

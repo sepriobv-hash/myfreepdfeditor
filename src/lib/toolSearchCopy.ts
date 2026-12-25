@@ -25,9 +25,10 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
     ],
     "extract-pdf-pages": [
       "Extract PDF Pages Online Free",
-      "Extract a single page or save selected pages as one new PDF. Choose the first or last page, enter a range or pick thumbnails. Free, with no watermark.",
-      "How do I extract one page or a range from a PDF?",
-      "Choose First page or Last page, enter a page number such as 3, or enter 2-5 for a range. Use 5,1-3 for a custom order. Extract creates one PDF with those pages. Split PDF creates separate files. Your original stays unchanged."
+      "Save one page or combine selected pages into a new PDF. Pick thumbnails or combine page numbers and ranges in your preferred order. No sign-up or watermark.",
+      "How do I save just one page of a PDF?",
+      "Enter its number under Pages to process, then choose Create file and download the PDF. Count the cover as page 1. To save the final page without counting, choose Last page.",
+      "Enter 3 for one page, 2-4 for a range or 5,1-2 for pages 5, 1 and 2 in that order. Check the preview."
     ],
     "scanned-pdf-to-text": [
       "Convert Scanned PDF to Text Free",
@@ -48,10 +49,11 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
       "Yes. Add both files and put the first one at the top. Enter 1,3 for the first file and 2-4 for the second. The merged PDF contains five pages in that order. Leave a field blank to include the whole file."
     ],
     "pdf-to-text": [
-      "PDF to Text Online – Edit, Copy or Download",
-      "Extract text from selected PDF pages. Correct it in your browser, copy it or save it as TXT or Word. Optional OCR reads pages without selectable text.",
-      "How can I copy text from specific PDF pages?",
-      "Enter 5,1-2 to read page 5 first, then pages 1 and 2. Turn on original page numbers if you need to trace a quote back to the PDF. Create the file and use Compare with PDF to check the quote. Edit the text in the box, then copy it or save a TXT or Word file."
+      "PDF to Text Online Free – TXT or Word",
+      "Extract text from a PDF, correct it and copy it or download a TXT or Word file. Select pages, keep page numbers and use OCR for scans.",
+      "How do I copy text from selected PDF pages in a different order?",
+      "Enter page numbers in the order you want, for example 3,1. Choose Create file and check that page 3 comes first. You can edit the text before copying it or saving it as TXT or DOCX.",
+      "Select the pages you need. For image-only pages, turn on OCR and choose the language printed on the page."
     ],
     "pdf-to-word": [
       "Convert PDF to Word Online for Free",
@@ -66,10 +68,11 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
       "Open the file in your word processor and save a copy as .docx first. Choose that copy here. If the document uses headers, footers or floating images, compare each page with the original before sharing."
     ],
     "compress-pdf": [
-      "Compress PDF Online for Free",
-      "Reduce PDF file size for an upload or email. Try a target size, or keep selectable text and form fields with lossless compression.",
-      "How do I reduce a PDF to fit an upload limit?",
-      "Set the target size and start compression. Check the final size against the upload limit and zoom in on small text before sending. If you need a fillable form, choose lossless compression. Some files cannot reach the target."
+      "Compress PDF Online Free – Reduce File Size",
+      "Reduce a PDF for an upload or email. Try a target of 100 KB, 500 KB, 1 MB, 2 MB or 5 MB. Choose lossless compression to keep selectable text and forms.",
+      "Can I compress a PDF to 500 KB without losing selectable text?",
+      "Choose 500 KB under Target file size and tick Preserve selectable text and forms. Compress the file and check the reported size. If it is still too large, try saving just the pages you need. A specific size cannot be guaranteed.",
+      "Choose a size target or leave it open. For a fillable form, select lossless compression. For a photo scan, start with Balanced."
     ],
     "rotate-pdf": [
       "Rotate PDF Pages Online for Free",
@@ -152,11 +155,19 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
       "Hoe herken ik tekst in een gescande PDF?",
       "Open je scan, kies de taal van de tekst en selecteer de pagina’s. Start de herkenning en download een PDF waarin je kunt zoeken en tekst kunt selecteren, of sla de herkende tekst op als TXT. Controleer namen en getallen aan de hand van de scan."
     ],
+    "compress-pdf": [
+      "PDF verkleinen – gratis online comprimeren",
+      "Maak je PDF kleiner voor een bijlage of upload. Kies 100 KB, 500 KB, 1 MB, 2 MB of 5 MB als doel. Je kunt selecteerbare tekst en invulvelden behouden.",
+      "Hoe verklein ik een PDF tot maximaal 1 MB?",
+      "Kies bij Gewenste bestandsgrootte voor 1 MB. Vink bij een invulbaar formulier de optie aan om tekst en velden te behouden. Klik op PDF verkleinen en controleer de grootte. Soms blijft het bestand groter dan 1 MB.",
+      "Kies de gewenste bestandsgrootte. Vink voor een invulbare PDF de optie aan om tekst en formulieren te behouden."
+    ],
     "extract-pdf-pages": [
-      "PDF Pagina’s Extraheren Gratis",
-      "Haal één of meer pagina’s uit je PDF en sla ze op als één nieuw bestand. Kies losse pagina’s of een bereik, zonder account of watermerk.",
-      "Hoe haal ik één pagina of een reeks uit een PDF?",
-      "Vul 3 in voor pagina 3, 2-5 voor een reeks of 5,1-3 voor een eigen volgorde. Extraheren maakt één PDF met die pagina’s; PDF splitsen maakt losse bestanden. Je origineel blijft ongewijzigd."
+      "Pagina’s uit een PDF halen – gratis online",
+      "Sla één pagina uit je PDF apart op of zet meerdere pagina’s in één nieuw bestand. Kies ze in de voorvertoning of vul paginanummers in. Zonder watermerk.",
+      "Hoe sla ik alleen de laatste pagina van een PDF op?",
+      "Open je PDF en kies Laatste pagina. Klik op Bestand maken en download de nieuwe PDF. Je origineel blijft intact. Voor een andere losse pagina vul je alleen het paginanummer in.",
+      "Typ 3 voor één pagina, 2-4 voor een reeks of 5,1-2 voor pagina 5, 1 en 2 in die volgorde. Tel het voorblad mee."
     ],
     "scanned-pdf-to-text": [
       "Gescande PDF naar Tekst Omzetten Gratis",
@@ -178,9 +189,10 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
     ],
     "pdf-to-text": [
       "PDF naar tekst omzetten – gratis online",
-      "Kopieer tekst uit je PDF of download een TXT-bestand. Neem de originele paginanummers op en gebruik OCR voor pagina’s zonder selecteerbare tekst.",
-      "Kan ik tekst uit een paar PDF-pagina’s halen?",
-      "Vul bijvoorbeeld 5,1-2 in voor pagina 5, 1 en 2 in die volgorde. Vink de oorspronkelijke paginanummers aan om citaten terug te vinden. Controleer de tekst voordat je deze kopieert of als TXT downloadt."
+      "Haal tekst uit je PDF, verbeter die en kopieer de tekst of download een TXT- of Word-bestand. Kies zelf de pagina’s en gebruik OCR voor scans.",
+      "Hoe neem ik de paginanummers mee bij het kopiëren van tekst?",
+      "Kies Probeer een voorbeeld-PDF voor het bestand van vijf pagina’s. Vul 5,1-2 in, vink de oorspronkelijke paginanummers aan en klik op Bestand maken. De tekst begint met pagina 5, gevolgd door pagina 1 en 2.",
+      "Kies de pagina’s die je wilt omzetten. Voor gescande pagina’s zonder selecteerbare tekst schakel je OCR in en kies je de taal van de tekst."
     ]
   },
   "de": {
@@ -383,11 +395,19 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
       "Como deixar um PDF digitalizado em português pesquisável?",
       "Abra o PDF, selecione Português como idioma do documento e escolha as páginas. Clique em Criar arquivo e baixe o PDF pesquisável. Confira nomes e números com a digitalização."
     ],
+    "compress-pdf": [
+      "Comprimir PDF online grátis",
+      "Reduza o PDF para enviar por e-mail ou anexar a um formulário. Tente atingir 100 KB, 500 KB, 1 MB, 2 MB ou 5 MB e confira o tamanho final.",
+      "Como reduzir um PDF para 500 KB sem perder os campos do formulário?",
+      "Em Tamanho de arquivo desejado, escolha 500 KB. Marque a opção para preservar texto selecionável e formulários. Clique em Comprimir PDF e confira o tamanho final. Se o arquivo ainda passar do limite, salve só as páginas necessárias.",
+      "Escolha o tamanho desejado. Para manter os campos editáveis, marque a opção de compressão sem perdas."
+    ],
     "extract-pdf-pages": [
-      "Extrair páginas de PDF grátis online",
-      "Use o extrator de PDF grátis para salvar páginas avulsas ou um intervalo em um único arquivo. Escolha a ordem e baixe o novo PDF sem cadastro.",
+      "Extrator de PDF gratuito – Extrair páginas de um PDF",
+      "Salve uma página do PDF ou reúna várias em um só arquivo. Selecione as miniaturas ou digite os números na ordem desejada. Sem cadastro nem marca-d’água.",
       "Como salvar só uma página de um PDF?",
-      "Abra o PDF e digite o número da página, por exemplo 3, no campo Páginas a processar. Clique em Criar arquivo e baixe o PDF com a página selecionada. Para salvar várias páginas juntas, use uma lista como 1,3,5 ou um intervalo como 2-5."
+      "Em Páginas a processar, digite apenas o número da página. Conte a capa como página 1. Clique em Criar arquivo e baixe o novo PDF. Para salvar a última folha, escolha Última página.",
+      "Digite 3 para uma página, 2-4 para um intervalo ou 5,1-2 para extrair as páginas 5, 1 e 2 nessa ordem."
     ],
     "scanned-pdf-to-text": [
       "Converter PDF digitalizado em texto grátis",
@@ -397,9 +417,10 @@ const copy: Record<SupportedLocale, Record<string, readonly [title: string, intr
     ],
     "pdf-to-text": [
       "Converter PDF em texto editável grátis",
-      "Extraia o texto de um PDF, edite no navegador e copie ou baixe em TXT ou Word. Mantenha os números das páginas e use OCR nas páginas sem texto selecionável.",
-      "Como converter PDF em texto editável sem perder a referência da página?",
-      "Escolha o PDF e marque a opção para incluir os números das páginas originais. Digite 5,1-2 para extrair primeiro a página 5, depois a 1 e a 2. Clique em Criar arquivo e depois em Comparar com o PDF. Confira as referências, corrija o texto e copie ou baixe o resultado em TXT ou Word."
+      "Extraia texto de um PDF e revise o resultado antes de copiar ou baixar em TXT ou Word. Use OCR para transcrever páginas digitalizadas sem texto selecionável.",
+      "Como converter PDF em texto editável com os números das páginas?",
+      "Clique em Testar com um PDF de exemplo para abrir o arquivo de cinco páginas. Digite 5,1-2 e marque a opção de incluir os números das páginas originais. Clique em Criar arquivo. O texto começa na página 5, seguida das páginas 1 e 2.",
+      "Selecione as páginas. Para transcrever páginas sem texto selecionável, ative o OCR e escolha o idioma do documento."
     ],
     "merge-pdf": [
       "Juntar PDF online grátis",

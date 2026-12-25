@@ -39,6 +39,12 @@ function toolLimit(tool: PdfTool) {
         : "Text replacement is visual, not secure redaction. Scanned documents do not have editable text without OCR. Keep your original file and check the downloaded copy.";
 }
 
+const compressionPractice: Partial<Record<SupportedLocale, string>> = {
+  en: "Choose Try a sample PDF to open a 1.2 MB image. Set the target to 500 KB and start with Balanced. Compare the downloaded size with the target, then zoom in to check the image.",
+  nl: "Kies Probeer een voorbeeld-PDF. Stel bij het bestand van 1,2 MB de gewenste grootte in op 500 KB. Klik op PDF verkleinen. Controleer de nieuwe bestandsgrootte en zoom in op de afbeelding.",
+  "pt-BR": "Clique em Testar com um PDF de exemplo. Escolha 500 KB para a imagem de 1,2 MB e clique em Comprimir PDF. Confira o tamanho do arquivo baixado e amplie a imagem para verificar a qualidade.",
+};
+
 export function localizeTool(tool: PdfTool, locale: SupportedLocale): PdfTool {
   const t = translators[locale];
   const task = taskFor(tool.slug);
@@ -85,6 +91,7 @@ export function localizeTool(tool: PdfTool, locale: SupportedLocale): PdfTool {
     intro, steps, limitation, faqs,
     uploadTitle: added || entry ? title : t("Drop your PDF here"),
     uploadDescription: intro,
-    useCase: t(added ? added.example : education.useCase),
+    useCase: (tool.workflow === "compress" ? compressionPractice[locale] : undefined)
+      ?? t(added ? added.example : education.useCase),
   }, locale);
 }
